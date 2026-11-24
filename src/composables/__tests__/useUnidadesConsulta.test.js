@@ -150,6 +150,26 @@ describe("useUnidadesConsulta", () => {
     expect(u.errorVinculos.u1).toBe("No se pudo leer");
   });
 
+  it("reintenta la petición de vínculos tras un error (no cachea la lista vacía)", async () => {
+    permisos = ["VINCULO_VER"];
+    personasService.vinculosUnidad.mockRejectedValueOnce({
+      response: { data: { message: "No se pudo leer" } },
+    });
+    const u = useUnidadesConsulta();
+    await u.cargarVinculos("u1");
+    expect(u.errorVinculos.u1).toBe("No se pudo leer");
+
+    personasService.vinculosUnidad.mockResolvedValue(
+      ok([{ id: "v1", personaId: "p1", personaNombre: "Ana", unidadId: "u1" }]),
+    );
+    const vinculos = await u.cargarVinculos("u1");
+
+    expect(vinculos).toHaveLength(1);
+    expect(personasService.vinculosUnidad).toHaveBeenCalledTimes(2);
+    expect(u.errorVinculos.u1).toBeNull();
+    expect(u.vinculosDe("u1")[0].personaNombre).toBe("Ana");
+  });
+
   it("actualiza el nombre en la caché al editar la persona", async () => {
     personasService.actualizar.mockResolvedValue(ok({ nombre: "Ana Pérez" }));
     const u = useUnidadesConsulta();

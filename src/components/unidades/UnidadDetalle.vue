@@ -36,6 +36,7 @@ const emit = defineEmits([
   "vincular-persona",
   "quitar-vehiculo",
   "agregar-vehiculo",
+  "reintentar",
 ]);
 
 const personas = computed(() => ordenarVinculos(props.vinculos));
@@ -85,7 +86,17 @@ const tieneBienes = computed(
 
       <Skeleton v-if="cargando" width="100%" height="3.5rem" />
       <Message v-else-if="error" severity="error" :closable="false" size="small">
-        {{ error }}
+        <div class="flex flex-wrap items-center gap-2">
+          <span>{{ error }}</span>
+          <Button
+            label="Reintentar"
+            icon="pi pi-refresh"
+            size="small"
+            severity="secondary"
+            variant="text"
+            @click="emit('reintentar')"
+          />
+        </div>
       </Message>
       <div
         v-else-if="!puedeVerVinculos"

@@ -190,7 +190,9 @@ export function useUnidadesConsulta() {
         e,
         "No se pudieron cargar las personas de esta unidad",
       );
-      vinculosPorUnidad[unidadId] = [];
+      // No se cachea la lista vacía: así volver a expandir la casa reintenta
+      // la petición en vez de mostrar "Sin personas" para siempre.
+      delete vinculosPorUnidad[unidadId];
       return [];
     } finally {
       cargandoVinculos[unidadId] = false;

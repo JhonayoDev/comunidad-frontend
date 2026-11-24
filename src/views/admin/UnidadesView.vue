@@ -13,7 +13,6 @@ import {
   opcionesSector,
   opcionesTipoUnidad,
   paginarUnidades,
-  personaPrincipal,
   recursosDeUnidad,
 } from "@/utils/unidadesConsulta";
 
@@ -34,6 +33,7 @@ import { useConfirm } from "primevue/useconfirm";
 import ResumenCondominio from "@/components/unidades/ResumenCondominio.vue";
 import PanelUnidadCondominio from "@/components/unidades/PanelUnidadCondominio.vue";
 import UnidadDetalle from "@/components/unidades/UnidadDetalle.vue";
+import CeldaPersonas from "@/components/unidades/CeldaPersonas.vue";
 import DialogoEditarPersona from "@/components/unidades/DialogoEditarPersona.vue";
 import DialogoQuitarPersona from "@/components/unidades/DialogoQuitarPersona.vue";
 import DialogoAgregarVehiculo from "@/components/unidades/DialogoAgregarVehiculo.vue";
@@ -205,29 +205,25 @@ function personasDe(u) {
   return vinculosDe(u.id);
 }
 
-function principalDe(u) {
-  return personaPrincipal(personasDe(u));
-}
-
-function resumenPersonas(u) {
-  const personas = personasDe(u);
-  if (!personas.length) return "";
-  const principal = principalDe(u);
-  return principal ? `${personas.length} · ${principal.personaNombre}` : `${personas.length}`;
-}
-
 function cargandoPersonas(u) {
   return !!cargandoVinculos[u.id];
 }
 
-// ─── Expansión ───────────────────────────────────────────────
+// ─── Expansión (fila "Personas" o chevron de "Detalle") ──────
 async function alternarUnidad(u) {
-  if (unidadExpandidaId.value === u.id) {
+  const abierta = unidadExpandidaId.value === u.id;
+  // Si la casa quedó abierta con error de carga, el click reintenta en vez
+  // de cerrarla (el composable descarta la caché vacía al fallar).
+  if (abierta && !errorVinculos[u.id]) {
     unidadExpandidaId.value = null;
     return;
   }
   unidadExpandidaId.value = u.id;
   await cargarVinculos(u.id);
+}
+
+function reintentarVinculos(u) {
+  return cargarVinculos(u.id, { forzar: true });
 }
 
 function irAVincularPersona() {
@@ -743,21 +739,16 @@ onUnmounted(() => {
                   <td>{{ u.sectorNombre || "—" }}</td>
                   <td>{{ u.piso ?? "—" }}</td>
                   <td>
-                    <span v-if="cargandoPersonas(u)" class="text-xs text-text-muted">
-                      Cargando…
-                    </span>
-                    <div v-else-if="personasDe(u).length" class="flex flex-col min-w-0">
-                      <span>
-                        {{ personasDe(u).length }}
-                        {{ personasDe(u).length === 1 ? "persona" : "personas" }}
-                      </span>
-                      <span class="text-xs text-text-muted truncate" :title="principalDe(u)?.personaNombre">
-                        {{ principalDe(u)?.personaNombre }}
-                      </span>
-                    </div>
-                    <span v-else class="text-xs text-text-muted">
-                      {{ puedeVerVinculos ? "Ver personas" : "—" }}
-                    </span>
+                    <CeldaPersonas
+                      :unidad="u"
+                      :vinculos="personasDe(u)"
+                      :cargando="cargandoPersonas(u)"
+                      :expandida="unidadExpandidaId === u.id"
+                      :error="errorVinculos[u.id] || ''"
+                      :puede-ver="puedeVerVinculos"
+                      :detalle-id="`detalle-unidad-${u.id}`"
+                      @toggle="alternarUnidad"
+                    />
                   </td>
                   <td>{{ conteoDe(u).vehiculos }}</td>
                   <td>
@@ -780,7 +771,7 @@ onUnmounted(() => {
                     />
                   </td>
                 </tr>
-                <tr v-if="unidadExpandidaId === u.id">
+                <tr v-if="unidadExpandidaId === u.id" :id="`detalle-unidad-${u.id}`">
                   <td colspan="8" class="!p-0">
                     <div class="p-3 bg-surface">
                       <UnidadDetalle
@@ -801,6 +792,7 @@ onUnmounted(() => {
                         @vincular-persona="irAVincularPersona"
                         @agregar-vehiculo="abrirAgregarVehiculo"
                         @quitar-vehiculo="confirmarQuitarVehiculo"
+                        @reintentar="reintentarVinculos(u)"
                       />
                     </div>
                   </td>
@@ -845,9 +837,17 @@ onUnmounted(() => {
                 <span class="text-text-muted">Piso</span>
                 <span>{{ u.piso ?? "—" }}</span>
                 <span class="text-text-muted">Personas</span>
-                <span class="truncate">
-                  {{ cargandoPersonas(u) ? "Cargando…" : resumenPersonas(u) || (puedeVerVinculos ? "Ver personas" : "—") }}
-                </span>
+                <CeldaPersonas
+                  variante="tarjeta"
+                  :unidad="u"
+                  :vinculos="personasDe(u)"
+                  :cargando="cargandoPersonas(u)"
+                  :expandida="unidadExpandidaId === u.id"
+                  :error="errorVinculos[u.id] || ''"
+                  :puede-ver="puedeVerVinculos"
+                  :detalle-id="`detalle-unidad-movil-${u.id}`"
+                  @toggle="alternarUnidad"
+                />
                 <span class="text-text-muted">Vehículos</span>
                 <span>{{ conteoDe(u).vehiculos }}</span>
                 <span class="text-text-muted">Est. y bodegas</span>
@@ -855,7 +855,11 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div v-if="unidadExpandidaId === u.id" class="p-3 border-t border-border-soft">
+            <div
+              v-if="unidadExpandidaId === u.id"
+              :id="`detalle-unidad-movil-${u.id}`"
+              class="p-3 border-t border-border-soft"
+            >
               <UnidadDetalle
                 :unidad="u"
                 :vinculos="personasDe(u)"
@@ -874,6 +878,7 @@ onUnmounted(() => {
                 @vincular-persona="irAVincularPersona"
                 @agregar-vehiculo="abrirAgregarVehiculo"
                 @quitar-vehiculo="confirmarQuitarVehiculo"
+                @reintentar="reintentarVinculos(u)"
               />
             </div>
           </div>
