@@ -60,6 +60,25 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 
 > Cada ronda en curso mantiene su checklist aquí. Al cerrarla se marca el resultado y se agrega la fila en la sección 6.
 
+### R5 — Arriendos entre casas (estacionamientos y bodegas)
+
+> Alcance: nueva vista `/arriendos`. La casa/departamento es el sujeto; el arriendo de un estacionamiento o bodega es un trato privado entre propietarios que el condominio solo registra. Solo administración (ADMINISTRADOR y cargos PRESIDENTE/SECRETARIO/ADMINISTRADOR) registra y termina tratos; el resto consulta.
+> Caso guía: *Vista Horizonte* con la casa 2 dueña de `E-5` y `B-12`, la casa 1 arrendataria y los `EV-` de visitas.
+
+- [ ] El menú muestra **Arriendos** para ADMINISTRADOR y cargos PRESIDENTE/SECRETARIO/ADMINISTRADOR; la ruta responde y un cargo sin `UNIDAD_VER` no la ve.
+- [ ] La cabecera resume **tratos vigentes, programados, bienes arrendables (est · bod) y bienes sin propietario**; los `EV-*` no cuentan como bienes ni aparecen en "sin propietario".
+- [ ] Si hay bienes sin propietario, el aviso explica que se asignan en la planilla de Configuración y enlaza a `SetupPlanilla`.
+- [ ] **Registrar arriendo**: casa dueña (solo casas con estacionamientos/bodegas propios; sin `EV-*`) → bien de esa casa → casa arrendataria (casas/departamentos, sin la dueña) → vigencia. Se puede elegir duración (30/60/90/180/365 días, término inclusivo), fecha exacta o "sin fecha de término"; el resumen muestra "Desde … hasta … · N días".
+- [ ] Un bien arrendado o con trato programado lo indica en el diálogo y propone partir al día siguiente del término (o de hoy si está libre).
+- [ ] El solape con otro trato del mismo bien se bloquea inline (mismo rango inclusivo que el backend) y el error `409` del backend se muestra dentro del diálogo sin cerrarlo.
+- [ ] La lista muestra una fila por trato (bien + tipo, casa dueña, casa arrendataria, vigencia y días, estado Vigente/Programado) en tabla `.planilla` desktop y cards mobile.
+- [ ] **Terminar** (vigente) y **Cancelar** (programado) piden confirmación; al aceptar el trato desaparece de la lista y queda en el historial; un fallo muestra el mensaje sin sacar la fila.
+- [ ] **Historial** por bien lista dueños y arriendos (incluidos los cerrados) del más reciente al más antiguo, con estado y vigencia; tiene Reintentar si falla.
+- [ ] Búsqueda por bien, casa dueña o arrendataria (sin acentos, multi-token) y filtros Estado/Bien/Casa dueña con chips removibles; el estado vive en la URL (`?q=&estado=&tipo=&duena=&page=`).
+- [ ] Desde **Unidades**: el botón "Arriendos" abre la vista (filtrada por la casa si se entra desde su detalle) y el botón de arriendo por bien propio abre el diálogo con casa, tipo y bien prellenados.
+- [ ] El detalle de la casa muestra la vigencia de cada bien ("Arrendado hasta …", "Arriendo programado desde …", "Propiedad hasta …") y la nota de que la propiedad se asigna en la planilla.
+- [ ] Un perfil sin `UNIDAD_EDITAR` (p. ej. PRESIDENTE/SECRETARIO) ve la lista y el historial, pero no los botones de registrar/terminar, y lee el aviso de solo lectura.
+
 ### R4 — Unidades como consulta operativa
 
 > Alcance: `/unidades` deja de ser CRUD. Crear/editar/eliminar unidades vive en `SetupUnidades`; aquí se busca una casa, se expande y se opera sobre sus personas y vehículos. Cabecera solo con datos reales (sin capacidad del plan ni "libres"). La unidad `CONDOMINIO` es un panel fijo de solo lectura.
@@ -256,6 +275,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 | ADM-11 | `Encomiendas` `/encomiendas` | Guardia + Admin | Registrar, entregar (nombre/RUT), cerrar, accesos | | P1 | ⬜ |
 | ADM-12 | `CasosAdmin` `/casos-admin` | Admin + cargos | Lista/detalle, seguimientos, solicitudes vinculadas, finanzas solo-lectura | ● | P2 | ⬜ |
 | ADM-13 | `Miembros` `/miembros` | Presidente/Secretario | Alta de trabajador → `Personas?nueva=CARGO`, selector completo | ● | P1 | ⬜ |
+| ADM-14 | `Arriendos` `/arriendos` | Admin + cargos | Lista de tratos entre casas, alta con solape/duraciones, terminar/cancelar con confirmación, historial por bien, filtros + URL, solo lectura sin `UNIDAD_EDITAR` | ● | P1 | ⬜ |
 
 ### 3.4 Wizard de configuración (admin)
 
@@ -372,6 +392,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 
 | Ronda | Fecha | Alcance | Commit / PR | Resultado | Hallazgos | Pendiente |
 |---|---|---|---|---|---|---|
+| R5 | — | Arriendos entre casas (estacionamientos y bodegas) | `feature/arriendos` | ⬜ | — | — |
 | R4 | — | Unidades como consulta operativa | `feature/unidades-consulta` | ⬜ | — | — |
 | R3 | — | Contexto del cargo guardia/conserje (#50) | `fix/personas-busqueda` | ⬜ | — | — |
 | R2 | — | Búsqueda de Personas (#47) | `fix/personas-busqueda` | ⬜ | — | — |

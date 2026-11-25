@@ -1,16 +1,41 @@
 # Inventario PrimeVue (v2)
 
-Generado: 2026-11-24T06:18:44.732Z
+Generado: 2026-11-25T06:18:59.915Z
 
-Total de usos: **509**
+Total de usos: **534**
 
 Firma = props de estilo (sin title, sin class, props heredadas normalizadas a `variant`).
 
-## Button (509 usos, 0 con prop heredada text/outlined/link)
+## Button (534 usos, 0 con prop heredada text/outlined/link)
 
-Variantes distintas: **147**
+Variantes distintas: **157**
 
-### Button · V1 — 50 usos
+### Button · V1 — 51 usos
+
+```
+severity="secondary"
+```
+
+Clases usadas: `rounded-lg`, `flex-1 rounded-lg`, `flex-1`
+
+- src/components/NotificationBanner.vue:34
+- src/components/arriendos/DialogoArriendo.vue:421
+- src/components/arriendos/DialogoHistorialBien.vue:108
+- src/components/bitacora/ChecklistDialog.vue:120
+- src/components/bitacora/NovedadDialog.vue:112
+- src/components/encomiendas/DetalleEncomiendaDialog.vue:177
+- src/components/encomiendas/EntregarEncomiendaDialog.vue:76
+- src/components/encomiendas/RegistrarEncomiendaDialog.vue:247
+- src/components/unidades/DialogoAgregarVehiculo.vue:209
+- src/components/unidades/DialogoEditarPersona.vue:135
+- src/components/unidades/DialogoQuitarPersona.vue:108
+- src/components/visitas/ConfirmarSalidaDialog.vue:100
+- src/views/admin/PersonalView.vue:120
+- src/views/admin/PlantillasNotificacionView.vue:132
+- src/views/finanzas/CargosAdicionalesView.vue:254
+- … y 36 más
+
+### Button · V2 — 50 usos
 
 ```
 (default)
@@ -74,31 +99,6 @@ Clases usadas: `inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify
 - src/views/admin/PersonasView.vue:3678
 - … y 35 más
 
-### Button · V2 — 49 usos
-
-```
-severity="secondary"
-```
-
-Clases usadas: `rounded-lg`, `flex-1 rounded-lg`, `flex-1`
-
-- src/components/NotificationBanner.vue:34
-- src/components/bitacora/ChecklistDialog.vue:120
-- src/components/bitacora/NovedadDialog.vue:112
-- src/components/encomiendas/DetalleEncomiendaDialog.vue:177
-- src/components/encomiendas/EntregarEncomiendaDialog.vue:76
-- src/components/encomiendas/RegistrarEncomiendaDialog.vue:247
-- src/components/unidades/DialogoAgregarVehiculo.vue:209
-- src/components/unidades/DialogoEditarPersona.vue:135
-- src/components/unidades/DialogoQuitarPersona.vue:108
-- src/components/visitas/ConfirmarSalidaDialog.vue:100
-- src/views/admin/PersonalView.vue:120
-- src/views/admin/PlantillasNotificacionView.vue:132
-- src/views/finanzas/CargosAdicionalesView.vue:254
-- src/views/finanzas/CargosAdicionalesView.vue:269
-- src/views/finanzas/CategoriasView.vue:143
-- … y 34 más
-
 ### Button · V3 — 29 usos
 
 ```
@@ -122,7 +122,7 @@ icon="pi pi-trash" severity="danger" size="small" variant="text"
 - src/views/gestion/MiembrosView.vue:264
 - … y 14 más
 
-### Button · V4 — 24 usos
+### Button · V4 — 25 usos
 
 ```
 icon="pi pi-check"
@@ -130,6 +130,7 @@ icon="pi pi-check"
 
 Clases usadas: `flex-1 rounded-lg shadow-lg`, `self-start`, `flex-1`
 
+- src/components/arriendos/DialogoArriendo.vue:427
 - src/components/bitacora/ChecklistDialog.vue:124
 - src/components/encomiendas/EntregarEncomiendaDialog.vue:82
 - src/components/encomiendas/RegistrarEncomiendaDialog.vue:253
@@ -144,10 +145,32 @@ Clases usadas: `flex-1 rounded-lg shadow-lg`, `self-start`, `flex-1`
 - src/views/setup/SetupAccesosView.vue:107
 - src/views/setup/SetupAreasComunesView.vue:200
 - src/views/setup/SetupEntidadesView.vue:442
-- src/views/setup/SetupEntidadesView.vue:545
-- … y 9 más
+- … y 10 más
 
 ### Button · V5 — 23 usos
+
+```
+icon="pi pi-plus" size="small"
+```
+
+- src/components/planilla/PlanillaDatos.vue:333
+- src/views/admin/ArriendosView.vue:631
+- src/views/admin/UnidadesView.vue:711
+- src/views/encomiendas/EncomiendasView.vue:182
+- src/views/finanzas/CargosAdicionalesView.vue:149
+- src/views/finanzas/CategoriasView.vue:106
+- src/views/finanzas/CuentasView.vue:137
+- src/views/finanzas/GastosComunesView.vue:118
+- src/views/finanzas/GastosView.vue:183
+- src/views/finanzas/PagosView.vue:228
+- src/views/finanzas/PlantillasGastoView.vue:140
+- src/views/gestion/AnunciosView.vue:133
+- src/views/gestion/MiembrosView.vue:205
+- src/views/residente/CasosView.vue:118
+- src/views/residente/MisAutorizacionesView.vue:209
+- … y 8 más
+
+### Button · V6 — 23 usos
 
 ```
 severity="secondary" variant="text"
@@ -169,29 +192,6 @@ severity="secondary" variant="text"
 - src/views/admin/SolicitudesAdminView.vue:1108
 - src/views/admin/SolicitudesAdminView.vue:1178
 - … y 8 más
-
-### Button · V6 — 22 usos
-
-```
-icon="pi pi-plus" size="small"
-```
-
-- src/components/planilla/PlanillaDatos.vue:333
-- src/views/admin/UnidadesView.vue:681
-- src/views/encomiendas/EncomiendasView.vue:182
-- src/views/finanzas/CargosAdicionalesView.vue:149
-- src/views/finanzas/CategoriasView.vue:106
-- src/views/finanzas/CuentasView.vue:137
-- src/views/finanzas/GastosComunesView.vue:118
-- src/views/finanzas/GastosView.vue:183
-- src/views/finanzas/PagosView.vue:228
-- src/views/finanzas/PlantillasGastoView.vue:140
-- src/views/gestion/AnunciosView.vue:133
-- src/views/gestion/MiembrosView.vue:205
-- src/views/residente/CasosView.vue:118
-- src/views/residente/MisAutorizacionesView.vue:209
-- src/views/setup/SetupEntidadesView.vue:318
-- … y 7 más
 
 ### Button · V7 — 22 usos
 
@@ -258,15 +258,18 @@ icon="pi pi-save"
 - src/views/superadmin/SaasCondominioSetupView.vue:879
 - src/views/superadmin/SaasEmailConfigView.vue:356
 
-### Button · V10 — 10 usos
+### Button · V10 — 11 usos
 
 ```
 icon="pi pi-plus"
 ```
 
+Clases usadas: `w-full sm:w-auto`
+
 - src/components/unidades/DialogoAgregarVehiculo.vue:223
 - src/components/visitas/BuscadorPatenteCard.vue:228
 - src/components/visitas/BuscadorPatenteCard.vue:394
+- src/views/admin/ArriendosView.vue:385
 - src/views/admin/PersonasView.vue:1732
 - src/views/admin/PersonasView.vue:2085
 - src/views/admin/PersonasView.vue:3383
@@ -294,6 +297,23 @@ icon="pi pi-pencil" severity="secondary" size="small" variant="outlined"
 ### Button · V12 — 8 usos
 
 ```
+icon="pi pi-times" rounded severity="secondary" size="small" variant="text"
+```
+
+Clases usadas: `btn-no-bg body-btn`, `absolute right-1 top-1/2 -translate-y-1/2`
+
+- src/components/common/InfoAyudaVista.vue:66
+- src/components/visitas/BuscadorPatenteCard.vue:180
+- src/components/visitas/BuscadorPatenteCard.vue:376
+- src/views/admin/ArriendosView.vue:497
+- src/views/admin/PersonasView.vue:1775
+- src/views/admin/PersonasView.vue:1909
+- src/views/admin/UnidadesView.vue:592
+- src/views/residente/MisSolicitudesView.vue:699
+
+### Button · V13 — 8 usos
+
+```
 icon="pi pi-check" size="small"
 ```
 
@@ -305,22 +325,6 @@ icon="pi pi-check" size="small"
 - src/views/setup/SetupUnidadesView.vue:526
 - src/views/setup/SetupUnidadesView.vue:606
 - src/views/setup/SetupUnidadesView.vue:754
-
-### Button · V13 — 7 usos
-
-```
-icon="pi pi-times" rounded severity="secondary" size="small" variant="text"
-```
-
-Clases usadas: `btn-no-bg body-btn`, `absolute right-1 top-1/2 -translate-y-1/2`
-
-- src/components/common/InfoAyudaVista.vue:66
-- src/components/visitas/BuscadorPatenteCard.vue:180
-- src/components/visitas/BuscadorPatenteCard.vue:376
-- src/views/admin/PersonasView.vue:1775
-- src/views/admin/PersonasView.vue:1909
-- src/views/admin/UnidadesView.vue:562
-- src/views/residente/MisSolicitudesView.vue:699
 
 ### Button · V14 — 6 usos
 
@@ -353,6 +357,32 @@ icon="pi pi-search" severity="secondary" size="small"
 ### Button · V16 — 5 usos
 
 ```
+severity="secondary" size="small"
+```
+
+Clases usadas: `ml-2`
+
+- src/components/planilla/PlanillaDatos.vue:327
+- src/views/admin/ArriendosView.vue:418
+- src/views/admin/UnidadesView.vue:555
+- src/views/setup/SetupEntidadesView.vue:787
+- src/views/setup/SetupUnidadesView.vue:760
+
+### Button · V17 — 5 usos
+
+```
+icon="pi pi-ban" severity="danger" size="small" variant="text"
+```
+
+- src/views/admin/ArriendosView.vue:787
+- src/views/admin/PersonalView.vue:99
+- src/views/admin/PersonasView.vue:3236
+- src/views/finanzas/CargosAdicionalesView.vue:200
+- src/views/finanzas/GastosView.vue:244
+
+### Button · V18 — 5 usos
+
+```
 fluid icon="pi pi-arrow-left" variant="text"
 ```
 
@@ -364,7 +394,7 @@ Clases usadas: `primary-text`
 - src/views/auth/SetupPasswordView.vue:99
 - src/views/auth/VerificarCambioEmailView.vue:109
 
-### Button · V17 — 5 usos
+### Button · V19 — 5 usos
 
 ```
 :severity="busquedaVisible ? 'primary' : 'secondary'" icon="pi pi-search" size="small" variant="outlined"
@@ -378,31 +408,18 @@ Clases usadas: `rounded-lg shrink-0`
 - src/views/superadmin/SaasCondominiosView.vue:133
 - src/views/superadmin/SaasPlantillasView.vue:290
 
-### Button · V18 — 4 usos
-
-```
-severity="secondary" size="small"
-```
-
-Clases usadas: `ml-2`
-
-- src/components/planilla/PlanillaDatos.vue:327
-- src/views/admin/UnidadesView.vue:525
-- src/views/setup/SetupEntidadesView.vue:787
-- src/views/setup/SetupUnidadesView.vue:760
-
-### Button · V19 — 4 usos
+### Button · V20 — 4 usos
 
 ```
 icon="pi pi-user-minus" rounded severity="danger" size="small" variant="text"
 ```
 
-- src/components/unidades/UnidadDetalle.vue:158
+- src/components/unidades/UnidadDetalle.vue:190
 - src/views/admin/PersonasView.vue:2324
 - src/views/admin/PersonasView.vue:2547
 - src/views/admin/PersonasView.vue:3435
 
-### Button · V20 — 4 usos
+### Button · V21 — 4 usos
 
 ```
 icon="pi pi-sign-out" severity="warn"
@@ -413,18 +430,31 @@ icon="pi pi-sign-out" severity="warn"
 - src/components/visitas/BuscadorPatenteCard.vue:399
 - src/components/visitas/ConfirmarSalidaDialog.vue:106
 
-### Button · V21 — 4 usos
-
-```
-icon="pi pi-ban" severity="danger" size="small" variant="text"
-```
-
-- src/views/admin/PersonalView.vue:99
-- src/views/admin/PersonasView.vue:3236
-- src/views/finanzas/CargosAdicionalesView.vue:200
-- src/views/finanzas/GastosView.vue:244
-
 ### Button · V22 — 4 usos
+
+```
+icon="pi pi-pencil" severity="secondary" size="small" variant="text"
+```
+
+Clases usadas: `ml-2`
+
+- src/views/admin/ArriendosView.vue:467
+- src/views/finanzas/CuentasView.vue:169
+- src/views/finanzas/PlantillasGastoView.vue:169
+- src/views/superadmin/SaasEmailConfigView.vue:396
+
+### Button · V23 — 4 usos
+
+```
+severity="secondary" size="small" variant="outlined"
+```
+
+- src/views/admin/ArriendosView.vue:647
+- src/views/admin/ArriendosView.vue:655
+- src/views/admin/UnidadesView.vue:727
+- src/views/admin/UnidadesView.vue:735
+
+### Button · V24 — 4 usos
 
 ```
 icon="pi pi-send"
@@ -435,7 +465,7 @@ icon="pi pi-send"
 - src/views/residente/MisSolicitudesView.vue:938
 - src/views/residente/PerfilView.vue:501
 
-### Button · V23 — 4 usos
+### Button · V25 — 4 usos
 
 ```
 icon-pos="right" icon="pi pi-arrow-right" size="small"
@@ -446,7 +476,7 @@ icon-pos="right" icon="pi pi-arrow-right" size="small"
 - src/views/setup/SetupLayout.vue:155
 - src/views/setup/SetupUnidadesView.vue:1083
 
-### Button · V24 — 4 usos
+### Button · V26 — 4 usos
 
 ```
 severity="danger"
@@ -457,7 +487,7 @@ severity="danger"
 - src/views/gestion/CasosAdminView.vue:785
 - src/views/superadmin/SaasCondominioDetailView.vue:691
 
-### Button · V25 — 4 usos
+### Button · V27 — 4 usos
 
 ```
 icon="pi pi-times" severity="danger" size="small" variant="text"
@@ -468,7 +498,7 @@ icon="pi pi-times" severity="danger" size="small" variant="text"
 - src/views/setup/SetupEntidadesView.vue:620
 - src/views/setup/SetupUnidadesView.vue:484
 
-### Button · V26 — 4 usos
+### Button · V28 — 4 usos
 
 ```
 icon="pi pi-arrow-left" severity="secondary" size="small" variant="outlined"
@@ -479,7 +509,7 @@ icon="pi pi-arrow-left" severity="secondary" size="small" variant="outlined"
 - src/views/superadmin/SaasSuscripcionView.vue:99
 - src/views/superadmin/SaasUsuariosView.vue:109
 
-### Button · V27 — 3 usos
+### Button · V29 — 3 usos
 
 ```
 icon="pi pi-arrow-right" severity="secondary" size="small" variant="outlined"
@@ -489,7 +519,7 @@ icon="pi pi-arrow-right" severity="secondary" size="small" variant="outlined"
 - src/views/residente/InicioView.vue:369
 - src/views/residente/InicioView.vue:376
 
-### Button · V28 — 3 usos
+### Button · V30 — 3 usos
 
 ```
 :icon="foco ? 'pi pi-window-minimize' : 'pi pi-window-maximize'" severity="secondary" size="small" variant="text"
@@ -501,7 +531,7 @@ Clases usadas: `ml-auto`
 - src/components/planilla/PlanillaStagedPreview.vue:221
 - src/components/planilla/PlanillaStagedPreview.vue:587
 
-### Button · V29 — 3 usos
+### Button · V31 — 3 usos
 
 ```
 icon="pi pi-trash" severity="secondary" size="small" variant="outlined"
@@ -511,17 +541,27 @@ icon="pi pi-trash" severity="secondary" size="small" variant="outlined"
 - src/components/planilla/PlanillaStagedPreview.vue:993
 - src/views/setup/SetupPlanillaView.vue:216
 
-### Button · V30 — 3 usos
+### Button · V32 — 3 usos
 
 ```
 icon="pi pi-pencil" rounded severity="secondary" size="small" variant="text"
 ```
 
-- src/components/unidades/UnidadDetalle.vue:147
+- src/components/unidades/UnidadDetalle.vue:179
 - src/views/admin/PersonasView.vue:2313
 - src/views/admin/PersonasView.vue:2536
 
-### Button · V31 — 3 usos
+### Button · V33 — 3 usos
+
+```
+severity="secondary" size="small" variant="text"
+```
+
+- src/views/admin/ArriendosView.vue:588
+- src/views/admin/PersonasView.vue:1883
+- src/views/admin/UnidadesView.vue:692
+
+### Button · V34 — 3 usos
 
 ```
 icon="pi pi-link" severity="secondary"
@@ -531,7 +571,7 @@ icon="pi pi-link" severity="secondary"
 - src/views/admin/SolicitudesAdminView.vue:999
 - src/views/gestion/CasosAdminView.vue:503
 
-### Button · V32 — 3 usos
+### Button · V35 — 3 usos
 
 ```
 icon="pi pi-filter-slash" severity="secondary" variant="text"
@@ -541,7 +581,7 @@ icon="pi pi-filter-slash" severity="secondary" variant="text"
 - src/views/gestion/CasosAdminView.vue:341
 - src/views/residente/MisSolicitudesView.vue:511
 
-### Button · V33 — 3 usos
+### Button · V36 — 3 usos
 
 ```
 fluid icon="pi pi-check"
@@ -551,17 +591,16 @@ fluid icon="pi pi-check"
 - src/views/auth/ResetPasswordView.vue:92
 - src/views/auth/SetupPasswordView.vue:92
 
-### Button · V34 — 3 usos
+### Button · V37 — 2 usos
 
 ```
-icon="pi pi-pencil" severity="secondary" size="small" variant="text"
+icon="pi pi-refresh" severity="secondary" size="small" variant="text"
 ```
 
-- src/views/finanzas/CuentasView.vue:169
-- src/views/finanzas/PlantillasGastoView.vue:169
-- src/views/superadmin/SaasEmailConfigView.vue:396
+- src/components/arriendos/DialogoHistorialBien.vue:60
+- src/components/unidades/UnidadDetalle.vue:123
 
-### Button · V35 — 2 usos
+### Button · V38 — 2 usos
 
 ```
 :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'" rounded size="small" variant="text"
@@ -572,7 +611,7 @@ Clases usadas: `text-boton-accion/60`, `text-boton-accion`
 - src/components/bitacora/EventoCard.vue:72
 - src/components/bitacora/TurnoCard.vue:72
 
-### Button · V36 — 2 usos
+### Button · V39 — 2 usos
 
 ```
 icon="pi pi-flag"
@@ -581,7 +620,7 @@ icon="pi pi-flag"
 - src/components/bitacora/NovedadDialog.vue:118
 - src/views/guardia/BitacoraView.vue:135
 
-### Button · V37 — 2 usos
+### Button · V40 — 2 usos
 
 ```
 :icon="esOscuro ? 'pi pi-sun' : 'pi pi-moon'" rounded severity="secondary" variant="text"
@@ -592,7 +631,7 @@ Clases usadas: `btn-no-bg header-btn`, `btn-no-bg`
 - src/components/layout/AppHeader.vue:32
 - src/components/layout/AppHeaderLogin.vue:15
 
-### Button · V38 — 2 usos
+### Button · V41 — 2 usos
 
 ```
 icon="pi pi-pencil" size="small"
@@ -601,7 +640,7 @@ icon="pi pi-pencil" size="small"
 - src/components/planilla/PlanillaDatos.vue:313
 - src/views/setup/SetupEntidadesView.vue:773
 
-### Button · V39 — 2 usos
+### Button · V42 — 2 usos
 
 ```
 :severity="filtro === o.valor ? 'primary' : 'secondary'" :variant="filtro === o.valor ? undefined : 'outlined'" size="small"
@@ -610,7 +649,7 @@ icon="pi pi-pencil" size="small"
 - src/components/planilla/PlanillaResultado.vue:109
 - src/components/planilla/PlanillaStagedPreview.vue:660
 
-### Button · V40 — 2 usos
+### Button · V43 — 2 usos
 
 ```
 icon="pi pi-download" size="small"
@@ -619,7 +658,7 @@ icon="pi pi-download" size="small"
 - src/components/planilla/PlanillaUploader.vue:36
 - src/components/planilla/PlanillaUploader.vue:69
 
-### Button · V41 — 2 usos
+### Button · V44 — 2 usos
 
 ```
 icon="pi pi-user-minus" severity="danger"
@@ -628,7 +667,16 @@ icon="pi pi-user-minus" severity="danger"
 - src/components/unidades/DialogoQuitarPersona.vue:114
 - src/views/admin/PersonasView.vue:3172
 
-### Button · V42 — 2 usos
+### Button · V45 — 2 usos
+
+```
+icon="pi pi-arrow-right-arrow-left" rounded severity="secondary" size="small" variant="text"
+```
+
+- src/components/unidades/UnidadDetalle.vue:316
+- src/components/unidades/UnidadDetalle.vue:353
+
+### Button · V46 — 2 usos
 
 ```
 icon="pi pi-search"
@@ -637,7 +685,7 @@ icon="pi pi-search"
 - src/components/visitas/BuscadorPatenteCard.vue:108
 - src/components/visitas/BuscadorPatenteCard.vue:131
 
-### Button · V43 — 2 usos
+### Button · V47 — 2 usos
 
 ```
 icon="pi pi-sign-in" severity="success"
@@ -646,7 +694,7 @@ icon="pi pi-sign-in" severity="success"
 - src/components/visitas/BuscadorPatenteCard.vue:214
 - src/components/visitas/BuscadorPatenteCard.vue:323
 
-### Button · V44 — 2 usos
+### Button · V48 — 2 usos
 
 ```
 icon="pi pi-info-circle" severity="info" variant="outlined"
@@ -655,7 +703,7 @@ icon="pi pi-info-circle" severity="info" variant="outlined"
 - src/components/visitas/BuscadorPatenteCard.vue:234
 - src/components/visitas/BuscadorPatenteCard.vue:337
 
-### Button · V45 — 2 usos
+### Button · V49 — 2 usos
 
 ```
 icon="pi pi-times" severity="secondary" size="small" variant="outlined"
@@ -664,16 +712,16 @@ icon="pi pi-times" severity="secondary" size="small" variant="outlined"
 - src/components/visitas/BuscadorPatenteCard.vue:252
 - src/views/admin/SolicitudesAdminView.vue:988
 
-### Button · V46 — 2 usos
+### Button · V50 — 2 usos
 
 ```
-severity="secondary" size="small" variant="text"
+:icon="mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" iconPos="right" severity="secondary" variant="text"
 ```
 
-- src/views/admin/PersonasView.vue:1883
-- src/views/admin/UnidadesView.vue:662
+- src/views/admin/ArriendosView.vue:511
+- src/views/admin/UnidadesView.vue:607
 
-### Button · V47 — 2 usos
+### Button · V51 — 2 usos
 
 ```
 icon="pi pi-plus-circle"
@@ -682,7 +730,7 @@ icon="pi pi-plus-circle"
 - src/views/admin/PersonasView.vue:2032
 - src/views/admin/PersonasView.vue:2048
 
-### Button · V48 — 2 usos
+### Button · V52 — 2 usos
 
 ```
 icon="pi pi-replay"
@@ -691,7 +739,7 @@ icon="pi pi-replay"
 - src/views/admin/PersonasView.vue:2040
 - src/views/admin/PersonasView.vue:2589
 
-### Button · V49 — 2 usos
+### Button · V53 — 2 usos
 
 ```
 icon="pi pi-link" rounded severity="secondary" size="small" variant="text"
@@ -700,7 +748,7 @@ icon="pi pi-link" rounded severity="secondary" size="small" variant="text"
 - src/views/admin/PersonasView.vue:2236
 - src/views/admin/PersonasView.vue:2459
 
-### Button · V50 — 2 usos
+### Button · V54 — 2 usos
 
 ```
 icon="pi pi-plus-circle" rounded severity="secondary" size="small" variant="text"
@@ -709,7 +757,7 @@ icon="pi pi-plus-circle" rounded severity="secondary" size="small" variant="text
 - src/views/admin/PersonasView.vue:2247
 - src/views/admin/PersonasView.vue:2470
 
-### Button · V51 — 2 usos
+### Button · V55 — 2 usos
 
 ```
 icon="pi pi-replay" rounded severity="secondary" size="small" variant="text"
@@ -718,7 +766,7 @@ icon="pi pi-replay" rounded severity="secondary" size="small" variant="text"
 - src/views/admin/PersonasView.vue:2258
 - src/views/admin/PersonasView.vue:2481
 
-### Button · V52 — 2 usos
+### Button · V56 — 2 usos
 
 ```
 icon="pi pi-user-plus" rounded severity="secondary" size="small" variant="text"
@@ -727,7 +775,7 @@ icon="pi pi-user-plus" rounded severity="secondary" size="small" variant="text"
 - src/views/admin/PersonasView.vue:2269
 - src/views/admin/PersonasView.vue:2492
 
-### Button · V53 — 2 usos
+### Button · V57 — 2 usos
 
 ```
 icon="pi pi-send" rounded severity="secondary" size="small" variant="text"
@@ -736,7 +784,7 @@ icon="pi pi-send" rounded severity="secondary" size="small" variant="text"
 - src/views/admin/PersonasView.vue:2280
 - src/views/admin/PersonasView.vue:2503
 
-### Button · V54 — 2 usos
+### Button · V58 — 2 usos
 
 ```
 icon="pi pi-refresh" rounded severity="secondary" size="small" variant="text"
@@ -745,7 +793,7 @@ icon="pi pi-refresh" rounded severity="secondary" size="small" variant="text"
 - src/views/admin/PersonasView.vue:2291
 - src/views/admin/PersonasView.vue:2514
 
-### Button · V55 — 2 usos
+### Button · V59 — 2 usos
 
 ```
 icon="pi pi-envelope" rounded severity="secondary" size="small" variant="text"
@@ -754,7 +802,7 @@ icon="pi pi-envelope" rounded severity="secondary" size="small" variant="text"
 - src/views/admin/PersonasView.vue:2302
 - src/views/admin/PersonasView.vue:2525
 
-### Button · V56 — 2 usos
+### Button · V60 — 2 usos
 
 ```
 icon="pi pi-undo" severity="secondary" variant="text"
@@ -763,7 +811,7 @@ icon="pi pi-undo" severity="secondary" variant="text"
 - src/views/admin/PlantillasNotificacionView.vue:118
 - src/views/gestion/ReglasNotificacionView.vue:163
 
-### Button · V57 — 2 usos
+### Button · V61 — 2 usos
 
 ```
 icon="pi pi-plus" severity="secondary" size="small"
@@ -772,7 +820,7 @@ icon="pi pi-plus" severity="secondary" size="small"
 - src/views/admin/SolicitudesAdminView.vue:1005
 - src/views/setup/SetupUnidadesView.vue:494
 
-### Button · V58 — 2 usos
+### Button · V62 — 2 usos
 
 ```
 icon="pi pi-times" severity="danger"
@@ -781,7 +829,7 @@ icon="pi pi-times" severity="danger"
 - src/views/admin/SolicitudesAdminView.vue:1097
 - src/views/residente/MisSolicitudesView.vue:952
 
-### Button · V59 — 2 usos
+### Button · V63 — 2 usos
 
 ```
 icon="pi pi-link"
@@ -790,25 +838,16 @@ icon="pi pi-link"
 - src/views/admin/SolicitudesAdminView.vue:1230
 - src/views/gestion/CasosAdminView.vue:746
 
-### Button · V60 — 2 usos
-
-```
-severity="secondary" size="small" variant="outlined"
-```
-
-- src/views/admin/UnidadesView.vue:697
-- src/views/admin/UnidadesView.vue:705
-
-### Button · V61 — 2 usos
+### Button · V64 — 2 usos
 
 ```
 :icon="unidadExpandidaId === u.id ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" rounded severity="secondary" size="small" variant="text"
 ```
 
-- src/views/admin/UnidadesView.vue:761
-- src/views/admin/UnidadesView.vue:824
+- src/views/admin/UnidadesView.vue:791
+- src/views/admin/UnidadesView.vue:858
 
-### Button · V62 — 2 usos
+### Button · V65 — 2 usos
 
 ```
 icon="pi pi-user" severity="secondary" size="small" variant="text"
@@ -817,7 +856,7 @@ icon="pi pi-user" severity="secondary" size="small" variant="text"
 - src/views/dashboard/ProveedorDashboardView.vue:120
 - src/views/dashboard/TrabajadorDashboardView.vue:118
 
-### Button · V63 — 2 usos
+### Button · V66 — 2 usos
 
 ```
 icon="pi pi-bell" severity="secondary" size="small" variant="text"
@@ -826,7 +865,7 @@ icon="pi pi-bell" severity="secondary" size="small" variant="text"
 - src/views/dashboard/ProveedorDashboardView.vue:144
 - src/views/dashboard/TrabajadorDashboardView.vue:142
 
-### Button · V64 — 2 usos
+### Button · V67 — 2 usos
 
 ```
 icon="pi pi-bell" variant="text"
@@ -837,7 +876,7 @@ Clases usadas: `w-full justify-content-start py-2`
 - src/views/menu/MenuView.vue:86
 - src/views/menu/MenuView.vue:107
 
-### Button · V65 — 2 usos
+### Button · V68 — 2 usos
 
 ```
 icon="pi pi-arrow-right" size="small"
@@ -846,7 +885,7 @@ icon="pi pi-arrow-right" size="small"
 - src/views/setup/SetupUnidadesView.vue:576
 - src/views/superadmin/SaasCondominioDetailView.vue:318
 
-### Button · V66 — 2 usos
+### Button · V69 — 2 usos
 
 ```
 severity="danger" size="small" variant="outlined"
@@ -855,7 +894,7 @@ severity="danger" size="small" variant="outlined"
 - src/views/superadmin/SaasPlanesView.vue:195
 - src/views/superadmin/SaasPlantillasView.vue:365
 
-### Button · V67 — 2 usos
+### Button · V70 — 2 usos
 
 ```
 severity="success" size="small" variant="outlined"
@@ -864,7 +903,7 @@ severity="success" size="small" variant="outlined"
 - src/views/superadmin/SaasPlanesView.vue:196
 - src/views/superadmin/SaasPlantillasView.vue:366
 
-### Button · V68 — 1 usos
+### Button · V71 — 1 usos
 
 ```
 icon="pi pi-times" rounded severity="secondary" variant="text"
@@ -872,7 +911,7 @@ icon="pi pi-times" rounded severity="secondary" variant="text"
 
 - src/components/FiltroFechas.vue:18
 
-### Button · V69 — 1 usos
+### Button · V72 — 1 usos
 
 ```
 severity="info" size="small"
@@ -880,7 +919,15 @@ severity="info" size="small"
 
 - src/components/NotificationBanner.vue:27
 
-### Button · V70 — 1 usos
+### Button · V73 — 1 usos
+
+```
+:severity="duracion === d.value ? 'primary' : 'secondary'" :variant="duracion === d.value ? undefined : 'outlined'" size="small"
+```
+
+- src/components/arriendos/DialogoArriendo.vue:372
+
+### Button · V74 — 1 usos
 
 ```
 :icon="accionesLabels?.[accion]?.icon" :severity="accionesLabels?.[accion]?.severity" size="small"
@@ -888,7 +935,7 @@ severity="info" size="small"
 
 - src/components/bitacora/TurnoCard.vue:85
 
-### Button · V71 — 1 usos
+### Button · V75 — 1 usos
 
 ```
 v-bind="{ ...resueltas, ...attrs }"
@@ -896,7 +943,7 @@ v-bind="{ ...resueltas, ...attrs }"
 
 - src/components/common/AppButton.vue:64
 
-### Button · V72 — 1 usos
+### Button · V76 — 1 usos
 
 ```
 icon="pi pi-info-circle" rounded severity="secondary" variant="text"
@@ -904,7 +951,7 @@ icon="pi pi-info-circle" rounded severity="secondary" variant="text"
 
 - src/components/common/InfoAyudaVista.vue:49
 
-### Button · V73 — 1 usos
+### Button · V77 — 1 usos
 
 ```
 icon="pi pi-camera" severity="secondary" size="small" variant="outlined"
@@ -914,7 +961,7 @@ Clases usadas: `rounded-lg border border-border/80`
 
 - src/components/encomiendas/RegistrarEncomiendaDialog.vue:233
 
-### Button · V74 — 1 usos
+### Button · V78 — 1 usos
 
 ```
 icon="pi pi-image" severity="secondary" size="small" variant="outlined"
@@ -924,7 +971,7 @@ Clases usadas: `rounded-lg border border-border/80`
 
 - src/components/encomiendas/RegistrarEncomiendaDialog.vue:234
 
-### Button · V75 — 1 usos
+### Button · V79 — 1 usos
 
 ```
 icon="pi pi-times" rounded severity="danger" size="small" variant="text"
@@ -934,7 +981,7 @@ Clases usadas: `absolute top-1 right-1`
 
 - src/components/encomiendas/RegistrarEncomiendaDialog.vue:238
 
-### Button · V76 — 1 usos
+### Button · V80 — 1 usos
 
 ```
 icon="pi pi-bars" rounded severity="secondary" variant="text"
@@ -944,7 +991,7 @@ Clases usadas: `btn-no-bg header-btn`
 
 - src/components/layout/AppHeader.vue:40
 
-### Button · V77 — 1 usos
+### Button · V81 — 1 usos
 
 ```
 :severity="auth.activeContext === ctx.key ? 'primary' : 'secondary'" :variant="auth.activeContext === ctx.key ? 'filled' : 'outlined'" rounded size="small"
@@ -954,7 +1001,7 @@ Clases usadas: `context-card`
 
 - src/components/layout/AppHeader.vue:54
 
-### Button · V78 — 1 usos
+### Button · V82 — 1 usos
 
 ```
 :icon="item.icon" rounded severity="primary"
@@ -964,7 +1011,7 @@ Clases usadas: `w-12! h-12! p-0! shadow-lg transform transition-transform active
 
 - src/components/layout/BottomNavigation.vue:12
 
-### Button · V79 — 1 usos
+### Button · V83 — 1 usos
 
 ```
 icon="pi pi-bell" rounded severity="secondary" variant="text"
@@ -974,7 +1021,7 @@ Clases usadas: `btn-no-bg header-btn`
 
 - src/components/layout/NotificacionPopover.vue:70
 
-### Button · V80 — 1 usos
+### Button · V84 — 1 usos
 
 ```
 :icon="f.marcadoEliminar ? 'pi pi-undo' : 'pi pi-trash'" :severity="f.marcadoEliminar ? 'secondary' : 'danger'" size="small" variant="text"
@@ -982,7 +1029,7 @@ Clases usadas: `btn-no-bg header-btn`
 
 - src/components/planilla/PlanillaDatos.vue:1254
 
-### Button · V81 — 1 usos
+### Button · V85 — 1 usos
 
 ```
 :icon="
@@ -992,7 +1039,7 @@ Clases usadas: `btn-no-bg header-btn`
 
 - src/components/planilla/PlanillaResultado.vue:64
 
-### Button · V82 — 1 usos
+### Button · V86 — 1 usos
 
 ```
 icon="pi pi-download"
@@ -1000,7 +1047,7 @@ icon="pi pi-download"
 
 - src/components/planilla/PlanillaResultado.vue:90
 
-### Button · V83 — 1 usos
+### Button · V87 — 1 usos
 
 ```
 icon="pi pi-check-circle" size="small"
@@ -1008,7 +1055,7 @@ icon="pi pi-check-circle" size="small"
 
 - src/components/planilla/PlanillaStagedPreview.vue:556
 
-### Button · V84 — 1 usos
+### Button · V88 — 1 usos
 
 ```
 :icon="
@@ -1022,7 +1069,7 @@ Clases usadas: `text-text-muted`
 
 - src/components/planilla/PlanillaStagedPreview.vue:803
 
-### Button · V85 — 1 usos
+### Button · V89 — 1 usos
 
 ```
 :icon="
@@ -1034,7 +1081,7 @@ Clases usadas: `text-text-muted`
 
 - src/components/planilla/PlanillaStagedPreview.vue:935
 
-### Button · V86 — 1 usos
+### Button · V90 — 1 usos
 
 ```
 :icon="item.icon" :severity="item.severity || (item.isCentralFab ? 'primary' : 'secondary')" :variant="item.variant || (item.isCentralFab ? 'filled' : 'outlined')"
@@ -1042,7 +1089,7 @@ Clases usadas: `text-text-muted`
 
 - src/components/quickaccess/AccesoRapidoCard.vue:31
 
-### Button · V87 — 1 usos
+### Button · V91 — 1 usos
 
 ```
 :severity="modo === 'EXISTENTE' ? 'primary' : 'secondary'" :variant="modo === 'EXISTENTE' ? undefined : 'outlined'" icon="pi pi-arrow-right-arrow-left" size="small"
@@ -1050,7 +1097,7 @@ Clases usadas: `text-text-muted`
 
 - src/components/unidades/DialogoAgregarVehiculo.vue:114
 
-### Button · V88 — 1 usos
+### Button · V92 — 1 usos
 
 ```
 :severity="modo === 'NUEVO' ? 'primary' : 'secondary'" :variant="modo === 'NUEVO' ? undefined : 'outlined'" icon="pi pi-plus" size="small"
@@ -1058,7 +1105,7 @@ Clases usadas: `text-text-muted`
 
 - src/components/unidades/DialogoAgregarVehiculo.vue:122
 
-### Button · V89 — 1 usos
+### Button · V93 — 1 usos
 
 ```
 icon="pi pi-arrow-right"
@@ -1066,39 +1113,39 @@ icon="pi pi-arrow-right"
 
 - src/components/unidades/DialogoAgregarVehiculo.vue:215
 
-### Button · V90 — 1 usos
+### Button · V94 — 1 usos
 
 ```
 icon="pi pi-user-plus" severity="secondary" size="small" variant="text"
 ```
 
-- src/components/unidades/UnidadDetalle.vue:75
+- src/components/unidades/UnidadDetalle.vue:107
 
-### Button · V91 — 1 usos
-
-```
-icon="pi pi-refresh" severity="secondary" size="small" variant="text"
-```
-
-- src/components/unidades/UnidadDetalle.vue:91
-
-### Button · V92 — 1 usos
+### Button · V95 — 1 usos
 
 ```
 icon="pi pi-plus" severity="secondary" size="small" variant="text"
 ```
 
-- src/components/unidades/UnidadDetalle.vue:186
+- src/components/unidades/UnidadDetalle.vue:218
 
-### Button · V93 — 1 usos
+### Button · V96 — 1 usos
 
 ```
 icon="pi pi-trash" rounded severity="danger" size="small" variant="text"
 ```
 
-- src/components/unidades/UnidadDetalle.vue:222
+- src/components/unidades/UnidadDetalle.vue:254
 
-### Button · V94 — 1 usos
+### Button · V97 — 1 usos
+
+```
+icon="pi pi-arrow-right-arrow-left" severity="secondary" size="small" variant="text"
+```
+
+- src/components/unidades/UnidadDetalle.vue:276
+
+### Button · V98 — 1 usos
 
 ```
 icon="pi pi-arrow-up" rounded severity="secondary" size="small" variant="text"
@@ -1106,7 +1153,59 @@ icon="pi pi-arrow-up" rounded severity="secondary" size="small" variant="text"
 
 - src/modules/permisos/views/CargosPermisosView.vue:135
 
-### Button · V95 — 1 usos
+### Button · V99 — 1 usos
+
+```
+icon="pi pi-building" severity="secondary"
+```
+
+Clases usadas: `w-full sm:w-auto`
+
+- src/views/admin/ArriendosView.vue:371
+
+### Button · V100 — 1 usos
+
+```
+icon="pi pi-cog" severity="secondary"
+```
+
+Clases usadas: `w-full sm:w-auto`
+
+- src/views/admin/ArriendosView.vue:378
+
+### Button · V101 — 1 usos
+
+```
+icon="pi pi-cog" severity="secondary" size="small" variant="text"
+```
+
+- src/views/admin/ArriendosView.vue:610
+
+### Button · V102 — 1 usos
+
+```
+icon="pi pi-history" rounded severity="secondary" size="small" variant="text"
+```
+
+- src/views/admin/ArriendosView.vue:718
+
+### Button · V103 — 1 usos
+
+```
+icon="pi pi-ban" rounded severity="danger" size="small" variant="text"
+```
+
+- src/views/admin/ArriendosView.vue:728
+
+### Button · V104 — 1 usos
+
+```
+icon="pi pi-history" severity="secondary" size="small" variant="text"
+```
+
+- src/views/admin/ArriendosView.vue:779
+
+### Button · V105 — 1 usos
 
 ```
 icon="pi pi-user-plus" size="small"
@@ -1114,7 +1213,7 @@ icon="pi pi-user-plus" size="small"
 
 - src/views/admin/PersonalView.vue:73
 
-### Button · V96 — 1 usos
+### Button · V106 — 1 usos
 
 ```
 :icon="
@@ -1124,7 +1223,7 @@ icon="pi pi-user-plus" size="small"
 
 - src/views/admin/PersonasView.vue:1794
 
-### Button · V97 — 1 usos
+### Button · V107 — 1 usos
 
 ```
 icon="pi pi-times" severity="secondary" size="small" variant="text"
@@ -1132,7 +1231,7 @@ icon="pi pi-times" severity="secondary" size="small" variant="text"
 
 - src/views/admin/PersonasView.vue:2615
 
-### Button · V98 — 1 usos
+### Button · V108 — 1 usos
 
 ```
 icon="pi pi-envelope"
@@ -1140,7 +1239,7 @@ icon="pi pi-envelope"
 
 - src/views/admin/PersonasView.vue:3777
 
-### Button · V99 — 1 usos
+### Button · V109 — 1 usos
 
 ```
 icon="pi pi-paperclip" severity="secondary" size="small" variant="outlined"
@@ -1148,7 +1247,7 @@ icon="pi pi-paperclip" severity="secondary" size="small" variant="outlined"
 
 - src/views/admin/SolicitudesAdminView.vue:915
 
-### Button · V100 — 1 usos
+### Button · V110 — 1 usos
 
 ```
 icon="pi pi-id-card" severity="success"
@@ -1156,7 +1255,7 @@ icon="pi pi-id-card" severity="success"
 
 - src/views/admin/SolicitudesAdminView.vue:1083
 
-### Button · V101 — 1 usos
+### Button · V111 — 1 usos
 
 ```
 icon="pi pi-check" severity="success"
@@ -1164,7 +1263,7 @@ icon="pi pi-check" severity="success"
 
 - src/views/admin/SolicitudesAdminView.vue:1090
 
-### Button · V102 — 1 usos
+### Button · V112 — 1 usos
 
 ```
 :severity="resolverData.resultado === 'RECHAZADA' ? 'danger' : 'success'" icon="pi pi-check"
@@ -1172,7 +1271,7 @@ icon="pi pi-check" severity="success"
 
 - src/views/admin/SolicitudesAdminView.vue:1184
 
-### Button · V103 — 1 usos
+### Button · V113 — 1 usos
 
 ```
 icon="pi pi-users" severity="secondary"
@@ -1180,9 +1279,19 @@ icon="pi pi-users" severity="secondary"
 
 Clases usadas: `w-full sm:w-auto`
 
-- src/views/admin/UnidadesView.vue:479
+- src/views/admin/UnidadesView.vue:501
 
-### Button · V104 — 1 usos
+### Button · V114 — 1 usos
+
+```
+icon="pi pi-arrow-right-arrow-left" severity="secondary"
+```
+
+Clases usadas: `w-full sm:w-auto`
+
+- src/views/admin/UnidadesView.vue:509
+
+### Button · V115 — 1 usos
 
 ```
 icon="pi pi-cog"
@@ -1190,17 +1299,9 @@ icon="pi pi-cog"
 
 Clases usadas: `w-full sm:w-auto`
 
-- src/views/admin/UnidadesView.vue:487
+- src/views/admin/UnidadesView.vue:517
 
-### Button · V105 — 1 usos
-
-```
-:icon="mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" iconPos="right" severity="secondary" variant="text"
-```
-
-- src/views/admin/UnidadesView.vue:577
-
-### Button · V106 — 1 usos
+### Button · V116 — 1 usos
 
 ```
 fluid icon="pi pi-send"
@@ -1208,7 +1309,7 @@ fluid icon="pi pi-send"
 
 - src/views/auth/ForgotPasswordView.vue:61
 
-### Button · V107 — 1 usos
+### Button · V117 — 1 usos
 
 ```
 fluid icon="pi pi-arrow-left" severity="secondary"
@@ -1216,7 +1317,7 @@ fluid icon="pi pi-arrow-left" severity="secondary"
 
 - src/views/auth/ForgotPasswordView.vue:82
 
-### Button · V108 — 1 usos
+### Button · V118 — 1 usos
 
 ```
 icon="pi pi-arrow-left" severity="secondary" variant="outlined"
@@ -1224,7 +1325,7 @@ icon="pi pi-arrow-left" severity="secondary" variant="outlined"
 
 - src/views/common/EnConstruccionView.vue:36
 
-### Button · V109 — 1 usos
+### Button · V119 — 1 usos
 
 ```
 :severity="unidadActiva === u.id ? 'primary' : 'secondary'" :variant="unidadActiva === u.id ? 'solid' : 'outlined'" size="small"
@@ -1232,7 +1333,7 @@ icon="pi pi-arrow-left" severity="secondary" variant="outlined"
 
 - src/views/dashboard/ResidenteDashboardView.vue:105
 
-### Button · V110 — 1 usos
+### Button · V120 — 1 usos
 
 ```
 icon="pi pi-shield" severity="secondary" size="small" variant="text"
@@ -1240,7 +1341,7 @@ icon="pi pi-shield" severity="secondary" size="small" variant="text"
 
 - src/views/dashboard/TrabajadorDashboardView.vue:206
 
-### Button · V111 — 1 usos
+### Button · V121 — 1 usos
 
 ```
 icon="pi pi-check" severity="success" size="small"
@@ -1248,7 +1349,7 @@ icon="pi pi-check" severity="success" size="small"
 
 - src/views/encomiendas/EncomiendasView.vue:340
 
-### Button · V112 — 1 usos
+### Button · V122 — 1 usos
 
 ```
 icon="pi pi-search" severity="secondary"
@@ -1256,7 +1357,7 @@ icon="pi pi-search" severity="secondary"
 
 - src/views/encomiendas/EncomiendasView.vue:348
 
-### Button · V113 — 1 usos
+### Button · V123 — 1 usos
 
 ```
 icon="pi pi-filter" severity="secondary" size="small"
@@ -1264,7 +1365,7 @@ icon="pi pi-filter" severity="secondary" size="small"
 
 - src/views/gestion/AnunciosView.vue:126
 
-### Button · V114 — 1 usos
+### Button · V124 — 1 usos
 
 ```
 icon="pi pi-comment" severity="secondary"
@@ -1272,7 +1373,7 @@ icon="pi pi-comment" severity="secondary"
 
 - src/views/gestion/CasosAdminView.vue:636
 
-### Button · V115 — 1 usos
+### Button · V125 — 1 usos
 
 ```
 icon="pi pi-check" severity="danger"
@@ -1280,7 +1381,7 @@ icon="pi pi-check" severity="danger"
 
 - src/views/gestion/CasosAdminView.vue:643
 
-### Button · V116 — 1 usos
+### Button · V126 — 1 usos
 
 ```
 icon="pi pi-briefcase" severity="secondary" size="small" variant="outlined"
@@ -1288,7 +1389,7 @@ icon="pi pi-briefcase" severity="secondary" size="small" variant="outlined"
 
 - src/views/gestion/MiembrosView.vue:197
 
-### Button · V117 — 1 usos
+### Button · V127 — 1 usos
 
 ```
 icon="pi pi-search" size="small"
@@ -1296,7 +1397,7 @@ icon="pi pi-search" size="small"
 
 - src/views/guardia/ChecklistTemplatesView.vue:112
 
-### Button · V118 — 1 usos
+### Button · V128 — 1 usos
 
 ```
 icon="pi pi-pencil" severity="warn" size="small"
@@ -1304,7 +1405,7 @@ icon="pi pi-pencil" severity="warn" size="small"
 
 - src/views/guardia/ChecklistTemplatesView.vue:126
 
-### Button · V119 — 1 usos
+### Button · V129 — 1 usos
 
 ```
 icon="pi pi-trash" severity="danger" size="small"
@@ -1312,7 +1413,7 @@ icon="pi pi-trash" severity="danger" size="small"
 
 - src/views/guardia/ChecklistTemplatesView.vue:127
 
-### Button · V120 — 1 usos
+### Button · V130 — 1 usos
 
 ```
 :icon="item.icon" variant="text"
@@ -1322,7 +1423,7 @@ Clases usadas: `w-full justify-content-start py-2`
 
 - src/views/menu/MenuView.vue:69
 
-### Button · V121 — 1 usos
+### Button · V131 — 1 usos
 
 ```
 icon="pi pi-user" variant="text"
@@ -1332,7 +1433,7 @@ Clases usadas: `w-full justify-content-start py-2`
 
 - src/views/menu/MenuView.vue:100
 
-### Button · V122 — 1 usos
+### Button · V132 — 1 usos
 
 ```
 icon="pi pi-sign-out" severity="secondary" variant="text"
@@ -1342,7 +1443,7 @@ Clases usadas: `w-full justify-content-start py-2`
 
 - src/views/menu/MenuView.vue:115
 
-### Button · V123 — 1 usos
+### Button · V133 — 1 usos
 
 ```
 icon="pi pi-id-card" severity="secondary" size="small" variant="text"
@@ -1350,7 +1451,7 @@ icon="pi pi-id-card" severity="secondary" size="small" variant="text"
 
 - src/views/notificaciones/NotificacionesView.vue:177
 
-### Button · V124 — 1 usos
+### Button · V134 — 1 usos
 
 ```
 icon="pi pi-bell" size="small"
@@ -1358,7 +1459,7 @@ icon="pi pi-bell" size="small"
 
 - src/views/residente/ConfiguracionView.vue:43
 
-### Button · V125 — 1 usos
+### Button · V135 — 1 usos
 
 ```
 icon="pi pi-arrow-right" severity="secondary" size="small" variant="text"
@@ -1366,7 +1467,7 @@ icon="pi pi-arrow-right" severity="secondary" size="small" variant="text"
 
 - src/views/residente/GestionesView.vue:175
 
-### Button · V126 — 1 usos
+### Button · V136 — 1 usos
 
 ```
 icon="pi pi-id-card" severity="secondary" size="small" variant="outlined"
@@ -1374,7 +1475,7 @@ icon="pi pi-id-card" severity="secondary" size="small" variant="outlined"
 
 - src/views/residente/PerfilView.vue:380
 
-### Button · V127 — 1 usos
+### Button · V137 — 1 usos
 
 ```
 icon="pi pi-key"
@@ -1382,7 +1483,7 @@ icon="pi pi-key"
 
 - src/views/residente/PerfilView.vue:454
 
-### Button · V128 — 1 usos
+### Button · V138 — 1 usos
 
 ```
 icon-pos="right" icon="pi pi-arrow-right" severity="secondary" size="small" variant="outlined"
@@ -1390,7 +1491,7 @@ icon-pos="right" icon="pi pi-arrow-right" severity="secondary" size="small" vari
 
 - src/views/setup/SetupLayout.vue:141
 
-### Button · V129 — 1 usos
+### Button · V139 — 1 usos
 
 ```
 icon="pi pi-home" size="small"
@@ -1398,7 +1499,7 @@ icon="pi pi-home" size="small"
 
 - src/views/setup/SetupLayout.vue:148
 
-### Button · V130 — 1 usos
+### Button · V140 — 1 usos
 
 ```
 icon="pi pi-pencil" severity="secondary" size="small"
@@ -1406,7 +1507,7 @@ icon="pi pi-pencil" severity="secondary" size="small"
 
 - src/views/setup/SetupUnidadesView.vue:745
 
-### Button · V131 — 1 usos
+### Button · V141 — 1 usos
 
 ```
 icon="pi pi-arrow-left" size="small"
@@ -1414,7 +1515,7 @@ icon="pi pi-arrow-left" size="small"
 
 - src/views/setup/SetupUnidadesView.vue:1073
 
-### Button · V132 — 1 usos
+### Button · V142 — 1 usos
 
 ```
 icon="pi pi-upload" size="small"
@@ -1422,7 +1523,7 @@ icon="pi pi-upload" size="small"
 
 - src/views/storage/ArchivosView.vue:167
 
-### Button · V133 — 1 usos
+### Button · V143 — 1 usos
 
 ```
 :icon="categoriaIcons[cat]" :severity="categoriaSeleccionada === cat ? 'primary' : 'secondary'" size="small" variant="outlined"
@@ -1430,7 +1531,7 @@ icon="pi pi-upload" size="small"
 
 - src/views/storage/ArchivosView.vue:171
 
-### Button · V134 — 1 usos
+### Button · V144 — 1 usos
 
 ```
 icon="pi pi-download" severity="secondary" size="small" variant="text"
@@ -1438,7 +1539,7 @@ icon="pi pi-download" severity="secondary" size="small" variant="text"
 
 - src/views/storage/ArchivosView.vue:208
 
-### Button · V135 — 1 usos
+### Button · V145 — 1 usos
 
 ```
 icon="pi pi-upload"
@@ -1446,7 +1547,7 @@ icon="pi pi-upload"
 
 - src/views/storage/ArchivosView.vue:267
 
-### Button · V136 — 1 usos
+### Button · V146 — 1 usos
 
 ```
 icon="pi pi-ban" severity="danger" size="small" variant="outlined"
@@ -1454,7 +1555,7 @@ icon="pi pi-ban" severity="danger" size="small" variant="outlined"
 
 - src/views/superadmin/SaasCondominioDetailView.vue:332
 
-### Button · V137 — 1 usos
+### Button · V147 — 1 usos
 
 ```
 icon="pi pi-check" severity="success" size="small" variant="outlined"
@@ -1462,7 +1563,7 @@ icon="pi pi-check" severity="success" size="small" variant="outlined"
 
 - src/views/superadmin/SaasCondominioDetailView.vue:341
 
-### Button · V138 — 1 usos
+### Button · V148 — 1 usos
 
 ```
 icon="pi pi-user-plus"
@@ -1470,7 +1571,7 @@ icon="pi pi-user-plus"
 
 - src/views/superadmin/SaasCondominioSetupView.vue:863
 
-### Button · V139 — 1 usos
+### Button · V149 — 1 usos
 
 ```
 icon="pi pi-refresh" severity="secondary" size="small" variant="outlined"
@@ -1478,7 +1579,7 @@ icon="pi pi-refresh" severity="secondary" size="small" variant="outlined"
 
 - src/views/superadmin/SaasCondominioSetupView.vue:958
 
-### Button · V140 — 1 usos
+### Button · V150 — 1 usos
 
 ```
 icon="pi pi-send" severity="secondary" size="small"
@@ -1486,7 +1587,7 @@ icon="pi pi-send" severity="secondary" size="small"
 
 - src/views/superadmin/SaasCondominioSetupView.vue:967
 
-### Button · V141 — 1 usos
+### Button · V151 — 1 usos
 
 ```
 icon="pi pi-cog" size="small" variant="text"
@@ -1494,7 +1595,7 @@ icon="pi pi-cog" size="small" variant="text"
 
 - src/views/superadmin/SaasCondominiosView.vue:239
 
-### Button · V142 — 1 usos
+### Button · V152 — 1 usos
 
 ```
 icon="pi pi-arrow-left" severity="secondary" variant="text"
@@ -1502,7 +1603,7 @@ icon="pi pi-arrow-left" severity="secondary" variant="text"
 
 - src/views/superadmin/SaasEmailConfigView.vue:290
 
-### Button · V143 — 1 usos
+### Button · V153 — 1 usos
 
 ```
 icon="pi pi-bolt" severity="secondary"
@@ -1510,7 +1611,7 @@ icon="pi pi-bolt" severity="secondary"
 
 - src/views/superadmin/SaasEmailConfigView.vue:357
 
-### Button · V144 — 1 usos
+### Button · V154 — 1 usos
 
 ```
 icon="pi pi-trash" severity="danger" variant="outlined"
@@ -1518,7 +1619,7 @@ icon="pi pi-trash" severity="danger" variant="outlined"
 
 - src/views/superadmin/SaasEmailConfigView.vue:358
 
-### Button · V145 — 1 usos
+### Button · V155 — 1 usos
 
 ```
 icon="pi pi-refresh" severity="secondary" size="small"
@@ -1526,7 +1627,7 @@ icon="pi pi-refresh" severity="secondary" size="small"
 
 - src/views/superadmin/SaasSuscripcionView.vue:125
 
-### Button · V146 — 1 usos
+### Button · V156 — 1 usos
 
 ```
 :severity="u.activo ? 'danger' : 'success'" size="small" variant="outlined"
@@ -1534,7 +1635,7 @@ icon="pi pi-refresh" severity="secondary" size="small"
 
 - src/views/superadmin/SaasUsuariosView.vue:146
 
-### Button · V147 — 1 usos
+### Button · V157 — 1 usos
 
 ```
 icon="pi pi-sign-out" severity="warn" size="small"

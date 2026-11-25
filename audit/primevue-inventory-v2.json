@@ -45,6 +45,81 @@
   },
   {
     "component": "Button",
+    "file": "src/components/arriendos/DialogoArriendo.vue",
+    "line": 372,
+    "signature": ":severity=\"duracion === d.value ? 'primary' : 'secondary'\" :variant=\"duracion === d.value ? undefined : 'outlined'\" size=\"small\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-for": "d in DURACIONES_RAPIDAS",
+      ":key": "d.value",
+      ":label": "d.label",
+      "size": "small",
+      ":severity": "duracion === d.value ? 'primary' : 'secondary'",
+      ":variant": "duracion === d.value ? undefined : 'outlined'",
+      "@click": "aplicarDuracion(d)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/arriendos/DialogoArriendo.vue",
+    "line": 421,
+    "signature": "severity=\"secondary\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Cancelar",
+      "severity": "secondary",
+      ":disabled": "guardando",
+      "@click": "emit('update:visible', false)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/arriendos/DialogoArriendo.vue",
+    "line": 427,
+    "signature": "icon=\"pi pi-check\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Registrar arriendo",
+      "icon": "pi pi-check",
+      ":loading": "guardando",
+      ":disabled": "!recurso || (intentado && !validacion.valido)",
+      "@click": "enviar"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/arriendos/DialogoHistorialBien.vue",
+    "line": 60,
+    "signature": "icon=\"pi pi-refresh\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Reintentar",
+      "icon": "pi pi-refresh",
+      "size": "small",
+      "severity": "secondary",
+      "variant": "text",
+      "@click": "emit('reintentar')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/arriendos/DialogoHistorialBien.vue",
+    "line": 108,
+    "signature": "severity=\"secondary\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Cerrar",
+      "severity": "secondary",
+      "@click": "emit('update:visible', false)"
+    }
+  },
+  {
+    "component": "Button",
     "file": "src/components/bitacora/ChecklistDialog.vue",
     "line": 120,
     "signature": "severity=\"secondary\"",
@@ -1364,7 +1439,7 @@
   {
     "component": "Button",
     "file": "src/components/unidades/UnidadDetalle.vue",
-    "line": 75,
+    "line": 107,
     "signature": "icon=\"pi pi-user-plus\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -1382,7 +1457,7 @@
   {
     "component": "Button",
     "file": "src/components/unidades/UnidadDetalle.vue",
-    "line": 91,
+    "line": 123,
     "signature": "icon=\"pi pi-refresh\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -1398,7 +1473,7 @@
   {
     "component": "Button",
     "file": "src/components/unidades/UnidadDetalle.vue",
-    "line": 147,
+    "line": 179,
     "signature": "icon=\"pi pi-pencil\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -1417,7 +1492,7 @@
   {
     "component": "Button",
     "file": "src/components/unidades/UnidadDetalle.vue",
-    "line": 158,
+    "line": 190,
     "signature": "icon=\"pi pi-user-minus\" rounded severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -1436,7 +1511,7 @@
   {
     "component": "Button",
     "file": "src/components/unidades/UnidadDetalle.vue",
-    "line": 186,
+    "line": 218,
     "signature": "icon=\"pi pi-plus\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -1453,7 +1528,7 @@
   {
     "component": "Button",
     "file": "src/components/unidades/UnidadDetalle.vue",
-    "line": 222,
+    "line": 254,
     "signature": "icon=\"pi pi-trash\" rounded severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -1467,6 +1542,61 @@
       ":title": "`Quitar ${vehiculo.patente} de esta casa`",
       ":aria-label": "`Quitar ${vehiculo.patente} de esta casa`",
       "@click": "emit('quitar-vehiculo', vehiculo)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/unidades/UnidadDetalle.vue",
+    "line": 276,
+    "signature": "icon=\"pi pi-arrow-right-arrow-left\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeVerArriendos",
+      "label": "Ver arriendos",
+      "icon": "pi pi-arrow-right-arrow-left",
+      "size": "small",
+      "severity": "secondary",
+      "variant": "text",
+      "@click": "emit('ver-arriendos')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/unidades/UnidadDetalle.vue",
+    "line": 316,
+    "signature": "icon=\"pi pi-arrow-right-arrow-left\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeArrendarBien(e)",
+      "icon": "pi pi-arrow-right-arrow-left",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      ":title": "`Arrendar ${e.nombre} a otra casa`",
+      ":aria-label": "`Arrendar ${e.nombre} a otra casa`",
+      "@click": "arrendarBien('ESTACIONAMIENTO', e)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/unidades/UnidadDetalle.vue",
+    "line": 353,
+    "signature": "icon=\"pi pi-arrow-right-arrow-left\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeArrendarBien(b)",
+      "icon": "pi pi-arrow-right-arrow-left",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      ":title": "`Arrendar ${b.nombre} a otra casa`",
+      ":aria-label": "`Arrendar ${b.nombre} a otra casa`",
+      "@click": "arrendarBien('BODEGA', b)"
     }
   },
   {
@@ -1754,6 +1884,270 @@
       "label": "Ir arriba",
       "icon": "pi pi-arrow-up",
       "@click": "irArriba"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 371,
+    "signature": "icon=\"pi pi-building\" severity=\"secondary\"",
+    "classes": "w-full sm:w-auto",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Unidades",
+      "icon": "pi pi-building",
+      "severity": "secondary",
+      "class": "w-full sm:w-auto",
+      "@click": "irAUnidades"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 378,
+    "signature": "icon=\"pi pi-cog\" severity=\"secondary\"",
+    "classes": "w-full sm:w-auto",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Configurar",
+      "icon": "pi pi-cog",
+      "severity": "secondary",
+      "class": "w-full sm:w-auto",
+      "@click": "irAConfigurar"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 385,
+    "signature": "icon=\"pi pi-plus\"",
+    "classes": "w-full sm:w-auto",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar && hayCasasDuenas",
+      "label": "Registrar arriendo",
+      "icon": "pi pi-plus",
+      "class": "w-full sm:w-auto",
+      "@click": "abrirNuevo()"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 418,
+    "signature": "severity=\"secondary\" size=\"small\"",
+    "classes": "ml-2",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Reintentar",
+      "size": "small",
+      "severity": "secondary",
+      "class": "ml-2",
+      "@click": "cargar"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 467,
+    "signature": "icon=\"pi pi-pencil\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "ml-2",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar",
+      "label": "Asignar en la planilla",
+      "icon": "pi pi-pencil",
+      "size": "small",
+      "severity": "secondary",
+      "variant": "text",
+      "class": "ml-2",
+      "@click": "irAPlanilla"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 497,
+    "signature": "icon=\"pi pi-times\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "absolute right-1 top-1/2 -translate-y-1/2",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "busqueda",
+      "icon": "pi pi-times",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      "class": "absolute right-1 top-1/2 -translate-y-1/2",
+      "aria-label": "Limpiar búsqueda",
+      "@click": "limpiarBusqueda"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 511,
+    "signature": ":icon=\"mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\" iconPos=\"right\" severity=\"secondary\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      ":label": "filtrosActivos ? `Filtros (${filtrosActivos})` : 'Filtros'",
+      ":icon": "mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'",
+      "iconPos": "right",
+      "severity": "secondary",
+      "variant": "text",
+      ":aria-expanded": "mostrarFiltros",
+      "aria-controls": "panel-filtros-arriendos",
+      "@click": "mostrarFiltros = !mostrarFiltros"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 588,
+    "signature": "severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Limpiar filtros",
+      "variant": "text",
+      "severity": "secondary",
+      "size": "small",
+      "@click": "limpiarFiltros"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 610,
+    "signature": "icon=\"pi pi-cog\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar",
+      "label": "Configurar bienes",
+      "icon": "pi pi-cog",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "@click": "irAConfigurar"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 631,
+    "signature": "icon=\"pi pi-plus\" size=\"small\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar",
+      "label": "Registrar el primer arriendo",
+      "icon": "pi pi-plus",
+      "size": "small",
+      "@click": "abrirNuevo()"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 647,
+    "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "busqueda",
+      "label": "Limpiar búsqueda",
+      "severity": "secondary",
+      "variant": "outlined",
+      "size": "small",
+      "@click": "limpiarBusqueda"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 655,
+    "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "filtrosActivos",
+      "label": "Limpiar filtros",
+      "severity": "secondary",
+      "variant": "outlined",
+      "size": "small",
+      "@click": "limpiarFiltros"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 718,
+    "signature": "icon=\"pi pi-history\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "icon": "pi pi-history",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      ":title": "`Ver historial de ${t.recursoNombre}`",
+      ":aria-label": "`Ver historial de ${t.recursoNombre}`",
+      "@click": "abrirHistorial(t)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 728,
+    "signature": "icon=\"pi pi-ban\" rounded severity=\"danger\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar",
+      "icon": "pi pi-ban",
+      "severity": "danger",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      ":title": "t.estado === 'PROGRAMADO' ? 'Cancelar arriendo programado' : 'Terminar arriendo'",
+      ":aria-label": "t.estado === 'PROGRAMADO' ? `Cancelar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}` : `Terminar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}`",
+      "@click": "confirmarTerminar(t)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 779,
+    "signature": "icon=\"pi pi-history\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Historial",
+      "icon": "pi pi-history",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "@click": "abrirHistorial(t)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/ArriendosView.vue",
+    "line": 787,
+    "signature": "icon=\"pi pi-ban\" severity=\"danger\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar",
+      ":label": "t.estado === 'PROGRAMADO' ? 'Cancelar' : 'Terminar'",
+      "icon": "pi pi-ban",
+      "severity": "danger",
+      "variant": "text",
+      "size": "small",
+      "@click": "confirmarTerminar(t)"
     }
   },
   {
@@ -3040,7 +3434,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 479,
+    "line": 501,
     "signature": "icon=\"pi pi-users\" severity=\"secondary\"",
     "classes": "w-full sm:w-auto",
     "legacyProp": false,
@@ -3056,7 +3450,23 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 487,
+    "line": 509,
+    "signature": "icon=\"pi pi-arrow-right-arrow-left\" severity=\"secondary\"",
+    "classes": "w-full sm:w-auto",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeVerArriendos",
+      "label": "Arriendos",
+      "icon": "pi pi-arrow-right-arrow-left",
+      "severity": "secondary",
+      "class": "w-full sm:w-auto",
+      "@click": "irAArriendos()"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/UnidadesView.vue",
+    "line": 517,
     "signature": "icon=\"pi pi-cog\"",
     "classes": "w-full sm:w-auto",
     "legacyProp": false,
@@ -3071,7 +3481,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 525,
+    "line": 555,
     "signature": "severity=\"secondary\" size=\"small\"",
     "classes": "ml-2",
     "legacyProp": false,
@@ -3086,7 +3496,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 562,
+    "line": 592,
     "signature": "icon=\"pi pi-times\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "absolute right-1 top-1/2 -translate-y-1/2",
     "legacyProp": false,
@@ -3105,7 +3515,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 577,
+    "line": 607,
     "signature": ":icon=\"mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\" iconPos=\"right\" severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3123,7 +3533,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 662,
+    "line": 692,
     "signature": "severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3138,7 +3548,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 681,
+    "line": 711,
     "signature": "icon=\"pi pi-plus\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -3153,7 +3563,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 697,
+    "line": 727,
     "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
     "classes": "",
     "legacyProp": false,
@@ -3169,7 +3579,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 705,
+    "line": 735,
     "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
     "classes": "",
     "legacyProp": false,
@@ -3185,7 +3595,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 761,
+    "line": 791,
     "signature": ":icon=\"unidadExpandidaId === u.id ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3204,7 +3614,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/UnidadesView.vue",
-    "line": 824,
+    "line": 858,
     "signature": ":icon=\"unidadExpandidaId === u.id ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,

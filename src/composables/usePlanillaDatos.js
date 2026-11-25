@@ -18,6 +18,7 @@ import {
   filasCrudasADinamicas,
   esFilaDinamica,
   esEstacionamientoVisita,
+  tipoVinculoBien,
   migrarClavesCompatibles,
   normalizarEstAnidados,
 } from "@/data/planillaColumnas";
@@ -992,7 +993,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
       const id = resolverEstacionamientoId(nuevo);
       if (id) {
         await estacionamientosService.vincular(cid, id, {
-          tipo: f.tipo_vinculo,
+          tipo: tipoVinculoBien(f.tipo_vinculo),
           unidadId: f.__unidadId,
           fechaInicio: hoy(),
         });
@@ -1118,7 +1119,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
         const id = resolverBodegaId(b.nombre);
         if (id) {
           await bodegasService.vincular(cid, id, {
-            tipo: (f.tipo_vinculo || "").trim(),
+            tipo: tipoVinculoBien(f.tipo_vinculo),
             unidadId: f.__unidadId,
             fechaInicio: hoy(),
           });
@@ -1150,7 +1151,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
         if (id) {
           e.__estacionamientoId = id;
           await estacionamientosService.vincular(cid, id, {
-            tipo: (f.tipo_vinculo || "").trim(),
+            tipo: tipoVinculoBien(f.tipo_vinculo),
             unidadId: f.__unidadId,
             fechaInicio: hoy(),
           });

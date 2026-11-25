@@ -469,6 +469,11 @@ Histórico V57-V61 conservado abajo.
      el detalle de la unidad bastaría para editar/quitar personas.
 - **Impacto:** solo rendimiento/UX; no hay datos mock ni N+1 al cargar la lista. Si se implementa,
   retirar el request de expansión y la caché local.
+- **Relación con Arriendos (fase 2):** la vista `/arriendos` arma los tratos con
+  `propietario`/`arrendatarioEfectivo`/`arrendatariosFuturos` de cada bien (3 listados, sin N+1) y
+  pide el historial completo por bien con `GET /{id}/vinculos`. No hay un listado global de
+  vínculos cerrados; si se quiere una bandeja histórica o métricas de arriendos se necesita un
+  endpoint propio. Ver **F6**.
 - **Permisos (decisión vigente, sin cambio de backend):** `PRESIDENTE`/`SECRETARIO` tienen
   `UNIDAD_VER`, `VINCULO_VER`, `VEHICULO_VER` y `PERSONA_EDITAR`, pero **no**
   `VINCULO_ELIMINAR`, `PERSONA_ELIMINAR` ni `VEHICULO_CREAR/EDITAR/ELIMINAR`. La vista oculta esas
@@ -509,11 +514,27 @@ Histórico V57-V61 conservado abajo.
   (V57-V59) con CRUD + vínculos: `GET/POST`, `GET/PUT/{id}`, `PATCH/{id}/desactivar`,
   `GET/POST /{id}/vinculos` (`tipo` `TipoVinculoEstacionamiento`, `unidadId`, `fechaInicio/Fin`)
   y `PATCH /{id}/vinculos/{vinculoId}/desactivar`. Permisos `UNIDAD_VER/CREAR/EDITAR/ELIMINAR`.
-- **Frontend:** NO existen `estacionamientosService.js`/`bodegasService.js` ni vistas admin.
-  Al implementarlas, reemplazar la nota informativa de `UnidadesView.vue` ("entidades
-  independientes, no se registran aquí") por enlaces a las nuevas vistas.
+- **Frontend (parcial):** ya existen `estacionamientosService.js`/`bodegasService.js` (CRUD,
+  `vinculos`, `vincular`, `desvincular`) y se consumen en la vista **Arriendos** y en el detalle de
+  `/unidades`. **Falta** la vista CRUD dedicada (hoy se crean en el wizard y se consultan en
+  Unidades/Arriendos). Al implementarla, reemplazar la nota informativa de `UnidadesView.vue`
+  ("entidades independientes, no se registran aquí") por enlaces a las nuevas vistas.
 - La vinculación vehículo→estacionamiento (obsoleta) se eliminó de `VehiculosView.vue` y
   `vehiculosService.js` (los endpoints no existen en `VehiculoController`).
+
+### [ ] F6. Arriendos fase 2 (fuera del alcance actual, requiere contrato)
+- La vista `/arriendos` registra el trato (bien, casas, vigencia) usando los endpoints de
+  vínculos existentes. Para la siguiente fase faltan:
+  1. **Monto y cobro**: `montoMensual`/moneda en `VinculoEstacionamiento`/`VinculoBodega` y su
+     cargo financiero (gasto/cargo adicional recurrente). Hoy el trato es solo constancia.
+  2. **Uso del bien**: distinguir “residente” vs “visita” como atributo del estacionamiento (hoy
+     se infiere por el prefijo `EV-`; un flag en el DTO evitaría depender del nombre).
+  3. **Autoservicio del propietario**: que el residente declare su propio trato y quede
+     `PENDIENTE` de aprobación administrativa.
+  4. **Bienes en el portal residente**: exponer en `/dashboard/residente` los estacionamientos y
+     bodegas de sus unidades con rol y vigencia (hoy solo se ven en Unidades/Arriendos).
+  5. **Cambio de propiedad** del bien entre casas: hoy se hace desactivando/recreando el vínculo
+     `PROPIETARIO` (el backend no tiene endpoint de traspaso).
 
 ### [ ] F5. Manejo global de demoras de respuesta (timeout) — revisar cómo tratarlo (NUEVO)
 - **Caso ejemplo (2026-08-16):** al guardar estacionamientos en el wizard (fase 5, reedición),

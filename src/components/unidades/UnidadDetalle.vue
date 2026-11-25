@@ -11,6 +11,7 @@ import {
   ordenarVinculos,
   TIPO_VINCULO_SEVERITY,
 } from "@/utils/unidadesConsulta";
+import { formatearFechaCorta } from "@/utils/arriendos";
 
 const props = defineProps({
   unidad: { type: Object, required: true },
@@ -28,6 +29,8 @@ const props = defineProps({
   puedeVincularPersona: { type: Boolean, default: false },
   puedeEliminarVehiculo: { type: Boolean, default: false },
   puedeAgregarVehiculo: { type: Boolean, default: false },
+  puedeVerArriendos: { type: Boolean, default: false },
+  puedeArrendar: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -36,6 +39,8 @@ const emit = defineEmits([
   "vincular-persona",
   "quitar-vehiculo",
   "agregar-vehiculo",
+  "arrendar-bien",
+  "ver-arriendos",
   "reintentar",
 ]);
 
@@ -55,6 +60,33 @@ const tieneBienes = computed(
     bodegas.value.length ||
     espacios.value.length,
 );
+
+function detalleVigencia(recurso) {
+  if (recurso?.rol === "ARRENDATARIO_FUTURO") {
+    return `Arriendo programado desde el ${formatearFechaCorta(recurso.fechaInicio)}`;
+  }
+  if (recurso?.rol === "ARRENDATARIO") {
+    return recurso.fechaFin
+      ? `Arrendado hasta el ${formatearFechaCorta(recurso.fechaFin)}`
+      : "Arrendado sin término";
+  }
+  if (recurso?.rol === "PROPIETARIO" && recurso.fechaFin) {
+    return `Propiedad hasta el ${formatearFechaCorta(recurso.fechaFin)}`;
+  }
+  return "";
+}
+
+function puedeArrendarBien(recurso) {
+  return props.puedeArrendar && recurso?.rol === "PROPIETARIO";
+}
+
+function arrendarBien(tipo, recurso) {
+  emit("arrendar-bien", {
+    tipo,
+    recursoId: recurso.id,
+    nombre: recurso.nombre,
+  });
+}
 </script>
 
 <template>
@@ -236,9 +268,20 @@ const tieneBienes = computed(
 
     <!-- Estacionamientos, bodegas y áreas comunes (solo lectura) -->
     <section class="flex flex-col gap-2" aria-label="Bienes vinculados a la unidad">
-      <div class="flex items-center gap-2">
-        <i class="pi pi-box text-primary" aria-hidden="true" />
-        <h3 class="text-sm font-semibold m-0">Estacionamientos, bodegas y áreas comunes</h3>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-box text-primary" aria-hidden="true" />
+          <h3 class="text-sm font-semibold m-0">Estacionamientos, bodegas y áreas comunes</h3>
+        </div>
+        <Button
+          v-if="puedeVerArriendos"
+          label="Ver arriendos"
+          icon="pi pi-arrow-right-arrow-left"
+          size="small"
+          severity="secondary"
+          variant="text"
+          @click="emit('ver-arriendos')"
+        />
       </div>
 
       <div
@@ -256,14 +299,32 @@ const tieneBienes = computed(
           <div
             v-for="e in estacionamientos"
             :key="e.id"
-            class="flex items-center justify-between gap-2 text-xs"
+            class="flex items-start justify-between gap-2 text-xs"
           >
-            <span class="truncate" :title="e.nombre">{{ e.nombre }}</span>
-            <Tag
-              :value="labelRolRecurso(e.rol)"
-              severity="info"
-              size="small"
-            />
+            <div class="flex flex-col min-w-0">
+              <span class="truncate" :title="e.nombre">{{ e.nombre }}</span>
+              <span v-if="detalleVigencia(e)" class="text-[11px] text-text-subtle">
+                {{ detalleVigencia(e) }}
+              </span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <Tag
+                :value="labelRolRecurso(e.rol)"
+                severity="info"
+                size="small"
+              />
+              <Button
+                v-if="puedeArrendarBien(e)"
+                icon="pi pi-arrow-right-arrow-left"
+                severity="secondary"
+                variant="text"
+                size="small"
+                rounded
+                :title="`Arrendar ${e.nombre} a otra casa`"
+                :aria-label="`Arrendar ${e.nombre} a otra casa`"
+                @click="arrendarBien('ESTACIONAMIENTO', e)"
+              />
+            </div>
           </div>
         </div>
 
@@ -275,14 +336,32 @@ const tieneBienes = computed(
           <div
             v-for="b in bodegas"
             :key="b.id"
-            class="flex items-center justify-between gap-2 text-xs"
+            class="flex items-start justify-between gap-2 text-xs"
           >
-            <span class="truncate" :title="b.nombre">{{ b.nombre }}</span>
-            <Tag
-              :value="labelRolRecurso(b.rol)"
-              severity="secondary"
-              size="small"
-            />
+            <div class="flex flex-col min-w-0">
+              <span class="truncate" :title="b.nombre">{{ b.nombre }}</span>
+              <span v-if="detalleVigencia(b)" class="text-[11px] text-text-subtle">
+                {{ detalleVigencia(b) }}
+              </span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <Tag
+                :value="labelRolRecurso(b.rol)"
+                severity="secondary"
+                size="small"
+              />
+              <Button
+                v-if="puedeArrendarBien(b)"
+                icon="pi pi-arrow-right-arrow-left"
+                severity="secondary"
+                variant="text"
+                size="small"
+                rounded
+                :title="`Arrendar ${b.nombre} a otra casa`"
+                :aria-label="`Arrendar ${b.nombre} a otra casa`"
+                @click="arrendarBien('BODEGA', b)"
+              />
+            </div>
           </div>
         </div>
 
@@ -306,8 +385,8 @@ const tieneBienes = computed(
         </div>
       </div>
       <span class="text-[11px] text-text-subtle">
-        Los estacionamientos y bodegas se asignan desde Configuración. Aquí
-        solo se consultan.
+        La propiedad de cada bien se asigna en Configuración (planilla de
+        integrantes). Los arriendos entre casas se registran en Arriendos.
       </span>
     </section>
   </div>

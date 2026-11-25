@@ -93,6 +93,18 @@ export function esEstacionamientoVisita(nombre) {
   return /^ev-/i.test(String(nombre || "").trim());
 }
 
+/**
+ * Tipo de vínculo del BIEN (estacionamiento/bodega) derivado del vínculo que
+ * tiene la persona con la unidad. El backend solo acepta PROPIETARIO o
+ * ARRENDATARIO para el bien: un residente adicional ocupa la casa como
+ * arrendatario (no es dueño). Evita el 400 del enum al importar/editar.
+ */
+export function tipoVinculoBien(tipoVinculoUnidad) {
+  return String(tipoVinculoUnidad || "").trim().toUpperCase() === "PROPIETARIO"
+    ? "PROPIETARIO"
+    : "ARRENDATARIO";
+}
+
 // Convierte una fila plana (formato CSV: patente1..3 / est1..3 / bodega1..3)
 // al shape dinámico de la planilla: { vehiculos[], bodegas[] }.
 export function filaCrudaADinamica(fila) {

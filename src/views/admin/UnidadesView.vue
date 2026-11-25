@@ -114,6 +114,8 @@ const puedeVerPersonas = computed(
 const puedeVincularPersona = computed(() =>
   auth.permisos.includes("VINCULO_CREAR"),
 );
+const puedeVerArriendos = computed(() => auth.permisos.includes("UNIDAD_VER"));
+const puedeArrendar = computed(() => auth.permisos.includes("UNIDAD_EDITAR"));
 
 const unidadesFiltradas = computed(() =>
   filtrarUnidades(viviendas.value, {
@@ -447,6 +449,26 @@ function irAPersonas() {
   router.push({ name: "Personas" });
 }
 
+function irAArriendos(unidad = null) {
+  router.push({
+    name: "Arriendos",
+    query: unidad?.id ? { duena: unidad.id } : {},
+  });
+}
+
+function irAArrendarBien(unidad, bien) {
+  if (!unidad?.id || !bien?.recursoId) return;
+  router.push({
+    name: "Arriendos",
+    query: {
+      nuevo: "1",
+      duena: unidad.id,
+      tipo: bien.tipo,
+      bien: bien.recursoId,
+    },
+  });
+}
+
 onMounted(async () => {
   await cargar();
   leerUrl();
@@ -471,7 +493,7 @@ onUnmounted(() => {
         </p>
       </div>
       <div
-        v-if="puedeVerPersonas || puedeConfigurar"
+        v-if="puedeVerPersonas || puedeConfigurar || puedeVerArriendos"
         class="flex flex-col sm:flex-row gap-2 sm:shrink-0"
         role="group"
         aria-label="Acciones de la vista Unidades"
@@ -483,6 +505,14 @@ onUnmounted(() => {
           severity="secondary"
           class="w-full sm:w-auto"
           @click="irAPersonas"
+        />
+        <Button
+          v-if="puedeVerArriendos"
+          label="Arriendos"
+          icon="pi pi-arrow-right-arrow-left"
+          severity="secondary"
+          class="w-full sm:w-auto"
+          @click="irAArriendos()"
         />
         <Button
           v-if="puedeConfigurar"
@@ -787,11 +817,15 @@ onUnmounted(() => {
                         :puede-vincular-persona="puedeVincularPersona"
                         :puede-eliminar-vehiculo="puedeEliminarVehiculo"
                         :puede-agregar-vehiculo="puedeAgregarVehiculo"
+                        :puede-ver-arriendos="puedeVerArriendos"
+                        :puede-arrendar="puedeArrendar"
                         @editar-persona="abrirEditarPersona"
                         @quitar-persona="abrirQuitarPersona"
                         @vincular-persona="irAVincularPersona"
                         @agregar-vehiculo="abrirAgregarVehiculo"
                         @quitar-vehiculo="confirmarQuitarVehiculo"
+                        @arrendar-bien="(bien) => irAArrendarBien(u, bien)"
+                        @ver-arriendos="irAArriendos(u)"
                         @reintentar="reintentarVinculos(u)"
                       />
                     </div>
@@ -873,11 +907,15 @@ onUnmounted(() => {
                 :puede-vincular-persona="puedeVincularPersona"
                 :puede-eliminar-vehiculo="puedeEliminarVehiculo"
                 :puede-agregar-vehiculo="puedeAgregarVehiculo"
+                :puede-ver-arriendos="puedeVerArriendos"
+                :puede-arrendar="puedeArrendar"
                 @editar-persona="abrirEditarPersona"
                 @quitar-persona="abrirQuitarPersona"
                 @vincular-persona="irAVincularPersona"
                 @agregar-vehiculo="abrirAgregarVehiculo"
                 @quitar-vehiculo="confirmarQuitarVehiculo"
+                @arrendar-bien="(bien) => irAArrendarBien(u, bien)"
+                @ver-arriendos="irAArriendos(u)"
                 @reintentar="reintentarVinculos(u)"
               />
             </div>

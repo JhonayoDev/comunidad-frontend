@@ -197,6 +197,15 @@ const routes = [
           cargos: ["PRESIDENTE", "SECRETARIO", "ADMINISTRADOR"],
         },
       },
+      {
+        path: "arriendos",
+        name: "Arriendos",
+        component: () => import("../views/admin/ArriendosView.vue"),
+        meta: {
+          roles: ["ADMINISTRADOR"],
+          cargos: ["PRESIDENTE", "SECRETARIO", "ADMINISTRADOR"],
+        },
+      },
       // ── Wizard de configuración del condominio (admin) ─────────────
       {
         path: "setup",
