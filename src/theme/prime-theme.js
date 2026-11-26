@@ -27,6 +27,10 @@ import Aura from "@primeuix/themes/aura";
  */
 
 const mix = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+// Mezcla OPACA sobre la superficie del tema (para capas que deben leerse sobre
+// la imagen de fondo del layout, sin depender de lo que haya detrás).
+const toneMix = (color, pct) =>
+  `color-mix(in srgb, ${color} ${pct}%, {primary.surface})`;
 
 /* ─────────────────────────────────────────────────────────────────────
  * ESCALA SURFACE — POR ROLES (igual que antes, sin colors.js)
@@ -361,6 +365,92 @@ const autocompleteScheme = () => ({
   },
 });
 
+/* ─────────────────────────────────────────────────────────────────────
+ * MESSAGE — colorScheme (Aura los define aquí, no en raíz)
+ *
+ * Aura resuelve las severidades con sus paletas primitivas
+ * `blue`/`green`/`yellow`/`red` (p. ej. info oscuro = `blue.500` #3b82f6),
+ * pensadas para su superficie casi negra. Sobre la superficie oscura de este
+ * tema (#222226) el resultado compuesto queda con contraste ~3.5:1 y el aviso
+ * "apenas se ve". Aquí cada severidad se mapea a las paletas semánticas del
+ * proyecto (`info`/`success`/`warning`/`danger`), con fondo tenue y un `color`
+ * legible en ambos modos, incluidos hover del cierre y variantes
+ * `outlined`/`simple`.
+ * ───────────────────────────────────────────────────────────────────── */
+const messageTone = (pal, mode, color) => {
+  const isLight = mode === "light";
+  // Fondos OPACOS sobre `primary.surface`: los avisos se montan sobre la imagen
+  // de fondo difuminada de MainLayout, así que una capa translúcida dejaba el
+  // texto a merced de la foto.
+  const background = isLight
+    ? toneMix(pal.light.border, 45)
+    : toneMix(pal.dark.solid, 16);
+  const borderColor = isLight ? pal.light.border : toneMix(pal.dark.solid, 55);
+  const solid = isLight ? pal.light.solid : pal.dark.solid;
+
+  return {
+    background,
+    borderColor,
+    color,
+    shadow: "none",
+    closeButton: {
+      hoverBackground: isLight ? mix(pal.light.solid, 12) : mix(pal.dark.solid, 24),
+      focusRing: { color, shadow: "none" },
+    },
+    outlined: { color, borderColor: solid },
+    simple: { color },
+  };
+};
+
+const messageScheme = (mode) => {
+  const isLight = mode === "light";
+
+  return {
+    info: messageTone(info, mode, isLight ? info.light.active : info.dark.hover),
+    success: messageTone(
+      success,
+      mode,
+      isLight ? success.light.active : success.dark.hover
+    ),
+    warn: messageTone(warn, mode, isLight ? "{warning.900}" : warn.dark.solid),
+    error: messageTone(
+      danger,
+      mode,
+      isLight ? danger.light.active : danger.dark.hover
+    ),
+    secondary: {
+      background: isLight ? "{primary.subtle}" : "{primary.subtleLight}",
+      borderColor: isLight ? "{primary.borderSoft}" : mix("{primary.textMuted}", 20),
+      color: "{primary.textPrincipal}",
+      shadow: "none",
+      closeButton: {
+        hoverBackground: mix("{primary.textMuted}", 12),
+        focusRing: { color: "{primary.textPrincipal}", shadow: "none" },
+      },
+      outlined: {
+        color: "{primary.textPrincipal}",
+        borderColor: "{primary.borderSoft}",
+      },
+      simple: { color: "{primary.textPrincipal}" },
+    },
+    contrast: {
+      background: "{primary.textPrincipal}",
+      borderColor: "{primary.textPrincipal}",
+      color: "{primary.surface}",
+      shadow: "none",
+      closeButton: {
+        hoverBackground: mix("{primary.textMuted}", 20),
+        focusRing: { color: "{primary.surface}", shadow: "none" },
+      },
+      outlined: {
+        color: "{primary.textPrincipal}",
+        borderColor: "{primary.textPrincipal}",
+      },
+      simple: { color: "{primary.textPrincipal}" },
+    },
+  };
+};
+
 /* ═════════════════════════════════════════════════════════════════════
  * PRESET PRINCIPAL
  * ═════════════════════════════════════════════════════════════════════ */
@@ -657,6 +747,15 @@ export default definePreset(Aura, {
         color: "{primary.textPrincipal}",
       },
       emptyMessage: { color: "{primary.textMuted}" },
+    },
+
+    // Mensajes (avisos, errores, éxito). Aura usa paletas blue/green/yellow/red
+    // que este preset no define → texto/fondo inválidos en modo oscuro.
+    message: {
+      colorScheme: {
+        light: messageScheme("light"),
+        dark: messageScheme("dark"),
+      },
     },
 
     // Chip suelto (filtros, etiquetas). Aura usa {surface.800}/{surface.0}, que
