@@ -269,7 +269,7 @@ function enviar() {
             class="w-full"
             @update:modelValue="onDueno"
           />
-          <small v-if="errorCampo('dueno')" class="text-red-500">
+          <small v-if="errorCampo('dueno')" class="text-danger">
             {{ errores.dueno }}
           </small>
           <small v-else class="text-xs text-text-subtle">
@@ -292,12 +292,12 @@ function enviar() {
             class="w-full"
             @update:modelValue="onRecurso"
           />
-          <small v-if="errorCampo('recurso')" class="text-red-500">
+          <small v-if="errorCampo('recurso')" class="text-danger">
             {{ errores.recurso }}
           </small>
           <small
             v-else-if="duenoId && !opcionesRecurso.length"
-            class="text-xs text-amber-600"
+            class="text-xs text-warning"
           >
             Esta casa no tiene estacionamientos ni bodegas asignados. Se asignan
             en Configuración (planilla de integrantes).
@@ -330,7 +330,7 @@ function enviar() {
             filter
             class="w-full"
           />
-          <small v-if="errorCampo('arrendatario')" class="text-red-500">
+          <small v-if="errorCampo('arrendatario')" class="text-danger">
             {{ errores.arrendatario }}
           </small>
         </div>
@@ -345,7 +345,7 @@ function enviar() {
             class="w-full"
             @update:modelValue="onInicio"
           />
-          <small v-if="errorCampo('fechaInicio')" class="text-red-500">
+          <small v-if="errorCampo('fechaInicio')" class="text-danger">
             {{ errores.fechaInicio }}
           </small>
         </div>
@@ -362,7 +362,7 @@ function enviar() {
             class="w-full"
             @update:modelValue="onFin"
           />
-          <small v-if="errorCampo('fechaFin')" class="text-red-500">
+          <small v-if="errorCampo('fechaFin')" class="text-danger">
             {{ errores.fechaFin }}
           </small>
         </div>

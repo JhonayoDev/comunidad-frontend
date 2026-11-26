@@ -446,7 +446,7 @@ onUnmounted(() => {
           <span class="text-xs text-text-muted">Sin propietario</span>
           <span
             class="text-xl font-bold"
-            :class="resumen.sinPropietario ? 'text-amber-600' : ''"
+            :class="resumen.sinPropietario ? 'text-warning' : ''"
           >
             {{ resumen.sinPropietario }}
           </span>

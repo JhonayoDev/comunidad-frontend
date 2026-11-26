@@ -373,9 +373,9 @@ const autocompleteScheme = () => ({
  * pensadas para su superficie casi negra. Sobre la superficie oscura de este
  * tema (#222226) el resultado compuesto queda con contraste ~3.5:1 y el aviso
  * "apenas se ve". Aquí cada severidad se mapea a las paletas semánticas del
- * proyecto (`info`/`success`/`warning`/`danger`), con fondo tenue y un `color`
- * legible en ambos modos, incluidos hover del cierre y variantes
- * `outlined`/`simple`.
+ * proyecto (`info`/`success`/`warning`/`danger`), con un fondo OPACO sobre
+ * `primary.surface` y un `color` legible en ambos modos, incluidos hover del
+ * cierre y variantes `outlined`/`simple`.
  * ───────────────────────────────────────────────────────────────────── */
 const messageTone = (pal, mode, color) => {
   const isLight = mode === "light";
