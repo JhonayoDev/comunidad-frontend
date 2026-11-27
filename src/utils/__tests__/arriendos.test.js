@@ -7,6 +7,7 @@ import {
   diasEntre,
   disponibilidadBien,
   estadoTrato,
+  etiquetaUnidad,
   filtrarTratos,
   finDesdeDuracion,
   formatearFechaCorta,
@@ -443,5 +444,29 @@ describe("resumen y disponibilidad", () => {
       HOY,
     );
     expect(programado.estado).toBe("PROGRAMADO");
+    expect(programado.libreDesde).toBeNull();
+    expect(programado.texto).toContain("sin fecha de término");
+
+    const programadoConFin = disponibilidadBien(
+      {
+        arrendatarioEfectivo: null,
+        arrendatariosFuturos: [
+          vinculoBien(1, "va3", {
+            fechaInicio: "2026-12-01",
+            fechaFin: "2026-12-31",
+          }),
+        ],
+      },
+      HOY,
+    );
+    expect(programadoConFin.estado).toBe("PROGRAMADO");
+    expect(programadoConFin.libreDesde).toBe("2027-01-01");
+    expect(programadoConFin.texto).toContain("hasta el 31 dic 2026");
+  });
+
+  it("etiqueta casas y departamentos según su tipo", () => {
+    expect(etiquetaUnidad("DEPARTAMENTO")).toBe("Depto");
+    expect(etiquetaUnidad("CASA")).toBe("Casa");
+    expect(etiquetaUnidad(null)).toBe("Casa");
   });
 });

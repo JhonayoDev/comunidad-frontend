@@ -164,6 +164,11 @@ export function labelTipoBien(tipo) {
   return TIPO_BIEN_LABELS[tipo] || tipo || "—";
 }
 
+/** "Casa 12" / "Depto 4B" según el tipo de unidad. */
+export function etiquetaUnidad(tipo) {
+  return tipo === "DEPARTAMENTO" ? "Depto" : "Casa";
+}
+
 function activo(bien) {
   return bien?.activo !== false;
 }
@@ -525,10 +530,20 @@ export function disponibilidadBien(bien, hoy = hoyISO()) {
     .slice()
     .sort((a, b) => String(a.fechaInicio).localeCompare(String(b.fechaInicio)));
   if (futuros.length) {
+    const futuro = futuros[0];
+    const finFuturo = futuro.fechaFin
+      ? String(futuro.fechaFin).slice(0, 10)
+      : null;
     return {
       estado: "PROGRAMADO",
-      texto: `Ya tiene un arriendo programado con la casa ${futuros[0].unidadNumero} desde el ${formatearFechaCorta(futuros[0].fechaInicio)}.`,
-      libreDesde: hoy,
+      texto: `Ya tiene un arriendo programado con la casa ${futuro.unidadNumero} desde el ${formatearFechaCorta(futuro.fechaInicio)}${
+        finFuturo
+          ? ` hasta el ${formatearFechaCorta(finFuturo)}`
+          : " sin fecha de término"
+      }.`,
+      // Si el trato programado tiene término, el bien queda libre al día
+      // siguiente; sin término ocupa el bien de forma indefinida.
+      libreDesde: finFuturo ? sumarDias(finFuturo, 1) : null,
     };
   }
   return { estado: "LIBRE", texto: "Disponible para arrendar.", libreDesde: hoy };

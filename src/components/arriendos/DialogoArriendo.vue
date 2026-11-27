@@ -13,6 +13,7 @@ import {
   desdeISOFecha,
   diasEntre,
   disponibilidadBien,
+  etiquetaUnidad,
   finDesdeDuracion,
   formatearFechaCorta,
   hoyISO,
@@ -52,7 +53,10 @@ const opcionesDueno = computed(() =>
   (props.casas || props.unidades || [])
     .filter((c) => c?.id && (c.bienes == null || c.bienes > 0))
     .map((c) => ({
-      label: c.bienes != null ? `Casa ${c.numero} · ${c.bienes} bien(es)` : `Casa ${c.numero}`,
+      label:
+        c.bienes != null
+          ? `${etiquetaUnidad(c.tipo)} ${c.numero} · ${c.bienes} bien(es)`
+          : `${etiquetaUnidad(c.tipo)} ${c.numero}`,
       value: c.id,
     })),
 );
@@ -77,7 +81,7 @@ const recurso = computed(
 
 const opcionesArrendatario = computed(() =>
   unidadesArrendatarias(props.unidades, duenoId.value).map((u) => ({
-    label: `${u.tipo === "DEPARTAMENTO" ? "Depto" : "Casa"} ${u.numero}`,
+    label: `${etiquetaUnidad(u.tipo)} ${u.numero}`,
     value: u.id,
   })),
 );
