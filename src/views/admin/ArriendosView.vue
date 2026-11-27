@@ -6,6 +6,7 @@ import { mensajeError } from "@/utils/errores";
 import {
   OPCIONES_ESTADO,
   OPCIONES_TIPO_BIEN,
+  etiquetaUnidad,
   filtrarTratos,
   formatearFechaCorta,
   formatearRango,
@@ -94,14 +95,19 @@ const tratosPagina = computed(() => paginacion.value.items);
 const primerRegistro = computed(() => paginacion.value.first);
 
 const opcionesCasas = computed(() =>
-  casas.value.map((c) => ({ label: `Casa ${c.numero}`, value: c.id })),
+  casas.value.map((c) => ({
+    label: `${etiquetaUnidad(c.tipo)} ${c.numero}`,
+    value: c.id,
+  })),
 );
 
 const hayBienes = computed(() => resumen.value.bienes > 0);
 const hayCasasDuenas = computed(() => casas.value.length > 0);
 
 const filtrosActivos = computed(
-  () => [estadoFiltro.value, tipoFiltro.value, duenaFiltro.value].filter(Boolean).length,
+  () =>
+    [estadoFiltro.value, tipoFiltro.value, duenaFiltro.value].filter(Boolean)
+      .length,
 );
 
 const chipsFiltros = computed(() => {
@@ -150,12 +156,18 @@ function leerUrl() {
   if (typeof q === "string") busqueda.value = q;
 
   const estado = route.query.estado;
-  if (typeof estado === "string" && OPCIONES_ESTADO.some((o) => o.value === estado)) {
+  if (
+    typeof estado === "string" &&
+    OPCIONES_ESTADO.some((o) => o.value === estado)
+  ) {
     estadoFiltro.value = estado;
   }
 
   const tipo = route.query.tipo;
-  if (typeof tipo === "string" && OPCIONES_TIPO_BIEN.some((o) => o.value === tipo)) {
+  if (
+    typeof tipo === "string" &&
+    OPCIONES_TIPO_BIEN.some((o) => o.value === tipo)
+  ) {
     tipoFiltro.value = tipo;
   }
 
@@ -193,7 +205,10 @@ function escribirUrl() {
     if (pagina.value > 1) query.page = String(pagina.value);
 
     router.replace({ query }).catch((e) => {
-      console.error("Error al sincronizar los filtros de arriendos en la URL", e);
+      console.error(
+        "Error al sincronizar los filtros de arriendos en la URL",
+        e,
+      );
     });
   }, 250);
 }
@@ -229,7 +244,8 @@ function abrirNuevo(prefill = null) {
 }
 
 function abrirNuevoDesdeUrl() {
-  const duena = typeof route.query.duena === "string" ? route.query.duena : null;
+  const duena =
+    typeof route.query.duena === "string" ? route.query.duena : null;
   const tipo =
     route.query.tipo === "BODEGA" || route.query.tipo === "ESTACIONAMIENTO"
       ? route.query.tipo
@@ -392,7 +408,12 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <Message v-if="exito" severity="success" :closable="true" @close="exito = null">
+    <Message
+      v-if="exito"
+      severity="success"
+      :closable="true"
+      @close="exito = null"
+    >
       {{ exito }}
     </Message>
     <Message
@@ -427,22 +448,30 @@ onUnmounted(() => {
     <template v-else>
       <!-- ─── Resumen ─── -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <div class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1">
+        <div
+          class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1"
+        >
           <span class="text-xs text-text-muted">Tratos vigentes</span>
           <span class="text-xl font-bold">{{ resumen.vigentes }}</span>
         </div>
-        <div class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1">
+        <div
+          class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1"
+        >
           <span class="text-xs text-text-muted">Programados</span>
           <span class="text-xl font-bold">{{ resumen.programados }}</span>
         </div>
-        <div class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1">
+        <div
+          class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1"
+        >
           <span class="text-xs text-text-muted">Bienes</span>
           <span class="text-xl font-bold">{{ resumen.bienes }}</span>
           <span class="text-[11px] text-text-subtle">
             {{ resumen.estacionamientos }} est · {{ resumen.bodegas }} bod
           </span>
         </div>
-        <div class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1">
+        <div
+          class="bg-surface border border-border rounded-lg p-3 flex flex-col gap-1"
+        >
           <span class="text-xs text-text-muted">Sin propietario</span>
           <span
             class="text-xl font-bold"
@@ -459,7 +488,7 @@ onUnmounted(() => {
       <Message
         v-if="resumen.sinPropietario > 0"
         severity="info"
-        :closable="false"
+        :closable="true"
       >
         Hay {{ resumen.sinPropietario }} estacionamiento(s) o bodega(s) sin casa
         propietaria. Se asignan en la planilla de Configuración; hasta entonces
@@ -509,8 +538,12 @@ onUnmounted(() => {
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <Button
-                :label="filtrosActivos ? `Filtros (${filtrosActivos})` : 'Filtros'"
-                :icon="mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                :label="
+                  filtrosActivos ? `Filtros (${filtrosActivos})` : 'Filtros'
+                "
+                :icon="
+                  mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'
+                "
                 iconPos="right"
                 severity="secondary"
                 variant="text"
@@ -530,7 +563,10 @@ onUnmounted(() => {
               class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-border bg-inset p-3"
             >
               <div class="flex flex-col gap-1">
-                <label for="filtro-estado-arriendo" class="text-xs font-semibold text-text-muted">
+                <label
+                  for="filtro-estado-arriendo"
+                  class="text-xs font-semibold text-text-muted"
+                >
                   Estado
                 </label>
                 <Select
@@ -545,7 +581,10 @@ onUnmounted(() => {
                 />
               </div>
               <div class="flex flex-col gap-1">
-                <label for="filtro-tipo-arriendo" class="text-xs font-semibold text-text-muted">
+                <label
+                  for="filtro-tipo-arriendo"
+                  class="text-xs font-semibold text-text-muted"
+                >
                   Bien
                 </label>
                 <Select
@@ -560,7 +599,10 @@ onUnmounted(() => {
                 />
               </div>
               <div class="flex flex-col gap-1">
-                <label for="filtro-duena-arriendo" class="text-xs font-semibold text-text-muted">
+                <label
+                  for="filtro-duena-arriendo"
+                  class="text-xs font-semibold text-text-muted"
+                >
                   Casa dueña
                 </label>
                 <Select
@@ -577,7 +619,10 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div v-if="chipsFiltros.length" class="flex flex-wrap items-center gap-1">
+            <div
+              v-if="chipsFiltros.length"
+              class="flex flex-wrap items-center gap-1"
+            >
               <Chip
                 v-for="chip in chipsFiltros"
                 :key="chip.key"
@@ -624,9 +669,9 @@ onUnmounted(() => {
       >
         <i class="pi pi-arrow-right-arrow-left text-3xl" aria-hidden="true" />
         <span class="max-w-md">
-          Aún no hay arriendos registrados. Cuando una casa informe que
-          arrienda su estacionamiento o bodega a otra, regístralo aquí con las
-          fechas del acuerdo.
+          Aún no hay arriendos registrados. Cuando una casa informe que arrienda
+          su estacionamiento o bodega a otra, regístralo aquí con las fechas del
+          acuerdo.
         </span>
         <Button
           v-if="puedeEditar"
@@ -688,19 +733,34 @@ onUnmounted(() => {
                       size="small"
                     />
                   </div>
-                  <span v-if="t.sectorNombre || t.piso != null" class="text-[11px] text-text-subtle">
-                    {{ [t.sectorNombre, t.piso != null ? `Piso ${t.piso}` : null].filter(Boolean).join(" · ") }}
+                  <span
+                    v-if="t.sectorNombre || t.piso != null"
+                    class="text-[11px] text-text-subtle"
+                  >
+                    {{
+                      [t.sectorNombre, t.piso != null ? `Piso ${t.piso}` : null]
+                        .filter(Boolean)
+                        .join(" · ")
+                    }}
                   </span>
                 </td>
                 <td>
-                  <span class="font-medium">Casa {{ t.duenoNumero || "—" }}</span>
+                  <span class="font-medium"
+                    >{{ etiquetaUnidad(t.duenoTipo) }}
+                    {{ t.duenoNumero || "—" }}</span
+                  >
                 </td>
                 <td>
-                  <span class="font-medium">Casa {{ t.arrendatarioNumero }}</span>
+                  <span class="font-medium"
+                    >{{ etiquetaUnidad(t.arrendatarioTipo) }}
+                    {{ t.arrendatarioNumero }}</span
+                  >
                 </td>
                 <td>
                   <div class="flex flex-col">
-                    <span class="text-sm">{{ formatearRango(t.fechaInicio, t.fechaFin) }}</span>
+                    <span class="text-sm">{{
+                      formatearRango(t.fechaInicio, t.fechaFin)
+                    }}</span>
                     <span v-if="t.dias" class="text-[11px] text-text-subtle">
                       {{ t.dias }} día{{ t.dias === 1 ? "" : "s" }}
                     </span>
@@ -732,8 +792,16 @@ onUnmounted(() => {
                       variant="text"
                       size="small"
                       rounded
-                      :title="t.estado === 'PROGRAMADO' ? 'Cancelar arriendo programado' : 'Terminar arriendo'"
-                      :aria-label="t.estado === 'PROGRAMADO' ? `Cancelar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}` : `Terminar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}`"
+                      :title="
+                        t.estado === 'PROGRAMADO'
+                          ? 'Cancelar arriendo programado'
+                          : 'Terminar arriendo'
+                      "
+                      :aria-label="
+                        t.estado === 'PROGRAMADO'
+                          ? `Cancelar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}`
+                          : `Terminar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}`
+                      "
                       @click="confirmarTerminar(t)"
                     />
                   </div>
@@ -764,18 +832,28 @@ onUnmounted(() => {
 
             <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
               <span class="text-text-muted">Casa dueña</span>
-              <span class="font-medium">Casa {{ t.duenoNumero || "—" }}</span>
+              <span class="font-medium"
+                >{{ etiquetaUnidad(t.duenoTipo) }}
+                {{ t.duenoNumero || "—" }}</span
+              >
               <span class="text-text-muted">Arrendataria</span>
-              <span class="font-medium">Casa {{ t.arrendatarioNumero }}</span>
+              <span class="font-medium"
+                >{{ etiquetaUnidad(t.arrendatarioTipo) }}
+                {{ t.arrendatarioNumero }}</span
+              >
               <span class="text-text-muted">Vigencia</span>
-              <span class="font-medium">{{ formatearRango(t.fechaInicio, t.fechaFin) }}</span>
+              <span class="font-medium">{{
+                formatearRango(t.fechaInicio, t.fechaFin)
+              }}</span>
               <template v-if="t.dias">
                 <span class="text-text-muted">Duración</span>
                 <span>{{ t.dias }} día{{ t.dias === 1 ? "" : "s" }}</span>
               </template>
             </div>
 
-            <div class="flex items-center justify-end gap-1 border-t border-border-soft pt-2">
+            <div
+              class="flex items-center justify-end gap-1 border-t border-border-soft pt-2"
+            >
               <Button
                 label="Historial"
                 icon="pi pi-history"
