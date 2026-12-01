@@ -1105,11 +1105,23 @@ async function guardarAsociacion() {
   errorFormAsociar.value = null;
 
   try {
-    const { data } = await personasService.agregarAsociacion(
-      cid,
-      persona.id,
-      construirAsociacion(formAsociar.value),
-    );
+    const asociacion = construirAsociacion(formAsociar.value);
+
+    // `membresias` solo viene en la respuesta de /personas/buscar. Las filas
+    // del listado no lo traen porque ya son membresías de este condominio.
+    // Si el campo existe y no hay coincidencia con el condominio actual, la
+    // persona todavía no pertenece a él y corresponde el alta atómica.
+    const perteneceAlCondominio = Array.isArray(persona.membresias)
+      ? persona.membresias.some((m) => m.condominioId === cid)
+      : true;
+
+    const { data } = perteneceAlCondominio
+      ? await personasService.agregarAsociacion(cid, persona.id, asociacion)
+      : await personasService.crear(
+          cid,
+          construirPayloadAlta({ personaId: persona.id, asociacion }),
+        );
+
     showAsociarPersona.value = false;
     personaAsociar.value = null;
     exito.value = mensajeAlta(data);
