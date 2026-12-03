@@ -281,4 +281,16 @@ describe("useArriendos · permisos", () => {
     expect(a.puedeVer.value).toBe(true);
     expect(a.puedeEditar.value).toBe(false);
   });
+
+  it("sin UNIDAD_VER no hace peticiones y avisa del permiso faltante", async () => {
+    permisos = [];
+    const a = useArriendos();
+    await a.cargar();
+
+    expect(a.puedeVer.value).toBe(false);
+    expect(a.errorCarga.value).toContain("no tiene permiso");
+    expect(unidadesService.getUnidades).not.toHaveBeenCalled();
+    expect(estacionamientosService.getEstacionamientos).not.toHaveBeenCalled();
+    expect(bodegasService.getBodegas).not.toHaveBeenCalled();
+  });
 });

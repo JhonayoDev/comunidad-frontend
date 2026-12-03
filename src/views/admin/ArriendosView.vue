@@ -47,6 +47,7 @@ const {
   tratos,
   resumen,
   casas,
+  puedeVer,
   puedeEditar,
   cargar,
   registrar,
@@ -147,7 +148,9 @@ const chipsFiltros = computed(() => {
 });
 
 function nombreCasa(unidadId) {
-  return unidadesVivienda.value.find((u) => u.id === unidadId)?.numero || "—";
+  const unidad = unidadesVivienda.value.find((u) => u.id === unidadId);
+  if (!unidad) return "—";
+  return `${etiquetaUnidad(unidad.tipo)} ${unidad.numero}`;
 }
 
 // ─── Filtros y URL ───────────────────────────────────────────
@@ -269,7 +272,7 @@ async function guardarTrato(payload) {
   try {
     await registrar(payload);
     showNuevo.value = false;
-    exito.value = `El arriendo de ${payload.recursoNombre} a la casa ${nombreCasa(payload.unidadId)} quedó registrado desde el ${formatearFechaCorta(payload.fechaInicio)}.`;
+    exito.value = `El arriendo de ${payload.recursoNombre} a ${nombreCasa(payload.unidadId)} quedó registrado desde el ${formatearFechaCorta(payload.fechaInicio)}.`;
   } catch (e) {
     console.error("Error al registrar el arriendo", e);
     errorNuevo.value = mensajeError(e, "No se pudo registrar el arriendo");
@@ -281,10 +284,11 @@ async function guardarTrato(payload) {
 // ─── Terminar / cancelar un trato ────────────────────────────
 function confirmarTerminar(trato) {
   const esProgramado = trato.estado === "PROGRAMADO";
+  const destino = `${etiquetaUnidad(trato.arrendatarioTipo).toLowerCase()} ${trato.arrendatarioNumero}`;
   confirm.require({
     message: esProgramado
-      ? `¿Cancelar el arriendo de ${trato.recursoNombre} a la casa ${trato.arrendatarioNumero}, programado desde el ${formatearFechaCorta(trato.fechaInicio)}?`
-      : `¿Terminar el arriendo de ${trato.recursoNombre} a la casa ${trato.arrendatarioNumero}? Se cierra hoy (${formatearFechaCorta(hoy.value)}) y el historial se conserva.`,
+      ? `¿Cancelar el arriendo de ${trato.recursoNombre} a ${destino}, programado desde el ${formatearFechaCorta(trato.fechaInicio)}?`
+      : `¿Terminar el arriendo de ${trato.recursoNombre} a ${destino}? Se cierra hoy (${formatearFechaCorta(hoy.value)}) y el historial se conserva.`,
     header: esProgramado ? "Cancelar arriendo" : "Terminar arriendo",
     acceptLabel: esProgramado ? "Cancelar arriendo" : "Terminar",
     rejectLabel: "Volver",
@@ -299,7 +303,7 @@ async function ejecutarTerminar(trato) {
     exito.value =
       trato.estado === "PROGRAMADO"
         ? `Se canceló el arriendo programado de ${trato.recursoNombre}.`
-        : `El arriendo de ${trato.recursoNombre} con la casa ${trato.arrendatarioNumero} quedó terminado.`;
+        : `El arriendo de ${trato.recursoNombre} con ${etiquetaUnidad(trato.arrendatarioTipo).toLowerCase()} ${trato.arrendatarioNumero} quedó terminado.`;
   } catch (e) {
     console.error("Error al terminar el arriendo", e);
     errorAccion.value = mensajeError(e, "No se pudo terminar el arriendo");
@@ -433,10 +437,16 @@ onUnmounted(() => {
       {{ aviso }} Los tratos de los bienes restantes siguen disponibles.
     </Message>
 
+    <Message v-if="!puedeEditar && !cargando" severity="info" :closable="false">
+      Tu perfil puede consultar los arriendos, pero no registrarlos ni
+      terminarlos.
+    </Message>
+
     <Skeleton v-if="cargando" width="100%" height="12rem" />
     <Message v-else-if="errorCarga" severity="error" :closable="false">
       {{ errorCarga }}
       <Button
+        v-if="puedeVer"
         label="Reintentar"
         size="small"
         severity="secondary"
@@ -799,8 +809,8 @@ onUnmounted(() => {
                       "
                       :aria-label="
                         t.estado === 'PROGRAMADO'
-                          ? `Cancelar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}`
-                          : `Terminar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}`
+                          ? `Cancelar el arriendo de ${t.recursoNombre} a ${etiquetaUnidad(t.arrendatarioTipo).toLowerCase()} ${t.arrendatarioNumero}`
+                          : `Terminar el arriendo de ${t.recursoNombre} a ${etiquetaUnidad(t.arrendatarioTipo).toLowerCase()} ${t.arrendatarioNumero}`
                       "
                       @click="confirmarTerminar(t)"
                     />
@@ -882,11 +892,6 @@ onUnmounted(() => {
           @page="cambiarPagina"
         />
       </template>
-
-      <p v-if="!puedeEditar" class="text-xs text-text-subtle m-0">
-        Tu perfil puede consultar los arriendos, pero no registrarlos ni
-        terminarlos.
-      </p>
     </template>
 
     <!-- ─── Diálogos ─── -->

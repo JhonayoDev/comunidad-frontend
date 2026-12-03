@@ -521,8 +521,8 @@ export function disponibilidadBien(bien, hoy = hoyISO()) {
     return {
       estado: "ARRENDADO",
       texto: efectivo.fechaFin
-        ? `Arrendado a la casa ${efectivo.unidadNumero} hasta el ${formatearFechaCorta(efectivo.fechaFin)}.`
-        : `Arrendado a la casa ${efectivo.unidadNumero} sin fecha de término.`,
+        ? `Arrendado a ${etiquetaUnidad(efectivo.tipoUnidad).toLowerCase()} ${efectivo.unidadNumero} hasta el ${formatearFechaCorta(efectivo.fechaFin)}.`
+        : `Arrendado a ${etiquetaUnidad(efectivo.tipoUnidad).toLowerCase()} ${efectivo.unidadNumero} sin fecha de término.`,
       libreDesde,
     };
   }

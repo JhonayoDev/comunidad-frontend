@@ -76,6 +76,13 @@ export function useArriendos() {
       cargando.value = false;
       return;
     }
+    if (!puedeVer.value) {
+      // Sin UNIDAD_VER no se consulta nada: la vista queda con el aviso y sin
+      // peticiones que solo devolverían 403.
+      errorCarga.value = "Tu perfil no tiene permiso para consultar los arriendos.";
+      cargando.value = false;
+      return;
+    }
     cargando.value = true;
     errorCarga.value = null;
     advertencias.value = [];
