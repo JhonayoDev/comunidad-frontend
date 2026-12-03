@@ -46,7 +46,7 @@
   {
     "component": "Button",
     "file": "src/components/arriendos/DialogoArriendo.vue",
-    "line": 372,
+    "line": 376,
     "signature": ":severity=\"duracion === d.value ? 'primary' : 'secondary'\" :variant=\"duracion === d.value ? undefined : 'outlined'\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -63,7 +63,7 @@
   {
     "component": "Button",
     "file": "src/components/arriendos/DialogoArriendo.vue",
-    "line": 421,
+    "line": 425,
     "signature": "severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -77,7 +77,7 @@
   {
     "component": "Button",
     "file": "src/components/arriendos/DialogoArriendo.vue",
-    "line": 427,
+    "line": 431,
     "signature": "icon=\"pi pi-check\"",
     "classes": "",
     "legacyProp": false,
@@ -558,8 +558,36 @@
   },
   {
     "component": "Button",
+    "file": "src/components/planilla/DialogoConflictosBien.vue",
+    "line": 193,
+    "signature": "severity=\"secondary\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Cancelar",
+      "severity": "secondary",
+      "variant": "text",
+      "@click": "emit('update:visible', false)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/planilla/DialogoConflictosBien.vue",
+    "line": 199,
+    "signature": "icon=\"pi pi-check\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Confirmar casa dueña",
+      "icon": "pi pi-check",
+      ":disabled": "!completa",
+      "@click": "confirmar"
+    }
+  },
+  {
+    "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 305,
+    "line": 313,
     "signature": ":icon=\"foco ? 'pi pi-window-minimize' : 'pi pi-window-maximize'\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -575,7 +603,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 313,
+    "line": 321,
     "signature": "icon=\"pi pi-pencil\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -589,7 +617,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 321,
+    "line": 329,
     "signature": "icon=\"pi pi-check\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -603,7 +631,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 327,
+    "line": 335,
     "signature": "severity=\"secondary\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -617,7 +645,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 333,
+    "line": 341,
     "signature": "icon=\"pi pi-plus\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -631,7 +659,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 693,
+    "line": 711,
     "signature": "icon=\"pi pi-trash\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -647,7 +675,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 702,
+    "line": 720,
     "signature": "icon=\"pi pi-plus\" severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -661,7 +689,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 737,
+    "line": 769,
     "signature": "icon=\"pi pi-trash\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -677,7 +705,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 747,
+    "line": 779,
     "signature": "icon=\"pi pi-plus\" severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -691,7 +719,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 780,
+    "line": 812,
     "signature": "icon=\"pi pi-trash\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -707,7 +735,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 789,
+    "line": 821,
     "signature": "icon=\"pi pi-plus\" severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -721,7 +749,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 827,
+    "line": 873,
     "signature": "icon=\"pi pi-trash\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -738,7 +766,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1072,
+    "line": 1118,
     "signature": "(default)",
     "classes": "flex items-center justify-between w-full text-left",
     "legacyProp": false,
@@ -751,7 +779,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1104,
+    "line": 1150,
     "signature": "icon=\"pi pi-trash\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -767,7 +795,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1113,
+    "line": 1159,
     "signature": "icon=\"pi pi-plus\" severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -781,7 +809,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1128,
+    "line": 1188,
     "signature": "(default)",
     "classes": "flex items-center justify-between w-full text-left",
     "legacyProp": false,
@@ -794,7 +822,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1159,
+    "line": 1219,
     "signature": "icon=\"pi pi-trash\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -810,7 +838,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1178,
+    "line": 1238,
     "signature": "icon=\"pi pi-plus\" severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -824,7 +852,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1200,
+    "line": 1260,
     "signature": "(default)",
     "classes": "flex items-center justify-between w-full text-left",
     "legacyProp": false,
@@ -837,7 +865,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1232,
+    "line": 1292,
     "signature": "icon=\"pi pi-trash\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -853,7 +881,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1241,
+    "line": 1301,
     "signature": "icon=\"pi pi-plus\" severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -867,7 +895,7 @@
   {
     "component": "Button",
     "file": "src/components/planilla/PlanillaDatos.vue",
-    "line": 1254,
+    "line": 1328,
     "signature": ":icon=\"f.marcadoEliminar ? 'pi pi-undo' : 'pi pi-trash'\" :severity=\"f.marcadoEliminar ? 'secondary' : 'danger'\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -941,6 +969,24 @@
       "type": "button",
       "class": "flex items-center gap-2 w-full text-left text-sm",
       "@click": "tieneDetalle(f) && alternarDetalle(f.numeroFila)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/planilla/PlanillaResumenBienes.vue",
+    "line": 71,
+    "signature": ":icon=\"abierto ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "porCasa.length",
+      ":label": "abierto ? 'Ocultar detalle' : 'Ver detalle por casa'",
+      ":icon": "abierto ? 'pi pi-chevron-up' : 'pi pi-chevron-down'",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      ":aria-expanded": "abierto",
+      "@click": "abierto = !abierto"
     }
   },
   {
@@ -1889,7 +1935,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 371,
+    "line": 391,
     "signature": "icon=\"pi pi-building\" severity=\"secondary\"",
     "classes": "w-full sm:w-auto",
     "legacyProp": false,
@@ -1904,7 +1950,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 378,
+    "line": 398,
     "signature": "icon=\"pi pi-cog\" severity=\"secondary\"",
     "classes": "w-full sm:w-auto",
     "legacyProp": false,
@@ -1919,7 +1965,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 385,
+    "line": 405,
     "signature": "icon=\"pi pi-plus\"",
     "classes": "w-full sm:w-auto",
     "legacyProp": false,
@@ -1934,11 +1980,12 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 418,
+    "line": 448,
     "signature": "severity=\"secondary\" size=\"small\"",
     "classes": "ml-2",
     "legacyProp": false,
     "attrs": {
+      "v-if": "puedeVer",
       "label": "Reintentar",
       "size": "small",
       "severity": "secondary",
@@ -1949,7 +1996,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 467,
+    "line": 506,
     "signature": "icon=\"pi pi-pencil\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "ml-2",
     "legacyProp": false,
@@ -1967,7 +2014,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 497,
+    "line": 536,
     "signature": "icon=\"pi pi-times\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "absolute right-1 top-1/2 -translate-y-1/2",
     "legacyProp": false,
@@ -1986,13 +2033,13 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 511,
-    "signature": ":icon=\"mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\" iconPos=\"right\" severity=\"secondary\" variant=\"text\"",
+    "line": 550,
+    "signature": ":icon=\"\n                  mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\n                \" iconPos=\"right\" severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
     "attrs": {
-      ":label": "filtrosActivos ? `Filtros (${filtrosActivos})` : 'Filtros'",
-      ":icon": "mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'",
+      ":label": "\n                  filtrosActivos ? `Filtros (${filtrosActivos})` : 'Filtros'\n                ",
+      ":icon": "\n                  mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\n                ",
       "iconPos": "right",
       "severity": "secondary",
       "variant": "text",
@@ -2004,7 +2051,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 588,
+    "line": 643,
     "signature": "severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2019,7 +2066,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 610,
+    "line": 665,
     "signature": "icon=\"pi pi-cog\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2036,7 +2083,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 631,
+    "line": 686,
     "signature": "icon=\"pi pi-plus\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -2051,7 +2098,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 647,
+    "line": 702,
     "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
     "classes": "",
     "legacyProp": false,
@@ -2067,7 +2114,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 655,
+    "line": 710,
     "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
     "classes": "",
     "legacyProp": false,
@@ -2083,7 +2130,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 718,
+    "line": 788,
     "signature": "icon=\"pi pi-history\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2101,7 +2148,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 728,
+    "line": 798,
     "signature": "icon=\"pi pi-ban\" rounded severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2112,15 +2159,15 @@
       "variant": "text",
       "size": "small",
       "rounded": true,
-      ":title": "t.estado === 'PROGRAMADO' ? 'Cancelar arriendo programado' : 'Terminar arriendo'",
-      ":aria-label": "t.estado === 'PROGRAMADO' ? `Cancelar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}` : `Terminar el arriendo de ${t.recursoNombre} a la casa ${t.arrendatarioNumero}`",
+      ":title": "\n                        t.estado === 'PROGRAMADO'\n                          ? 'Cancelar arriendo programado'\n                          : 'Terminar arriendo'\n                      ",
+      ":aria-label": "\n                        t.estado === 'PROGRAMADO'\n                          ? `Cancelar el arriendo de ${t.recursoNombre} a ${etiquetaUnidad(t.arrendatarioTipo).toLowerCase()} ${t.arrendatarioNumero}`\n                          : `Terminar el arriendo de ${t.recursoNombre} a ${etiquetaUnidad(t.arrendatarioTipo).toLowerCase()} ${t.arrendatarioNumero}`\n                      ",
       "@click": "confirmarTerminar(t)"
     }
   },
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 779,
+    "line": 867,
     "signature": "icon=\"pi pi-history\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2136,7 +2183,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/ArriendosView.vue",
-    "line": 787,
+    "line": 875,
     "signature": "icon=\"pi pi-ban\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2239,7 +2286,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 1732,
+    "line": 1744,
     "signature": "icon=\"pi pi-plus\"",
     "classes": "",
     "legacyProp": false,
@@ -2253,7 +2300,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 1775,
+    "line": 1787,
     "signature": "icon=\"pi pi-times\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "absolute right-1 top-1/2 -translate-y-1/2",
     "legacyProp": false,
@@ -2272,7 +2319,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 1794,
+    "line": 1806,
     "signature": ":icon=\"\n                mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\n              \" iconPos=\"right\" severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2290,7 +2337,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 1883,
+    "line": 1895,
     "signature": "severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2305,7 +2352,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 1909,
+    "line": 1921,
     "signature": "icon=\"pi pi-times\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2322,7 +2369,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2032,
+    "line": 2044,
     "signature": "icon=\"pi pi-plus-circle\"",
     "classes": "",
     "legacyProp": false,
@@ -2336,7 +2383,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2040,
+    "line": 2052,
     "signature": "icon=\"pi pi-replay\"",
     "classes": "",
     "legacyProp": false,
@@ -2350,7 +2397,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2048,
+    "line": 2060,
     "signature": "icon=\"pi pi-plus-circle\"",
     "classes": "",
     "legacyProp": false,
@@ -2364,7 +2411,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2054,
+    "line": 2066,
     "signature": "icon=\"pi pi-link\" severity=\"secondary\"",
     "classes": "",
     "legacyProp": false,
@@ -2379,7 +2426,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2085,
+    "line": 2097,
     "signature": "icon=\"pi pi-plus\"",
     "classes": "",
     "legacyProp": false,
@@ -2393,7 +2440,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2091,
+    "line": 2103,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2407,7 +2454,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2112,
+    "line": 2124,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2422,7 +2469,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2131,
+    "line": 2143,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2436,7 +2483,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2137,
+    "line": 2149,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2451,7 +2498,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2236,
+    "line": 2248,
     "signature": "icon=\"pi pi-link\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2470,7 +2517,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2247,
+    "line": 2259,
     "signature": "icon=\"pi pi-plus-circle\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2489,7 +2536,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2258,
+    "line": 2270,
     "signature": "icon=\"pi pi-replay\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2508,7 +2555,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2269,
+    "line": 2281,
     "signature": "icon=\"pi pi-user-plus\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2527,7 +2574,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2280,
+    "line": 2292,
     "signature": "icon=\"pi pi-send\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2546,7 +2593,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2291,
+    "line": 2303,
     "signature": "icon=\"pi pi-refresh\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2565,7 +2612,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2302,
+    "line": 2314,
     "signature": "icon=\"pi pi-envelope\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2584,7 +2631,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2313,
+    "line": 2325,
     "signature": "icon=\"pi pi-pencil\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2603,7 +2650,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2324,
+    "line": 2336,
     "signature": "icon=\"pi pi-user-minus\" rounded severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2622,7 +2669,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2459,
+    "line": 2471,
     "signature": "icon=\"pi pi-link\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2641,7 +2688,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2470,
+    "line": 2482,
     "signature": "icon=\"pi pi-plus-circle\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2660,7 +2707,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2481,
+    "line": 2493,
     "signature": "icon=\"pi pi-replay\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2679,7 +2726,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2492,
+    "line": 2504,
     "signature": "icon=\"pi pi-user-plus\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2698,7 +2745,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2503,
+    "line": 2515,
     "signature": "icon=\"pi pi-send\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2717,7 +2764,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2514,
+    "line": 2526,
     "signature": "icon=\"pi pi-refresh\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2736,7 +2783,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2525,
+    "line": 2537,
     "signature": "icon=\"pi pi-envelope\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2755,7 +2802,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2536,
+    "line": 2548,
     "signature": "icon=\"pi pi-pencil\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2774,7 +2821,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2547,
+    "line": 2559,
     "signature": "icon=\"pi pi-user-minus\" rounded severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2793,7 +2840,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2589,
+    "line": 2601,
     "signature": "icon=\"pi pi-replay\"",
     "classes": "",
     "legacyProp": false,
@@ -2808,7 +2855,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2615,
+    "line": 2627,
     "signature": "icon=\"pi pi-times\" severity=\"secondary\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2824,7 +2871,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2925,
+    "line": 2937,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2838,7 +2885,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 2931,
+    "line": 2943,
     "signature": "icon=\"pi pi-check\"",
     "classes": "",
     "legacyProp": false,
@@ -2852,7 +2899,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3113,
+    "line": 3125,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2866,7 +2913,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3119,
+    "line": 3131,
     "signature": "icon=\"pi pi-check\"",
     "classes": "",
     "legacyProp": false,
@@ -2880,7 +2927,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3166,
+    "line": 3178,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2894,7 +2941,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3172,
+    "line": 3184,
     "signature": "icon=\"pi pi-user-minus\" severity=\"danger\"",
     "classes": "",
     "legacyProp": false,
@@ -2909,7 +2956,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3229,
+    "line": 3241,
     "signature": "icon=\"pi pi-check\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -2924,7 +2971,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3236,
+    "line": 3248,
     "signature": "icon=\"pi pi-ban\" severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2942,7 +2989,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3325,
+    "line": 3337,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -2956,7 +3003,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3331,
+    "line": 3343,
     "signature": "(default)",
     "classes": "",
     "legacyProp": false,
@@ -2969,7 +3016,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3383,
+    "line": 3395,
     "signature": "icon=\"pi pi-plus\"",
     "classes": "",
     "legacyProp": false,
@@ -2983,7 +3030,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3435,
+    "line": 3447,
     "signature": "icon=\"pi pi-user-minus\" rounded severity=\"danger\" size=\"small\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3002,7 +3049,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3451,
+    "line": 3463,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3016,7 +3063,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3507,
+    "line": 3519,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3030,7 +3077,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3513,
+    "line": 3525,
     "signature": "(default)",
     "classes": "",
     "legacyProp": false,
@@ -3044,7 +3091,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3625,
+    "line": 3637,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3058,7 +3105,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3631,
+    "line": 3643,
     "signature": "(default)",
     "classes": "",
     "legacyProp": false,
@@ -3072,7 +3119,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3672,
+    "line": 3684,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3086,7 +3133,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3678,
+    "line": 3690,
     "signature": "(default)",
     "classes": "",
     "legacyProp": false,
@@ -3099,7 +3146,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3771,
+    "line": 3783,
     "signature": "severity=\"secondary\" variant=\"text\"",
     "classes": "",
     "legacyProp": false,
@@ -3113,7 +3160,7 @@
   {
     "component": "Button",
     "file": "src/views/admin/PersonasView.vue",
-    "line": 3777,
+    "line": 3789,
     "signature": "icon=\"pi pi-envelope\"",
     "classes": "",
     "legacyProp": false,
@@ -6142,7 +6189,7 @@
   {
     "component": "Button",
     "file": "src/views/setup/SetupPlanillaView.vue",
-    "line": 216,
+    "line": 243,
     "signature": "icon=\"pi pi-trash\" severity=\"secondary\" size=\"small\" variant=\"outlined\"",
     "classes": "",
     "legacyProp": false,
@@ -6161,7 +6208,7 @@
   {
     "component": "Button",
     "file": "src/views/setup/SetupPlanillaView.vue",
-    "line": 225,
+    "line": 252,
     "signature": "icon=\"pi pi-save\"",
     "classes": "",
     "legacyProp": false,

@@ -94,16 +94,12 @@ export function esEstacionamientoVisita(nombre) {
 }
 
 /**
- * Tipo de vínculo del BIEN (estacionamiento/bodega) derivado del vínculo que
- * tiene la persona con la unidad. El backend solo acepta PROPIETARIO o
- * ARRENDATARIO para el bien: un residente adicional ocupa la casa como
- * arrendatario (no es dueño). Evita el 400 del enum al importar/editar.
+ * Tipo de vínculo con el que la planilla declara un bien (estacionamiento o
+ * bodega). La carga masiva **solo declara propiedad de la casa**: los arriendos
+ * entre casas se registran en la vista Arriendos, nunca en la planilla. El rol
+ * de la persona de la fila (propietario/arrendatario/adicional) no influye.
  */
-export function tipoVinculoBien(tipoVinculoUnidad) {
-  return String(tipoVinculoUnidad || "").trim().toUpperCase() === "PROPIETARIO"
-    ? "PROPIETARIO"
-    : "ARRENDATARIO";
-}
+export const TIPO_VINCULO_BIEN = "PROPIETARIO";
 
 // Convierte una fila plana (formato CSV: patente1..3 / est1..3 / bodega1..3)
 // al shape dinámico de la planilla: { vehiculos[], bodegas[] }.

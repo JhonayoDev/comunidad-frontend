@@ -7,6 +7,7 @@ import PlanillaUploader from "@/components/planilla/PlanillaUploader.vue";
 import PlanillaStagedPreview from "@/components/planilla/PlanillaStagedPreview.vue";
 import PlanillaPermisoAviso from "@/components/planilla/PlanillaPermisoAviso.vue";
 import PlanillaResultado from "@/components/planilla/PlanillaResultado.vue";
+import DialogoConflictosBien from "@/components/planilla/DialogoConflictosBien.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
@@ -42,7 +43,17 @@ const mostrarStaging = computed(
   () => planilla.fase === "STAGED" || planilla.fase === "REVIEW",
 );
 
+// El wizard solo declara propiedad: si un bien aparece en dos casas hay que
+// confirmar la casa dueña antes de validar/guardar (los arriendos van en la
+// vista Arriendos, no aquí).
+const dialogoConflictos = ref(false);
+
+function abrirConflictos() {
+  dialogoConflictos.value = true;
+}
+
 async function guardar() {
+  if (planilla.conflictosBienes.length) return abrirConflictos();
   await planilla.enviar();
   if (planilla.resultado) emit("actualizado");
 }
@@ -53,8 +64,16 @@ function onEdicionTabla(v) {
 }
 
 async function validar() {
+  if (planilla.conflictosBienes.length) return abrirConflictos();
   await planilla.validarStaging();
   editandoTabla.value = false;
+}
+
+// Tras confirmar, se retoma la acción pendiente (validar archivo o guardar).
+function confirmarConflictos(decisiones) {
+  if (!planilla.resolverConflictosBienes(decisiones)) return;
+  if (mostrarStaging.value) validar();
+  else guardar();
 }
 
 async function importar() {
@@ -92,6 +111,14 @@ onMounted(() => planilla.cargar());
         (propietario/arrendatario/residente adicional), responsable de
         comunicaciones y sus vehículos con estacionamientos. Una fila = una
         persona. Puedes cargar un archivo o completar la tabla manualmente.
+      </p>
+      <p class="text-sm text-text-muted m-0 mt-2">
+        Los <strong>estacionamientos y bodegas</strong> que declares aquí quedan
+        como <strong>propiedad de la casa</strong> de la fila (el vínculo de la
+        persona no cambia el dueño). Los <strong>arriendos entre casas</strong> se
+        registran en
+        <router-link :to="{ name: 'Arriendos' }" class="underline font-medium">Arriendos</router-link>,
+        no en la planilla.
       </p>
 
       <PlanillaPermisoAviso
@@ -236,6 +263,12 @@ onMounted(() => planilla.cargar());
         Revisa el borrador o el preview arriba. Descártalo para volver a la
         edición manual.
       </p>
+
+      <DialogoConflictosBien
+        v-model:visible="dialogoConflictos"
+        :conflictos="planilla.conflictosBienes"
+        @confirmar="confirmarConflictos"
+      />
 
       <PlanillaResultado
         :resultado="planilla.resultado"

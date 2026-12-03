@@ -1,19 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
+  TIPO_VINCULO_BIEN,
   esEstacionamientoVisita,
-  tipoVinculoBien,
 } from "@/data/planillaColumnas";
 
-describe("tipoVinculoBien", () => {
-  it("conserva PROPIETARIO y normaliza el resto a ARRENDATARIO", () => {
-    expect(tipoVinculoBien("PROPIETARIO")).toBe("PROPIETARIO");
-    expect(tipoVinculoBien("propietario")).toBe("PROPIETARIO");
-    expect(tipoVinculoBien(" ARRENDATARIO ")).toBe("ARRENDATARIO");
-    // El enum del bien no acepta RESIDENTE_ADICIONAL: ocupar la casa como
-    // adicional implica que el bien acompaña al arriendo, no a la propiedad.
-    expect(tipoVinculoBien("RESIDENTE_ADICIONAL")).toBe("ARRENDATARIO");
-    expect(tipoVinculoBien(undefined)).toBe("ARRENDATARIO");
-    expect(tipoVinculoBien("")).toBe("ARRENDATARIO");
+describe("TIPO_VINCULO_BIEN", () => {
+  it("la planilla solo declara propiedad de la casa", () => {
+    expect(TIPO_VINCULO_BIEN).toBe("PROPIETARIO");
   });
 });
 
