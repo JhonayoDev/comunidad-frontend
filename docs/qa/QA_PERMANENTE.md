@@ -405,7 +405,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 
 | Ronda | Fecha | Alcance | Commit / PR | Resultado | Hallazgos | Pendiente |
 |---|---|---|---|---|---|---|
-| R6 | — | Propiedad de bienes en la planilla (#53) | `feature/bienes-wizard-propiedad` | ⬜ | — | — |
+| R6 | — | Propiedad de bienes en la planilla (#53) | `feature/bienes-wizard-propiedad` · PR #55 | ⬜ | — | — |
 | R5 | — | Arriendos entre casas (estacionamientos y bodegas) | `feature/arriendos` | ⬜ | — | — |
 | R4 | — | Unidades como consulta operativa | `feature/unidades-consulta` | ⬜ | — | — |
 | R3 | — | Contexto del cargo guardia/conserje (#50) | `fix/personas-busqueda` | ⬜ | — | — |
