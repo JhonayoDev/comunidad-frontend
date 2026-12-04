@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   aISOFecha,
+  bienesSinPropietario,
   casasDuenas,
   construirTratos,
   desdeISOFecha,
@@ -15,6 +16,7 @@ import {
   paginarTratos,
   recursosArrendablesDeUnidad,
   resumenArriendos,
+  separarTratos,
   solapeCon,
   sumarDias,
   unidadesArrendatarias,
@@ -185,6 +187,66 @@ describe("construirTratos", () => {
     expect(trato.duenoId).toBeNull();
     expect(trato.duenoNumero).toBeNull();
     expect(trato.textoDueno).toBe("");
+  });
+});
+
+describe("separarTratos y bienesSinPropietario", () => {
+  const unidades = [unidad(1), unidad(2)];
+
+  it("separa los tratos con casa dueña de los usos legacy sin dueño", () => {
+    const tratos = construirTratos({
+      unidades,
+      hoy: HOY,
+      estacionamientos: [
+        estacionamiento("e1", "E-1", {
+          propietario: vinculoBien(2, "vp1"),
+          arrendatarioEfectivo: vinculoBien(1, "va1"),
+        }),
+        estacionamiento("e2", "E-2", {
+          arrendatarioEfectivo: vinculoBien(1, "va2"),
+        }),
+      ],
+    });
+
+    const { validos, sinDueno } = separarTratos(tratos);
+    expect(validos).toHaveLength(1);
+    expect(validos[0]).toMatchObject({
+      recursoNombre: "E-1",
+      sinDueno: false,
+      duenoNumero: "2",
+    });
+    expect(sinDueno).toHaveLength(1);
+    expect(sinDueno[0]).toMatchObject({
+      recursoNombre: "E-2",
+      sinDueno: true,
+      duenoId: null,
+    });
+  });
+
+  it("lista bienes activos sin dueño, excluyendo EV-* y los que ya tienen propietario", () => {
+    const pendientes = bienesSinPropietario({
+      unidades,
+      estacionamientos: [
+        estacionamiento("e1", "E-1", {
+          propietario: vinculoBien(2, "vp1"),
+        }),
+        estacionamiento("ev1", "EV-1"),
+        estacionamiento("e2", "E-2", {
+          arrendatarioEfectivo: vinculoBien(1, "va1", {
+            fechaInicio: "2026-12-01",
+          }),
+        }),
+        estacionamiento("e3", "E-3", { activo: false }),
+      ],
+      bodegas: [estacionamiento("b1", "B-1")],
+    });
+
+    expect(pendientes.map((b) => b.nombre)).toEqual(["B-1", "E-2"]);
+    expect(pendientes.find((b) => b.nombre === "E-2")).toMatchObject({
+      tipo: "ESTACIONAMIENTO",
+      sinDueno: true,
+      textoUso: "En uso por casa 1",
+    });
   });
 });
 

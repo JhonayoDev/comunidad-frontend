@@ -77,6 +77,15 @@ describe("construirIndice", () => {
     expect(indice.porUnidad["u-1"].vehiculos.map((v) => v.patente)).toEqual(["ABCD12"]);
     expect(indice.porUnidad["u-2"].estacionamientos[0].rol).toBe("ARRENDATARIO");
     expect(indice.porUnidad["u-3"].estacionamientos[0].rol).toBe("ARRENDATARIO_FUTURO");
+    expect(indice.porUnidad["u-1"].estacionamientos[0].sinPropietario).toBe(
+      false,
+    );
+    expect(indice.porUnidad["u-2"].estacionamientos[0].sinPropietario).toBe(
+      true,
+    );
+    expect(indice.porUnidad["u-3"].estacionamientos[0].sinPropietario).toBe(
+      true,
+    );
     expect(indice.porUnidad["cond"].espacios[0].nombre).toBe("Quincho");
   });
 

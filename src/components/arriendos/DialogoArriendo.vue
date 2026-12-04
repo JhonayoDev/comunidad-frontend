@@ -36,7 +36,7 @@ const props = defineProps({
   error: { type: String, default: "" },
 });
 
-const emit = defineEmits(["update:visible", "guardar"]);
+const emit = defineEmits(["update:visible", "guardar", "ir-bienes"]);
 
 const duenoId = ref(null);
 const recursoKey = ref(null);
@@ -48,6 +48,25 @@ const duracion = ref(null);
 const intentado = ref(false);
 
 const hoy = computed(() => hoyISO());
+
+// Bien apuntado por el prefill (desde Bienes o UnidadDetalle). Si todavía no
+// tiene casa dueña, el diálogo no permite registrar el arriendo: se resuelve
+// primero en Configuración → Bienes.
+const bienPrellenado = computed(() => {
+  const pre = props.prellenado || {};
+  if (!pre.recursoId) return null;
+  const lista =
+    pre.tipo === "BODEGA"
+      ? props.bodegas
+      : pre.tipo === "ESTACIONAMIENTO"
+        ? props.estacionamientos
+        : [...(props.estacionamientos || []), ...(props.bodegas || [])];
+  return (lista || []).find((b) => b?.id === pre.recursoId) || null;
+});
+
+const bienSinDueno = computed(
+  () => Boolean(bienPrellenado.value && !bienPrellenado.value.propietario),
+);
 
 const opcionesDueno = computed(() =>
   (props.casas || props.unidades || [])
@@ -229,6 +248,7 @@ watch(
 
 function enviar() {
   intentado.value = true;
+  if (bienSinDueno.value) return;
   if (!recurso.value || !validacion.value.valido) return;
   emit("guardar", {
     duenoId: duenoId.value,
@@ -238,6 +258,17 @@ function enviar() {
     unidadId: arrendatarioId.value,
     fechaInicio: inicioISO.value,
     fechaFin: finISO.value,
+  });
+}
+
+function irABienes() {
+  const bien = bienPrellenado.value;
+  if (!bien) return;
+  emit("ir-bienes", {
+    tipo: bienPrellenado.value.tipo || props.prellenado?.tipo || null,
+    recursoId: bien.id,
+    nombre: bien.nombre,
+    duenoId: props.prellenado?.duenoId || null,
   });
 }
 </script>
@@ -256,6 +287,20 @@ function enviar() {
         Registra el acuerdo que informaron las casas. El condominio solo deja
         constancia del trato: no genera cobros ni contratos.
       </p>
+
+      <Message v-if="bienSinDueno" severity="error" :closable="false">
+        Este bien no tiene dueño declarado. Declara el dueño para poder
+        arrendarlo; el dueño se asigna en Configuración → Bienes.
+        <Button
+          label="Ir a Bienes"
+          icon="pi pi-car"
+          size="small"
+          severity="secondary"
+          variant="text"
+          class="ml-2"
+          @click="irABienes"
+        />
+      </Message>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="flex flex-col gap-1 sm:col-span-2">
@@ -304,7 +349,7 @@ function enviar() {
             class="text-xs text-warning"
           >
             Esta casa no tiene estacionamientos ni bodegas asignados. Se asignan
-            en Configuración (planilla de integrantes).
+            en Configuración → Bienes.
           </small>
           <div
             v-else-if="recurso"
@@ -432,7 +477,9 @@ function enviar() {
         label="Registrar arriendo"
         icon="pi pi-check"
         :loading="guardando"
-        :disabled="!recurso || (intentado && !validacion.valido)"
+        :disabled="
+          bienSinDueno || !recurso || (intentado && !validacion.valido)
+        "
         @click="enviar"
       />
     </template>

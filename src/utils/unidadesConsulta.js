@@ -101,7 +101,14 @@ function agregarRecurso(porUnidad, campo, unidadId, recurso) {
 
 function agregarVinculosDeBien(porUnidad, campo, bien) {
   if (!activo(bien)) return;
-  const base = { id: bien.id, nombre: bien.nombre, piso: bien.piso };
+  const base = {
+    id: bien.id,
+    nombre: bien.nombre,
+    piso: bien.piso,
+    // Un bien arrendado sin PROPIETARIO es un dato pendiente: se regulariza
+    // declarando el dueño en Configuración → Bienes.
+    sinPropietario: !bien.propietario,
+  };
   if (bien.propietario) {
     agregarRecurso(porUnidad, campo, bien.propietario.unidadId, {
       ...base,

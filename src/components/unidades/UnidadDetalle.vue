@@ -40,6 +40,7 @@ const emit = defineEmits([
   "quitar-vehiculo",
   "agregar-vehiculo",
   "arrendar-bien",
+  "declarar-dueno-bien",
   "ver-arriendos",
   "reintentar",
 ]);
@@ -80,8 +81,25 @@ function puedeArrendarBien(recurso) {
   return props.puedeArrendar && recurso?.rol === "PROPIETARIO";
 }
 
+function puedeDeclararDueno(recurso) {
+  return (
+    props.puedeArrendar &&
+    recurso?.sinPropietario &&
+    (recurso?.rol === "ARRENDATARIO" ||
+      recurso?.rol === "ARRENDATARIO_FUTURO")
+  );
+}
+
 function arrendarBien(tipo, recurso) {
   emit("arrendar-bien", {
+    tipo,
+    recursoId: recurso.id,
+    nombre: recurso.nombre,
+  });
+}
+
+function declararDueno(tipo, recurso) {
+  emit("declarar-dueno-bien", {
     tipo,
     recursoId: recurso.id,
     nombre: recurso.nombre,
@@ -324,6 +342,17 @@ function arrendarBien(tipo, recurso) {
                 :aria-label="`Arrendar ${e.nombre} a otra casa`"
                 @click="arrendarBien('ESTACIONAMIENTO', e)"
               />
+              <Button
+                v-if="puedeDeclararDueno(e)"
+                icon="pi pi-user-plus"
+                severity="secondary"
+                variant="text"
+                size="small"
+                rounded
+                :title="`Declarar dueño de ${e.nombre} en Bienes`"
+                :aria-label="`Declarar dueño de ${e.nombre} en Bienes`"
+                @click="declararDueno('ESTACIONAMIENTO', e)"
+              />
             </div>
           </div>
         </div>
@@ -361,6 +390,17 @@ function arrendarBien(tipo, recurso) {
                 :aria-label="`Arrendar ${b.nombre} a otra casa`"
                 @click="arrendarBien('BODEGA', b)"
               />
+              <Button
+                v-if="puedeDeclararDueno(b)"
+                icon="pi pi-user-plus"
+                severity="secondary"
+                variant="text"
+                size="small"
+                rounded
+                :title="`Declarar dueño de ${b.nombre} en Bienes`"
+                :aria-label="`Declarar dueño de ${b.nombre} en Bienes`"
+                @click="declararDueno('BODEGA', b)"
+              />
             </div>
           </div>
         </div>
@@ -385,8 +425,8 @@ function arrendarBien(tipo, recurso) {
         </div>
       </div>
       <span class="text-[11px] text-text-subtle">
-        La propiedad de cada bien se asigna en Configuración (planilla de
-        integrantes). Los arriendos entre casas se registran en Arriendos.
+        La propiedad de cada bien se asigna en Configuración → Bienes. Los
+        arriendos entre casas se registran en Arriendos.
       </span>
     </section>
   </div>
