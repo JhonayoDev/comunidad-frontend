@@ -16,12 +16,16 @@ import Skeleton from "primevue/skeleton";
 import { useSetupConfiguracion, hidratarGuardados } from "@/composables/useSetupConfiguracion";
 import { espaciosService } from "@/services/espaciosService";
 import { encomiendasService } from "@/services/encomiendasService";
+import { estacionamientosService } from "@/services/estacionamientosService";
+import { bodegasService } from "@/services/bodegasService";
+import { contarBienesPendientes } from "@/utils/bienes";
 
 const router = useRouter();
 const auth = useAuthStore();
 const dashboard = ref(null);
 const loading = ref(true);
 const error = ref(null);
+const bienesPendientes = ref(null);
 
 const { pasos, configuraciónCompleta, sincronizarTotales, totalEspacios, totalAccesos } =
   useSetupConfiguracion();
@@ -68,6 +72,23 @@ async function cargar() {
       console.error("Error al cargar los accesos del condominio", e);
     }
     totalAccesos.value = null;
+  }
+  // Bienes sin casa dueña declarada (banner de configuración). Degrada en
+  // silencio: el dashboard no depende de este conteo.
+  try {
+    const [estRes, bodRes] = await Promise.all([
+      estacionamientosService.getEstacionamientos(cid),
+      bodegasService.getBodegas(cid),
+    ]);
+    bienesPendientes.value = contarBienesPendientes({
+      estacionamientos: Array.isArray(estRes.data) ? estRes.data : [],
+      bodegas: Array.isArray(bodRes.data) ? bodRes.data : [],
+    });
+  } catch (e) {
+    if (e?.response?.status !== 403 && e?.response?.status !== 404) {
+      console.error("Error al contar los bienes pendientes", e);
+    }
+    bienesPendientes.value = null;
   }
 }
 
@@ -168,6 +189,42 @@ onMounted(cargar);
               icon-pos="right"
               size="small"
               @click="router.push({ name: 'Setup' })"
+            />
+          </div>
+        </template>
+      </Card>
+
+      <Card
+        v-if="bienesPendientes"
+        class="w-full"
+      >
+        <template #content>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <i
+                  class="pi pi-car text-warning"
+                  style="font-size: 1.25rem"
+                ></i>
+                <span class="font-medium">Bienes pendientes</span>
+                <Badge :value="bienesPendientes" severity="warning" />
+              </div>
+              <span class="text-sm text-text-subprincipal">
+                {{ bienesPendientes }} estacionamiento{{
+                  bienesPendientes === 1 ? "" : "s"
+                }}
+                o bodega{{ bienesPendientes === 1 ? "" : "s" }} sin casa dueña
+                declarada. Complétalos en Configuración → Bienes.
+              </span>
+            </div>
+            <Button
+              label="Configurar bienes"
+              icon="pi pi-arrow-right"
+              icon-pos="right"
+              variant="outlined"
+              size="small"
+              severity="secondary"
+              @click="router.push({ name: 'Bienes' })"
             />
           </div>
         </template>

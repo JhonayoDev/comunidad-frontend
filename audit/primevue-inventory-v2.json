@@ -120,6 +120,35 @@
   },
   {
     "component": "Button",
+    "file": "src/components/bienes/DialogoDuenioBien.vue",
+    "line": 156,
+    "signature": "severity=\"secondary\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Cancelar",
+      "severity": "secondary",
+      ":disabled": "guardando",
+      "@click": "emit('update:visible', false)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/components/bienes/DialogoDuenioBien.vue",
+    "line": 162,
+    "signature": "icon=\"pi pi-check\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      ":label": "textoAccion",
+      "icon": "pi pi-check",
+      ":loading": "guardando",
+      ":disabled": "!seleccion",
+      "@click": "enviar"
+    }
+  },
+  {
+    "component": "Button",
     "file": "src/components/bitacora/ChecklistDialog.vue",
     "line": 120,
     "signature": "severity=\"secondary\"",
@@ -2199,6 +2228,427 @@
   },
   {
     "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 514,
+    "signature": "icon=\"pi pi-table\" severity=\"secondary\"",
+    "classes": "w-full sm:w-auto",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar",
+      "label": "Planilla",
+      "icon": "pi pi-table",
+      "severity": "secondary",
+      "class": "w-full sm:w-auto",
+      "@click": "irAPlanilla"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 522,
+    "signature": "icon=\"pi pi-arrow-right-arrow-left\" severity=\"secondary\"",
+    "classes": "w-full sm:w-auto",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Arriendos",
+      "icon": "pi pi-arrow-right-arrow-left",
+      "severity": "secondary",
+      "class": "w-full sm:w-auto",
+      "@click": "irAArriendos"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 529,
+    "signature": "icon=\"pi pi-refresh\" severity=\"secondary\"",
+    "classes": "w-full sm:w-auto",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Actualizar",
+      "icon": "pi pi-refresh",
+      "severity": "secondary",
+      "class": "w-full sm:w-auto",
+      ":loading": "cargando",
+      "@click": "cargar"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 573,
+    "signature": "severity=\"secondary\" size=\"small\"",
+    "classes": "ml-2",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeVer",
+      "label": "Reintentar",
+      "size": "small",
+      "severity": "secondary",
+      "class": "ml-2",
+      "@click": "cargar"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 659,
+    "signature": "icon=\"pi pi-times\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "absolute right-1 top-1/2 -translate-y-1/2",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "busqueda",
+      "icon": "pi pi-times",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      "class": "absolute right-1 top-1/2 -translate-y-1/2",
+      "aria-label": "Limpiar búsqueda",
+      "@click": "limpiarBusqueda"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 673,
+    "signature": ":icon=\"\n                  mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\n                \" iconPos=\"right\" severity=\"secondary\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      ":label": "\n                  filtrosActivos ? `Filtros (${filtrosActivos})` : 'Filtros'\n                ",
+      ":icon": "\n                  mostrarFiltros ? 'pi pi-chevron-up' : 'pi pi-chevron-down'\n                ",
+      "iconPos": "right",
+      "severity": "secondary",
+      "variant": "text",
+      ":aria-expanded": "mostrarFiltros",
+      "aria-controls": "panel-filtros-bienes",
+      "@click": "mostrarFiltros = !mostrarFiltros"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 766,
+    "signature": "severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Limpiar filtros",
+      "variant": "text",
+      "severity": "secondary",
+      "size": "small",
+      "@click": "limpiarFiltros"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 803,
+    "signature": "icon=\"pi pi-check\" size=\"small\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "convertibles.length",
+      ":label": "`Convertir en propiedad (${convertibles.length})`",
+      "icon": "pi pi-check",
+      "size": "small",
+      ":loading": "procesando",
+      "@click": "confirmarConvertirMasivo"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 811,
+    "signature": "icon=\"pi pi-user-plus\" severity=\"secondary\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "asignables.length",
+      ":label": "`Asignar a una casa (${asignables.length})`",
+      "icon": "pi pi-user-plus",
+      "severity": "secondary",
+      ":disabled": "procesando",
+      "@click": "abrirLoteAsignar"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 819,
+    "signature": "severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Quitar selección",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "@click": "limpiarSeleccion"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 838,
+    "signature": "icon=\"pi pi-table\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar",
+      "label": "Ir a la planilla",
+      "icon": "pi pi-table",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "@click": "irAPlanilla"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 856,
+    "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "busqueda",
+      "label": "Limpiar búsqueda",
+      "severity": "secondary",
+      "variant": "outlined",
+      "size": "small",
+      "@click": "limpiarBusqueda"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 864,
+    "signature": "severity=\"secondary\" size=\"small\" variant=\"outlined\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "filtrosActivos",
+      "label": "Limpiar filtros",
+      "severity": "secondary",
+      "variant": "outlined",
+      "size": "small",
+      "@click": "limpiarFiltros"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 972,
+    "signature": "icon=\"pi pi-history\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "icon": "pi pi-history",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      ":title": "`Ver historial de ${b.nombre}`",
+      ":aria-label": "`Ver historial de ${b.nombre}`",
+      "@click": "abrirHistorial(b)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 983,
+    "signature": "icon=\"pi pi-user-plus\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.estado === ESTADO_BIEN.SIN_ASIGNAR",
+      "icon": "pi pi-user-plus",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      "title": "Asignar casa dueña",
+      ":aria-label": "`Asignar casa dueña a ${b.nombre}`",
+      "@click": "abrirDuenio(b, 'asignar')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 994,
+    "signature": "icon=\"pi pi-check\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.estado === ESTADO_BIEN.USO_SIN_DUENO",
+      "icon": "pi pi-check",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      "title": "Convertir en propiedad",
+      ":aria-label": "`Convertir ${b.nombre} en propiedad`",
+      "@click": "abrirDuenio(b, 'convertir')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1005,
+    "signature": "icon=\"pi pi-arrow-right-arrow-left\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.estado === ESTADO_BIEN.CON_DUENO",
+      "icon": "pi pi-arrow-right-arrow-left",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      "title": "Traspasar dueño",
+      ":aria-label": "`Traspasar ${b.nombre} a otra casa`",
+      "@click": "abrirDuenio(b, 'traspasar')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1016,
+    "signature": "icon=\"pi pi-calendar-plus\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.arrendable",
+      "icon": "pi pi-calendar-plus",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      "title": "Registrar arriendo",
+      ":aria-label": "`Registrar arriendo de ${b.nombre}`",
+      "@click": "irAArriendo(b)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1028,
+    "signature": "icon=\"pi pi-building\" rounded severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar && !b.esCondominio && unidadCondominio",
+      "icon": "pi pi-building",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "rounded": true,
+      "title": "Marcar como del condominio",
+      ":aria-label": "`Marcar ${b.nombre} como bien del condominio`",
+      "@click": "confirmarCondominio(b)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1114,
+    "signature": "icon=\"pi pi-history\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Historial",
+      "icon": "pi pi-history",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "@click": "abrirHistorial(b)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1123,
+    "signature": "icon=\"pi pi-user-plus\" size=\"small\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.estado === ESTADO_BIEN.SIN_ASIGNAR",
+      "label": "Asignar",
+      "icon": "pi pi-user-plus",
+      "size": "small",
+      "@click": "abrirDuenio(b, 'asignar')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1130,
+    "signature": "icon=\"pi pi-check\" severity=\"warn\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.estado === ESTADO_BIEN.USO_SIN_DUENO",
+      "label": "Convertir",
+      "icon": "pi pi-check",
+      "severity": "warn",
+      "@click": "abrirDuenio(b, 'convertir')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1137,
+    "signature": "icon=\"pi pi-arrow-right-arrow-left\" severity=\"secondary\" size=\"small\" variant=\"outlined\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.estado === ESTADO_BIEN.CON_DUENO",
+      "label": "Traspasar",
+      "icon": "pi pi-arrow-right-arrow-left",
+      "severity": "secondary",
+      "variant": "outlined",
+      "size": "small",
+      "@click": "abrirDuenio(b, 'traspasar')"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1146,
+    "signature": "icon=\"pi pi-calendar-plus\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "b.arrendable",
+      "label": "Arriendo",
+      "icon": "pi pi-calendar-plus",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "@click": "irAArriendo(b)"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/admin/BienesView.vue",
+    "line": 1156,
+    "signature": "icon=\"pi pi-building\" severity=\"secondary\" size=\"small\" variant=\"text\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "v-if": "puedeEditar && !b.esCondominio && unidadCondominio",
+      "label": "Del condominio",
+      "icon": "pi pi-building",
+      "severity": "secondary",
+      "variant": "text",
+      "size": "small",
+      "@click": "confirmarCondominio(b)"
+    }
+  },
+  {
+    "component": "Button",
     "file": "src/views/admin/ConfiguracionAlmacenamientoView.vue",
     "line": 79,
     "signature": "icon=\"pi pi-check\"",
@@ -3936,7 +4386,7 @@
   {
     "component": "Button",
     "file": "src/views/dashboard/AdminDashboardView.vue",
-    "line": 165,
+    "line": 186,
     "signature": "icon-pos=\"right\" icon=\"pi pi-arrow-right\" size=\"small\"",
     "classes": "",
     "legacyProp": false,
@@ -3946,6 +4396,23 @@
       "icon-pos": "right",
       "size": "small",
       "@click": "router.push({ name: 'Setup' })"
+    }
+  },
+  {
+    "component": "Button",
+    "file": "src/views/dashboard/AdminDashboardView.vue",
+    "line": 220,
+    "signature": "icon-pos=\"right\" icon=\"pi pi-arrow-right\" severity=\"secondary\" size=\"small\" variant=\"outlined\"",
+    "classes": "",
+    "legacyProp": false,
+    "attrs": {
+      "label": "Configurar bienes",
+      "icon": "pi pi-arrow-right",
+      "icon-pos": "right",
+      "variant": "outlined",
+      "size": "small",
+      "severity": "secondary",
+      "@click": "router.push({ name: 'Bienes' })"
     }
   },
   {
