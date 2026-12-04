@@ -72,6 +72,27 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 - [ ] Las filas ya registradas (`esNuevo === false`) nunca se modifican desde el wizard: un cambio de dueño se hace en **Configuración → Bienes**.
 - [ ] Los vínculos `ARRENDATARIO` reconstruidos desde el backend (arriendos existentes) se muestran con Tag **"Arrendado"** y no cuentan como propiedad de la casa.
 - [ ] El `409` del backend ("Hay bienes declarados en más de una unidad; elige una casa dueña por bien.") se explica con ese mismo diálogo; no aparece un error crudo.
+### R7 — Configuración → Bienes (issue #54)
+
+> Alcance: nueva vista `/bienes`. Es la vista de **configuración** posterior a la carga: completa y corrige la propiedad de estacionamientos y bodegas (sin vínculos, solo en uso, con dueño, del condominio). **No registra arriendos** (vive en `/arriendos`).
+> Caso guía: *Vista Horizonte* (48 bienes en uso sin dueño y 47 sin asignar; `EV-*` de visitas y bodega `oficina` del condominio).
+
+- [ ] El menú muestra **Bienes** para ADMINISTRADOR y cargos PRESIDENTE/SECRETARIO/ADMINISTRADOR; la ruta responde y un perfil sin `UNIDAD_VER` no ve la lista (mensaje de permiso).
+- [ ] La cabecera resume los **cuatro estados** con conteos reales (sin asignar, uso sin dueño, con dueño y del condominio) y, dentro de "Con dueño", cuántos están arrendados hoy.
+- [ ] Los `EV-*` aparecen como del condominio o pendientes, **nunca** como arrendables; la bodega `oficina` (unidad `CONDOMINIO`) figura como del condominio y en solo lectura.
+- [ ] **Asignar casa dueña** a un bien sin vínculos crea `POST /{bien}/vinculos` tipo `PROPIETARIO`; el selector incluye casas, departamentos y la unidad del condominio, y no permite guardar sin casa.
+- [ ] **Convertir en propiedad** un "uso sin dueño": el diálogo propone la casa que lo usa; al confirmar se desactivan sus `ARRENDATARIO` (incluidos los futuros) y se declara `PROPIETARIO` desde el inicio del uso. El aviso recuerda que si era un arriendo real se registra en Arriendos.
+- [ ] **Traspasar** un bien con dueño pide la casa nueva y explica que el dueño anterior se cierra el día anterior; el historial conserva ambos.
+- [ ] **Marcar del condominio** pide confirmación y usa la unidad `CONDOMINIO`; si el condominio no la tiene, muestra un error claro sin romper la vista.
+- [ ] **Acciones masivas**: seleccionar varios bienes (checkbox por fila y "todos los de esta página") habilita "Convertir en propiedad (N)" y "Asignar a una casa (N)" solo con los que aplican; un fallo por bien se reporta con su nombre sin abortar el resto.
+- [ ] **Historial** por bien reutiliza el timeline de Arriendos (dueños y arriendos cerrados) con Reintentar si falla.
+- [ ] **Registrar arriendo** en un bien con dueño navega a `/arriendos` con casa dueña, tipo y bien precargados; los bienes sin dueño no ofrecen la acción.
+- [ ] Búsqueda por bien, casa dueña o casa que lo usa (sin acentos, multi-token) y filtros Estado/Bien/Casa con chips removibles; el estado vive en la URL (`?estado=&tipo=&casa=&q=&page=`).
+- [ ] Paginación de 25; tabla `.planilla` en desktop y cards en mobile con la misma información; estados vacíos accionables ("Ir a la planilla").
+- [ ] Un perfil sin `UNIDAD_EDITAR` (p. ej. PRESIDENTE/SECRETARIO) ve la lista y el historial, lee el aviso de solo lectura y no ve asignar/convertir/traspasar/masivo/condominio.
+- [ ] Si falla un listado auxiliar (`403` en bodegas), las unidades y el otro tipo siguen visibles con aviso; el diálogo de dueño y el de historial cierran con Esc/X/máscara sin el error `initDrag` (`:draggable="false"`).
+- [ ] **Dashboard admin**: si hay bienes pendientes aparece la tarjeta "Bienes pendientes: N" con acceso a `/bienes`; si el conteo falla (403/404) la tarjeta no aparece y el dashboard sigue cargando.
+- [ ] PWA: resumen, búsqueda, chips, cards y barra de acciones masivas no se desbordan en 375 px.
 
 ### R5 — Arriendos entre casas (estacionamientos y bodegas)
 
@@ -289,6 +310,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 | ADM-12 | `CasosAdmin` `/casos-admin` | Admin + cargos | Lista/detalle, seguimientos, solicitudes vinculadas, finanzas solo-lectura | ● | P2 | ⬜ |
 | ADM-13 | `Miembros` `/miembros` | Presidente/Secretario | Alta de trabajador → `Personas?nueva=CARGO`, selector completo | ● | P1 | ⬜ |
 | ADM-14 | `Arriendos` `/arriendos` | Admin + cargos | Lista de tratos entre casas, alta con solape/duraciones, terminar/cancelar con confirmación, historial por bien, filtros + URL, solo lectura sin `UNIDAD_EDITAR` | ● | P1 | ⬜ |
+| ADM-15 | `Bienes` `/bienes` | Admin + cargos | Cuatro estados con conteos reales, asignar/convertir/traspasar dueño, marcar del condominio (incluye `EV-*`), acciones masivas con reporte por bien, historial, filtros + URL, "Registrar arriendo" → Arriendos, solo lectura sin `UNIDAD_EDITAR` | ● | P1 | ⬜ |
 
 ### 3.4 Wizard de configuración (admin)
 
@@ -406,6 +428,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 | Ronda | Fecha | Alcance | Commit / PR | Resultado | Hallazgos | Pendiente |
 |---|---|---|---|---|---|---|
 | R6 | — | Propiedad de bienes en la planilla (#53) | `feature/bienes-wizard-propiedad` · PR #55 | ⬜ | — | — |
+| R7 | — | Configuración → Bienes (#54) | `feature/bienes-configuracion` · PR #56 | ⬜ | — | — |
 | R5 | — | Arriendos entre casas (estacionamientos y bodegas) | `feature/arriendos` | ⬜ | — | — |
 | R4 | — | Unidades como consulta operativa | `feature/unidades-consulta` | ⬜ | — | — |
 | R3 | — | Contexto del cargo guardia/conserje (#50) | `fix/personas-busqueda` | ⬜ | — | — |
