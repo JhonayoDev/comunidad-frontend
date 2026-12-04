@@ -1073,3 +1073,120 @@ describe("planillaDatos - usePlanillaDatos", () => {
     expect(f.__vinculoId).toBe("v2");
   });
 });
+describe("usePlanillaDatos - propiedad de bienes", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  // Una fila nueva de la casa `casa` que declara el estacionamiento `bien`.
+  function filaConBien(p, casa, bien) {
+    p.agregarFila();
+    const f = p.filas[p.filas.length - 1];
+    Object.assign(f, {
+      unidad: String(casa),
+      nombre: `Persona ${casa}`,
+      email: `${casa}@test.cl`,
+      tipo_vinculo: "ARRENDATARIO",
+    });
+    f.estacionamientos.push({ uid: `est-${casa}`, nombre: bien });
+    return f;
+  }
+
+  it("expone los conflictos de un bien declarado en dos casas", () => {
+    const p = usePlanillaDatos({ cargarExistentes: false });
+    filaConBien(p, 2, "E-3");
+    filaConBien(p, 3, "E-3");
+
+    expect(p.conflictosBienes).toHaveLength(1);
+    expect(p.conflictosBienes[0].casas).toEqual(["2", "3"]);
+    expect(p.hayConflictosBienes()).toBe(true);
+  });
+
+  it("resolverConflictosBienes quita el bien de la casa que pierde", () => {
+    const p = usePlanillaDatos({ cargarExistentes: false });
+    const f2 = filaConBien(p, 2, "E-3");
+    const f3 = filaConBien(p, 3, "E-3");
+    const clave = p.conflictosBienes[0].clave;
+
+    const ok = p.resolverConflictosBienes({ [clave]: { casa: "2" } });
+
+    expect(ok).toBe(true);
+    expect(f2.estacionamientos.map((e) => e.nombre)).toEqual(["E-3"]);
+    expect(f3.estacionamientos).toEqual([]);
+    expect(p.conflictosBienes).toEqual([]);
+  });
+
+  it("resolverConflictosBienes exige una decisión para cada conflicto", () => {
+    const p = usePlanillaDatos({ cargarExistentes: false });
+    filaConBien(p, 2, "E-3");
+    filaConBien(p, 3, "E-3");
+
+    expect(p.resolverConflictosBienes({})).toBe(false);
+    expect(p.error).toContain("Confirma");
+  });
+
+  it("resumenBienesPlanilla separa declarados, sin dueño y del condominio", async () => {
+    unidadesService.getUnidades.mockResolvedValueOnce({ data: [] });
+    unidadesService.getCapacidad.mockResolvedValueOnce({ data: null });
+    personasService.listar.mockResolvedValueOnce({ data: [] });
+    vehiculosService.listar.mockResolvedValueOnce({ data: [] });
+    estacionamientosService.getEstacionamientos.mockResolvedValueOnce({
+      data: [
+        { id: "e1", nombre: "E-1", propietario: null, activo: true },
+        { id: "ev1", nombre: "EV-1", propietario: { tipoUnidad: "CONDOMINIO" } },
+      ],
+    });
+    bodegasService.getBodegas.mockResolvedValueOnce({ data: [] });
+
+    const p = usePlanillaDatos({ cargarExistentes: true });
+    await p.cargar();
+    filaConBien(p, 2, "E-3");
+
+    expect(p.resumenBienesPlanilla.totalEstacionamientos).toBe(1);
+    expect(p.resumenBienesPlanilla.porCasa[0].casa).toBe("2");
+    expect(p.resumenBienesPlanilla.sinDuenio.map((b) => b.nombre)).toEqual(["E-1"]);
+    expect(p.resumenBienesPlanilla.delCondominio.map((b) => b.nombre)).toEqual(["EV-1"]);
+  });
+
+  it("preview no envía el lote mientras haya conflictos sin resolver", async () => {
+    const p = usePlanillaDatos({ cargarExistentes: false });
+    filaConBien(p, 2, "E-3");
+    filaConBien(p, 3, "E-3");
+
+    await p.preview();
+
+    expect(importacionService.previewJson).not.toHaveBeenCalled();
+    expect(p.error).toContain("más de una casa");
+  });
+
+  it("detecta el conflicto con el dueño ya registrado en el catálogo", async () => {
+    unidadesService.getUnidades.mockResolvedValueOnce({ data: [] });
+    unidadesService.getCapacidad.mockResolvedValueOnce({ data: null });
+    personasService.listar.mockResolvedValueOnce({ data: [] });
+    vehiculosService.listar.mockResolvedValueOnce({ data: [] });
+    estacionamientosService.getEstacionamientos.mockResolvedValueOnce({
+      data: [
+        {
+          id: "e3",
+          nombre: "E-3",
+          activo: true,
+          propietario: { unidadId: "u2", unidadNumero: "2", tipoUnidad: "CASA" },
+        },
+      ],
+    });
+    bodegasService.getBodegas.mockResolvedValueOnce({ data: [] });
+
+    const p = usePlanillaDatos({ cargarExistentes: true });
+    await p.cargar();
+    const fila = filaConBien(p, 5, "E-3");
+
+    expect(p.conflictosBienes).toHaveLength(1);
+    expect(p.conflictosBienes[0].duenoActual).toBe("2");
+
+    const clave = p.conflictosBienes[0].clave;
+    expect(p.resolverConflictosBienes({ [clave]: { casa: "2" } })).toBe(true);
+    expect(fila.estacionamientos).toEqual([]);
+    expect(p.conflictosBienes).toEqual([]);
+  });
+});

@@ -60,6 +60,19 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 
 > Cada ronda en curso mantiene su checklist aquí. Al cerrarla se marca el resultado y se agrega la fila en la sección 6.
 
+### R6 — Propiedad de bienes en la planilla (issue #53)
+
+> Alcance: la planilla/wizard declara **propiedad** de estacionamientos y bodegas: la celda de un bien significa "esta casa es dueña", sin importar el rol de la persona de la fila (propietario, arrendatario o adicional). Los **arriendos entre casas** se registran en `/arriendos`, no en la planilla. Un bien declarado en dos casas (o en una casa distinta de la dueña ya registrada, incluidos los `EV-*` del condominio) es un conflicto que se confirma antes de validar/guardar.
+> Caso guía: *Vista Horizonte* con la casa 2 dueña de `E-5`, las 48 filas `ARRENDATARIO` que antes dejaban bienes sin dueño y los `EV-*` de visitas.
+
+- [ ] Una fila con vínculo `ARRENDATARIO` o `RESIDENTE_ADICIONAL` que declara `E-5`/`B-12` crea el bien como **`PROPIETARIO`** de esa casa (antes quedaba `ARRENDATARIO` o sin vínculo).
+- [ ] El panel "Propiedad de estacionamientos y bodegas" resume por casa, los bienes **sin dueño**, los **del condominio** (`EV-*`, `oficina`) y enlaza a **Arriendos** para los tratos entre casas.
+- [ ] El mismo bien declarado en dos casas abre el diálogo "Bienes declarados en más de una casa": se elige la casa dueña (o "Dejar sin dueño") y las demás declaraciones se quitan del borrador; sin confirmar, "Validar" y "Guardar" no envían el lote.
+- [ ] Si el bien ya pertenece a otra casa registrada, el diálogo solo permite quitar la declaración nueva y remite a **Configuración → Bienes** para el traspaso; un bien del condominio (`EV-*`) no se puede asignar a una casa.
+- [ ] Las filas ya registradas (`esNuevo === false`) nunca se modifican desde el wizard: un cambio de dueño se hace en **Configuración → Bienes**.
+- [ ] Los vínculos `ARRENDATARIO` reconstruidos desde el backend (arriendos existentes) se muestran con Tag **"Arrendado"** y no cuentan como propiedad de la casa.
+- [ ] El `409` del backend ("Hay bienes declarados en más de una unidad; elige una casa dueña por bien.") se explica con ese mismo diálogo; no aparece un error crudo.
+
 ### R5 — Arriendos entre casas (estacionamientos y bodegas)
 
 > Alcance: nueva vista `/arriendos`. La casa/departamento es el sujeto; el arriendo de un estacionamiento o bodega es un trato privado entre propietarios que el condominio solo registra. Solo administración (ADMINISTRADOR y cargos PRESIDENTE/SECRETARIO/ADMINISTRADOR) registra y termina tratos; el resto consulta.
@@ -287,7 +300,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 | SET-04 | `SetupPisos` | Admin + cargos | Pisos negativos, 409 "en uso", orden | | P2 | ⬜ |
 | SET-05 | `SetupEstacionamientos` | Admin + cargos | Multigrupo E-/EV-, batch, reedición, prefijo fijo | ● | P2 | ⬜ |
 | SET-06 | `SetupBodegas` | Admin + cargos | Bloque único, batch, reedición | ● | P2 | ⬜ |
-| SET-07 | `SetupPlanilla` | Admin + cargos | Planilla persona-por-fila, preview→ejecutar, re-entrada | ● | P1 | ⬜ |
+| SET-07 | `SetupPlanilla` | Admin + cargos | Planilla persona-por-fila, propiedad de bienes (#53), preview→ejecutar, re-entrada | ● | P1 | ⬜ |
 | SET-08 | `SetupAccesos` | Admin + cargos | Puntos de acceso, QR/PIN, guardado | | P2 | ⬜ |
 | SET-09 | `SetupAreasComunes` | Admin + cargos | Espacios comunes, reservas, reglas | | P3 | ⬜ |
 
@@ -392,6 +405,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 
 | Ronda | Fecha | Alcance | Commit / PR | Resultado | Hallazgos | Pendiente |
 |---|---|---|---|---|---|---|
+| R6 | — | Propiedad de bienes en la planilla (#53) | `feature/bienes-wizard-propiedad` · PR #55 | ⬜ | — | — |
 | R5 | — | Arriendos entre casas (estacionamientos y bodegas) | `feature/arriendos` | ⬜ | — | — |
 | R4 | — | Unidades como consulta operativa | `feature/unidades-consulta` | ⬜ | — | — |
 | R3 | — | Contexto del cargo guardia/conserje (#50) | `fix/personas-busqueda` | ⬜ | — | — |

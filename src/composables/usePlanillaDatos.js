@@ -18,12 +18,18 @@ import {
   filasCrudasADinamicas,
   esFilaDinamica,
   esEstacionamientoVisita,
-  tipoVinculoBien,
+  TIPO_VINCULO_BIEN,
   migrarClavesCompatibles,
   normalizarEstAnidados,
 } from "@/data/planillaColumnas";
 import { parsearCsv, normalizarFilas } from "@/utils/csvParser";
 import { compararUnidades } from "@/utils/ordenamientoNatural";
+import {
+  aplicarDecisionesConflictos,
+  decisionesCompletas,
+  detectarConflictosBienes,
+  resumenBienes,
+} from "@/utils/conflictosBienes";
 import { rutValido, telefonoChileValido } from "@/utils/validadoresChile";
 
 const CLAVE_BORRADOR = (cid) => `comunidad:planilla-borrador:${cid}`;
@@ -309,18 +315,23 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
     // Vínculos reales unidad ↔ estacionamiento (el GET /estacionamientos ya
     // trae propietario/arrendatario por unidad, sin requests extra). La unidad
     // es el core: se reconstruyen como lista standalone editable, no como
-    // display. Mapa unidadId → [{nombre, id}].
+    // display. Se conserva el tipo para distinguir propiedad de arriendo.
     const estPorUnidad = new Map();
+    const agregarEst = (unidadId, e, tipo) => {
+      if (!unidadId) return;
+      if (!estPorUnidad.has(unidadId)) estPorUnidad.set(unidadId, []);
+      const lista = estPorUnidad.get(unidadId);
+      if (!lista.some((x) => x.id === e.id)) {
+        lista.push({ nombre: e.nombre, id: e.id, tipo });
+      }
+    };
     (estacionamientos.value || []).forEach((e) => {
-      const ids = new Set();
-      if (e.propietario?.unidadId) ids.add(e.propietario.unidadId);
-      if (e.arrendatarioEfectivo?.unidadId) ids.add(e.arrendatarioEfectivo.unidadId);
+      if (e.propietario?.unidadId) agregarEst(e.propietario.unidadId, e, "PROPIETARIO");
+      if (e.arrendatarioEfectivo?.unidadId) {
+        agregarEst(e.arrendatarioEfectivo.unidadId, e, "ARRENDATARIO");
+      }
       (e.arrendatariosFuturos || []).forEach((a) => {
-        if (a?.unidadId) ids.add(a.unidadId);
-      });
-      ids.forEach((id) => {
-        if (!estPorUnidad.has(id)) estPorUnidad.set(id, []);
-        estPorUnidad.get(id).push({ nombre: e.nombre, id: e.id });
+        if (a?.unidadId) agregarEst(a.unidadId, e, "ARRENDATARIO");
       });
     });
     const reconstruidas = [];
@@ -376,6 +387,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
                   uid: nuevoId(),
                   nombre: b.nombre || "",
                   __bodegaId: b.bodegaId,
+                  __tipo: b.tipoVinculo || "PROPIETARIO",
                 }))
               : [],
             esNuevo: false,
@@ -389,6 +401,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
                   uid: nuevoId(),
                   nombre: e.nombre,
                   __estacionamientoId: e.id,
+                  __tipo: e.tipo || "PROPIETARIO",
                 }))
               : [],
             marcadoEliminar: false,
@@ -461,6 +474,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
                 nombre: b.nombre || "",
                 __bodegaId: b.bodegaId,
                 __vinculoBodegaId: b.vinculoId,
+                __tipo: b.tipo || "PROPIETARIO",
               }))
             : [],
           esNuevo: false,
@@ -475,6 +489,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
                 nombre: e.nombre,
                 __estacionamientoId: e.estacionamientoId,
                 __vinculoEstacionamientoId: e.vinculoId,
+                __tipo: e.tipo || "PROPIETARIO",
               }))
             : [],
           marcadoEliminar: false,
@@ -993,7 +1008,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
       const id = resolverEstacionamientoId(nuevo);
       if (id) {
         await estacionamientosService.vincular(cid, id, {
-          tipo: tipoVinculoBien(f.tipo_vinculo),
+          tipo: TIPO_VINCULO_BIEN,
           unidadId: f.__unidadId,
           fechaInicio: hoy(),
         });
@@ -1119,7 +1134,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
         const id = resolverBodegaId(b.nombre);
         if (id) {
           await bodegasService.vincular(cid, id, {
-            tipo: tipoVinculoBien(f.tipo_vinculo),
+            tipo: TIPO_VINCULO_BIEN,
             unidadId: f.__unidadId,
             fechaInicio: hoy(),
           });
@@ -1151,7 +1166,7 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
         if (id) {
           e.__estacionamientoId = id;
           await estacionamientosService.vincular(cid, id, {
-            tipo: tipoVinculoBien(f.tipo_vinculo),
+            tipo: TIPO_VINCULO_BIEN,
             unidadId: f.__unidadId,
             fechaInicio: hoy(),
           });
@@ -1163,6 +1178,12 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
   // Fase 1: POST /importaciones/preview — valida fila a fila sin persistir.
   // Devuelve el borrador (importacionId) + estados por fila (OK/ERROR/OMITIDA).
   async function preview() {
+    const pendientes = detectarConflictosBienes(filasParaBienes.value, catalogoBienes.value);
+    if (pendientes.length) {
+      error.value =
+        "Hay bienes declarados en más de una casa. Confirma la casa dueña antes de guardar.";
+      return;
+    }
     const payload = buildPayload();
     if (!payload.length) return;
     enviando.value = true;
@@ -1244,6 +1265,12 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
       return;
     }
     if ((previewFilasRaw.value?.length || 0) > 0) {
+      const pendientes = detectarConflictosBienes(filasParaBienes.value, catalogoBienes.value);
+      if (pendientes.length) {
+        error.value =
+          "Hay bienes declarados en más de una casa. Confirma la casa dueña antes de validar.";
+        return;
+      }
       const payload = previewFilasRaw.value
         .filter((f) => !f.marcadoEliminar)
         .map((f) => filaAPayload(f));
@@ -1514,6 +1541,13 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
       return;
     }
 
+    const pendientes = detectarConflictosBienes(filasParaBienes.value, catalogoBienes.value);
+    if (pendientes.length) {
+      error.value =
+        "Hay bienes declarados en más de una casa. Confirma la casa dueña antes de guardar.";
+      return;
+    }
+
     enviando.value = true;
     error.value = null;
     const resumen = { creadas: 0, actualizadas: 0, eliminadas: 0 };
@@ -1684,6 +1718,58 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
     }
   }
 
+  // ─── Propiedad de bienes (wizard = solo carga) ───────────────────────────
+  // La planilla declara qué casa es dueña de cada estacionamiento/bodega; los
+  // arriendos entre casas se registran en la vista Arriendos. Un bien repetido
+  // en dos casas es un conflicto que se resuelve antes de guardar.
+  const filasParaBienes = computed(() => {
+    const staged = previewFilasRaw.value;
+    const base = staged && staged.length ? staged : filas.value;
+    return (base || []).filter((f) => f && !f.marcadoEliminar);
+  });
+
+  const catalogoBienes = computed(() => ({
+    estacionamientos: estacionamientos.value,
+    bodegas: bodegas.value,
+  }));
+
+  const conflictosBienes = computed(() =>
+    detectarConflictosBienes(filasParaBienes.value, catalogoBienes.value),
+  );
+
+  const resumenBienesPlanilla = computed(() =>
+    resumenBienes(filasParaBienes.value, catalogoBienes.value),
+  );
+
+  // Aplica las decisiones del diálogo de conflictos (mutación in-place).
+  function resolverConflictosBienes(decisiones = {}) {
+    const pendientes = detectarConflictosBienes(
+      filasParaBienes.value,
+      catalogoBienes.value,
+    );
+    if (!decisionesCompletas(pendientes, decisiones)) {
+      error.value =
+        "Confirma la casa dueña de cada bien declarado en dos casas antes de continuar.";
+      return false;
+    }
+    aplicarDecisionesConflictos(
+      filasParaBienes.value,
+      decisiones,
+      catalogoBienes.value,
+    );
+    error.value = null;
+    guardarBorradorDebounced();
+    guardarBorradorDebouncedStaging();
+    return true;
+  }
+
+  function hayConflictosBienes() {
+    return (
+      detectarConflictosBienes(filasParaBienes.value, catalogoBienes.value)
+        .length > 0
+    );
+  }
+
   return reactive({
     cid,
     filas,
@@ -1721,6 +1807,11 @@ export function usePlanillaDatos({ condominioId, cargarExistentes = true } = {})
     filasNuevasValidas,
     filasError,
     hayCambios,
+    filasParaBienes,
+    conflictosBienes,
+    resumenBienesPlanilla,
+    resolverConflictosBienes,
+    hayConflictosBienes,
     agregarFila,
     eliminarFila,
     marcarEliminar,

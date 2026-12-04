@@ -7,6 +7,8 @@ import {
   TIPOS_VEHICULO,
   esEstacionamientoVisita,
 } from "@/data/planillaColumnas";
+import { esBienPropio } from "@/utils/conflictosBienes";
+import PlanillaResumenBienes from "./PlanillaResumenBienes.vue";
 import {
   formatearRut,
   formatearRutCompleto,
@@ -277,6 +279,12 @@ function estacionamientosDe(f) {
     .filter(Boolean);
 }
 
+// Un vínculo ARRENDATARIO reconstruido desde el backend es un arriendo ya
+// registrado: se muestra, pero no cuenta como propiedad de la casa.
+function esArrendado(item) {
+  return !esBienPropio(item);
+}
+
 function guardar() {
   emit("guardar");
 }
@@ -403,6 +411,16 @@ const { foco, alternar, salir } = useModoFoco();
             {{ usoDe(c.tipo) }} / {{ capacidadDe(c.tipo) }}
           </span>
         </div>
+      </div>
+
+      <div
+        class="flex flex-col gap-2 px-3 py-2 border border-border rounded-lg"
+        style="background-color: var(--color-surface)"
+      >
+        <span class="text-xs font-semibold text-text-muted uppercase">
+          Propiedad de estacionamientos y bodegas
+        </span>
+        <PlanillaResumenBienes :resumen="p.resumenBienesPlanilla" />
       </div>
 
       <div v-if="!totalFilas" class="text-center text-text-muted py-10">
@@ -706,9 +724,23 @@ const { foco, alternar, salir } = useModoFoco();
                       />
                     </div>
                   </template>
-                  <span v-else class="text-sm">{{
-                    estacionamientosDe(f).join(", ") || "—"
-                  }}</span>
+                  <div v-else class="flex flex-wrap items-center gap-1 text-sm">
+                    <template v-if="f.estacionamientos && f.estacionamientos.length">
+                      <span
+                        v-for="e in f.estacionamientos"
+                        :key="e.uid || e.nombre"
+                        class="inline-flex items-center gap-1"
+                      >
+                        {{ e.nombre }}<Tag
+                          v-if="esArrendado(e)"
+                          value="Arrendado"
+                          severity="warn"
+                          size="small"
+                        />
+                      </span>
+                    </template>
+                    <span v-else>—</span>
+                  </div>
                 </td>
                 <td class="align-middle min-w-64">
                   <template v-if="editando">
@@ -793,9 +825,23 @@ const { foco, alternar, salir } = useModoFoco();
                       />
                     </div>
                   </template>
-                  <span v-else class="text-sm">{{
-                    bodegasDe(f).join(", ") || "—"
-                  }}</span>
+                  <div v-else class="flex flex-wrap items-center gap-1 text-sm">
+                    <template v-if="f.bodegas && f.bodegas.length">
+                      <span
+                        v-for="b in f.bodegas"
+                        :key="b.uid || b.nombre"
+                        class="inline-flex items-center gap-1"
+                      >
+                        {{ b.nombre }}<Tag
+                          v-if="esArrendado(b)"
+                          value="Arrendado"
+                          severity="warn"
+                          size="small"
+                        />
+                      </span>
+                    </template>
+                    <span v-else>—</span>
+                  </div>
                 </td>
                 <td class="align-middle text-center">
                   <div class="flex items-center justify-center gap-1">
@@ -1116,9 +1162,23 @@ const { foco, alternar, salir } = useModoFoco();
                     @click="p.agregarEstacionamiento(f.id)"
                   />
                 </template>
-                <span v-else class="text-sm">{{
-                  estacionamientosDe(f).join(", ") || "—"
-                }}</span>
+                <div v-else class="flex flex-wrap items-center gap-1 text-sm">
+                  <template v-if="f.estacionamientos && f.estacionamientos.length">
+                    <span
+                      v-for="e in f.estacionamientos"
+                      :key="e.uid || e.nombre"
+                      class="inline-flex items-center gap-1"
+                    >
+                      {{ e.nombre }}<Tag
+                        v-if="esArrendado(e)"
+                        value="Arrendado"
+                        severity="warn"
+                        size="small"
+                      />
+                    </span>
+                  </template>
+                  <span v-else>—</span>
+                </div>
               </template>
             </div>
 
@@ -1244,9 +1304,23 @@ const { foco, alternar, salir } = useModoFoco();
                     @click="p.agregarBodega(f.id)"
                   />
                 </template>
-                <span v-else class="text-sm">{{
-                  bodegasDe(f).join(", ") || "—"
-                }}</span>
+                <div v-else class="flex flex-wrap items-center gap-1 text-sm">
+                  <template v-if="f.bodegas && f.bodegas.length">
+                    <span
+                      v-for="b in f.bodegas"
+                      :key="b.uid || b.nombre"
+                      class="inline-flex items-center gap-1"
+                    >
+                      {{ b.nombre }}<Tag
+                        v-if="esArrendado(b)"
+                        value="Arrendado"
+                        severity="warn"
+                        size="small"
+                      />
+                    </span>
+                  </template>
+                  <span v-else>—</span>
+                </div>
               </template>
             </div>
 
