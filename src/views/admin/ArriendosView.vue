@@ -45,6 +45,9 @@ const {
   estacionamientos,
   bodegas,
   tratos,
+  tratosValidos,
+  tratosSinDueno,
+  bienesSinPropietario,
   resumen,
   casas,
   puedeVer,
@@ -81,7 +84,7 @@ const errorHistorial = ref(null);
 
 // ─── Derivados ───────────────────────────────────────────────
 const filtrados = computed(() =>
-  filtrarTratos(tratos.value, {
+  filtrarTratos(tratosValidos.value, {
     q: busqueda.value,
     estado: estadoFiltro.value,
     tipo: tipoFiltro.value,
@@ -94,6 +97,11 @@ const paginacion = computed(() =>
 );
 const tratosPagina = computed(() => paginacion.value.items);
 const primerRegistro = computed(() => paginacion.value.first);
+
+const hayTratos = computed(
+  () => tratosValidos.value.length > 0 || tratosSinDueno.value.length > 0,
+);
+const hayPendientes = computed(() => bienesSinPropietario.value.length > 0);
 
 const opcionesCasas = computed(() =>
   casas.value.map((c) => ({
@@ -346,12 +354,31 @@ function reintentarHistorial() {
 }
 
 // ─── Navegación ──────────────────────────────────────────────
-function irAConfigurar() {
+function irABienes(query = {}) {
+  router.push({ name: "Bienes", query });
+}
+
+function irABienesPendientes() {
+  irABienes({ pendientes: "1" });
+}
+
+function irAConfigurarBienes() {
   router.push({ name: "Setup" });
 }
 
-function irAPlanilla() {
-  router.push({ name: "SetupPlanilla" });
+function irABienesDeTrato(trato) {
+  irABienes({
+    pendientes: "1",
+    ...(trato?.recursoNombre ? { q: trato.recursoNombre } : {}),
+  });
+}
+
+function irABienesDesdeDialogo(bien) {
+  showNuevo.value = false;
+  irABienes({
+    pendientes: "1",
+    ...(bien?.nombre ? { q: bien.nombre } : {}),
+  });
 }
 
 function irAUnidades() {
@@ -396,11 +423,11 @@ onUnmounted(() => {
           @click="irAUnidades"
         />
         <Button
-          label="Configurar"
-          icon="pi pi-cog"
+          label="Bienes"
+          icon="pi pi-car"
           severity="secondary"
           class="w-full sm:w-auto"
-          @click="irAConfigurar"
+          @click="irABienes()"
         />
         <Button
           v-if="puedeEditar && hayCasasDuenas"
@@ -496,22 +523,22 @@ onUnmounted(() => {
       </div>
 
       <Message
-        v-if="resumen.sinPropietario > 0"
+        v-if="hayPendientes"
         severity="info"
-        :closable="true"
+        :closable="false"
       >
-        Hay {{ resumen.sinPropietario }} estacionamiento(s) o bodega(s) sin casa
-        propietaria. Se asignan en la planilla de Configuración; hasta entonces
-        no se pueden arrendar.
+        Hay <strong>{{ bienesSinPropietario.length }}</strong> estacionamiento(s)
+        o bodega(s) sin casa dueña. El dueño del bien se declara en
+        Configuración → Bienes; aquí solo se registran los arriendos. Hasta
+        entonces esos bienes no se pueden arrendar.
         <Button
-          v-if="puedeEditar"
-          label="Asignar en la planilla"
-          icon="pi pi-pencil"
+          label="Ir a Bienes"
+          icon="pi pi-car"
           size="small"
           severity="secondary"
           variant="text"
           class="ml-2"
-          @click="irAPlanilla"
+          @click="irABienesPendientes"
         />
       </Message>
 
@@ -562,8 +589,8 @@ onUnmounted(() => {
                 @click="mostrarFiltros = !mostrarFiltros"
               />
               <span class="text-xs text-text-muted" aria-live="polite">
-                {{ filtrados.length }} de {{ tratos.length }}
-                {{ tratos.length === 1 ? "trato" : "tratos" }}
+                {{ filtrados.length }} de {{ tratosValidos.length }}
+                {{ tratosValidos.length === 1 ? "trato" : "tratos" }}
               </span>
             </div>
 
@@ -669,12 +696,12 @@ onUnmounted(() => {
           severity="secondary"
           variant="text"
           size="small"
-          @click="irAConfigurar"
+          @click="irAConfigurarBienes"
         />
       </div>
 
       <div
-        v-else-if="!tratos.length"
+        v-else-if="!hayTratos"
         class="text-center text-text-subprincipal py-10 flex flex-col items-center gap-2"
       >
         <i class="pi pi-arrow-right-arrow-left text-3xl" aria-hidden="true" />
@@ -696,8 +723,22 @@ onUnmounted(() => {
         v-else-if="!tratosPagina.length"
         class="text-center text-text-subprincipal py-10 flex flex-col items-center gap-2"
       >
-        <i class="pi pi-search text-3xl" aria-hidden="true" />
-        <span>Ningún trato coincide con la búsqueda o los filtros.</span>
+        <i
+          :class="
+            tratosValidos.length
+              ? 'pi pi-search text-3xl'
+              : 'pi pi-info-circle text-3xl'
+          "
+          aria-hidden="true"
+        />
+        <span v-if="tratosValidos.length">
+          Ningún trato coincide con la búsqueda o los filtros.
+        </span>
+        <span v-else class="max-w-md">
+          No hay arriendos válidos registrados. Los datos pendientes de abajo
+          necesitan que declares la casa dueña en Configuración → Bienes antes
+          de poder arrendarse.
+        </span>
         <div class="flex gap-2">
           <Button
             v-if="busqueda"
@@ -892,6 +933,75 @@ onUnmounted(() => {
           @page="cambiarPagina"
         />
       </template>
+
+      <!-- ─── Datos pendientes: usos legacy sin dueño ─── -->
+      <section
+        v-if="tratosSinDueno.length"
+        class="flex flex-col gap-2 rounded-lg border border-border bg-inset p-3"
+        aria-label="Datos pendientes de dueño"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold m-0 flex items-center gap-2">
+            <i
+              class="pi pi-exclamation-triangle text-warning"
+              aria-hidden="true"
+            />
+            Datos pendientes: {{ tratosSinDueno.length }} uso{{
+              tratosSinDueno.length === 1 ? "" : "s"
+            }}
+            sin dueño
+          </h2>
+          <Button
+            label="Ver en Bienes"
+            icon="pi pi-car"
+            severity="secondary"
+            variant="text"
+            size="small"
+            @click="irABienesPendientes"
+          />
+        </div>
+        <p class="text-xs text-text-muted m-0">
+          Estos arriendos quedaron registrados sin casa dueña y no cuentan como
+          contratos válidos. Declara el dueño del bien en Configuración → Bienes
+          para regularizarlos.
+        </p>
+        <div class="flex flex-col gap-2">
+          <div
+            v-for="t in tratosSinDueno"
+            :key="`pendiente-${t.key}`"
+            class="flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg border border-border-soft bg-surface p-2"
+          >
+            <div class="min-w-0 sm:mr-auto">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-sm">{{
+                  t.recursoNombre
+                }}</span>
+                <Tag :value="t.tipoLabel" severity="secondary" size="small" />
+                <Tag
+                  :value="labelEstadoTrato(t.estado)"
+                  :severity="severityEstadoTrato(t.estado)"
+                  size="small"
+                />
+              </div>
+              <span class="text-xs text-text-muted">
+                Uso por
+                {{ etiquetaUnidad(t.arrendatarioTipo).toLowerCase() }}
+                {{ t.arrendatarioNumero }} ·
+                {{ formatearRango(t.fechaInicio, t.fechaFin) }}
+              </span>
+            </div>
+            <Button
+              v-if="puedeEditar"
+              label="Declarar dueño"
+              icon="pi pi-user-plus"
+              severity="secondary"
+              variant="outlined"
+              size="small"
+              @click="irABienesDeTrato(t)"
+            />
+          </div>
+        </div>
+      </section>
     </template>
 
     <!-- ─── Diálogos ─── -->
@@ -906,6 +1016,7 @@ onUnmounted(() => {
       :guardando="guardando"
       :error="errorNuevo || ''"
       @guardar="guardarTrato"
+      @ir-bienes="irABienesDesdeDialogo"
     />
 
     <DialogoHistorialBien

@@ -523,6 +523,10 @@ Histórico V57-V61 conservado abajo.
   `vehiculosService.js` (los endpoints no existen en `VehiculoController`).
 
 ### [ ] F6. Arriendos fase 2 (fuera del alcance actual, requiere contrato)
+- **Issue #52 (frontend, ya implementado):** un bien **sin dueño no se arrienda**; el aviso y
+  los botones "Declarar dueño" enlazan a `/bienes?pendientes=1`, y los tratos legacy sin dueño
+  se muestran separados como "Datos pendientes" (no cuentan como contratos). No requiere cambios
+  de backend: el guard es de UI + composable y el backend ya rechaza el alta sin propietario.
 - La vista `/arriendos` registra el trato (bien, casas, vigencia) usando los endpoints de
   vínculos existentes. Para la siguiente fase faltan:
   1. **Monto y cobro**: `montoMensual`/moneda en `VinculoEstacionamiento`/`VinculoBodega` y su

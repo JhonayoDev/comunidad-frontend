@@ -60,18 +60,21 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 
 > Cada ronda en curso mantiene su checklist aquí. Al cerrarla se marca el resultado y se agrega la fila en la sección 6.
 
-### R6 — Propiedad de bienes en la planilla (issue #53)
+### R8 — Arriendos: bloquear bien sin dueño y enlazar a Bienes (issue #52)
 
-> Alcance: la planilla/wizard declara **propiedad** de estacionamientos y bodegas: la celda de un bien significa "esta casa es dueña", sin importar el rol de la persona de la fila (propietario, arrendatario o adicional). Los **arriendos entre casas** se registran en `/arriendos`, no en la planilla. Un bien declarado en dos casas (o en una casa distinta de la dueña ya registrada, incluidos los `EV-*` del condominio) es un conflicto que se confirma antes de validar/guardar.
-> Caso guía: *Vista Horizonte* con la casa 2 dueña de `E-5`, las 48 filas `ARRENDATARIO` que antes dejaban bienes sin dueño y los `EV-*` de visitas.
+> Alcance: ajustes acotados a `/arriendos`. Un bien sin dueño no se arrienda: primero se declara en Configuración → Bienes. Los tratos legacy sin dueño quedan separados como **datos pendientes**, no como contratos.
+> Caso guía: *Vista Horizonte* (48 usos sin dueño heredados y 95 bienes sin propietario; `E-1` con dueño como trato válido).
 
-- [ ] Una fila con vínculo `ARRENDATARIO` o `RESIDENTE_ADICIONAL` que declara `E-5`/`B-12` crea el bien como **`PROPIETARIO`** de esa casa (antes quedaba `ARRENDATARIO` o sin vínculo).
-- [ ] El panel "Propiedad de estacionamientos y bodegas" resume por casa, los bienes **sin dueño**, los **del condominio** (`EV-*`, `oficina`) y enlaza a **Arriendos** para los tratos entre casas.
-- [ ] El mismo bien declarado en dos casas abre el diálogo "Bienes declarados en más de una casa": se elige la casa dueña (o "Dejar sin dueño") y las demás declaraciones se quitan del borrador; sin confirmar, "Validar" y "Guardar" no envían el lote.
-- [ ] Si el bien ya pertenece a otra casa registrada, el diálogo solo permite quitar la declaración nueva y remite a **Configuración → Bienes** para el traspaso; un bien del condominio (`EV-*`) no se puede asignar a una casa.
-- [ ] Las filas ya registradas (`esNuevo === false`) nunca se modifican desde el wizard: un cambio de dueño se hace en **Configuración → Bienes**.
-- [ ] Los vínculos `ARRENDATARIO` reconstruidos desde el backend (arriendos existentes) se muestran con Tag **"Arrendado"** y no cuentan como propiedad de la casa.
-- [ ] El `409` del backend ("Hay bienes declarados en más de una unidad; elige una casa dueña por bien.") se explica con ese mismo diálogo; no aparece un error crudo.
+- [ ] El aviso de "sin propietario" en `/arriendos` enlaza a **Bienes** (no a la planilla) con `?pendientes=1`; Bienes abre con "Solo pendientes de dueño" activo y el chip correspondiente.
+- [ ] Un bien sin dueño **no se puede arrendar**: si se entra con `?nuevo=1&...&bien=<sin dueño>`, el diálogo muestra el mensaje bloqueante con "Ir a Bienes", el botón "Registrar arriendo" queda deshabilitado y el composable rechaza la llamada sin tocar el backend.
+- [ ] **Prefill desde Bienes**: "Registrar arriendo" de un bien con dueño abre `/arriendos?nuevo=1&duena=<unidadId>&tipo=<tipo>&bien=<id>` con casa dueña y bien preseleccionados.
+- [ ] Los **tratos válidos siguen funcionando** (caso `E-1`): se registran, se terminan/cancelan con confirmación y el historial conserva los cerrados.
+- [ ] Los arriendos legacy sin dueño aparecen en la sección **"Datos pendientes"** (separada de la tabla de contratos), con la casa que los usa, la vigencia y la acción **"Declarar dueño"** → Bienes con el bien buscado. No suman en "Tratos vigentes/Programados".
+- [ ] Desde **UnidadDetalle**, "Arrendar" solo aparece en bienes con `propietario`; un bien en uso sin dueño muestra **"Declarar dueño"** → Bienes (`?pendientes=1&q=<bien>`).
+- [ ] Los `EV-*` de visitas no aparecen como pendientes ni como arrendables.
+- [ ] Sin `UNIDAD_EDITAR` la vista es solo lectura: se ven contratos, pendientes e historial, pero no "Registrar arriendo", "Terminar/Cancelar" ni "Declarar dueño".
+- [ ] Tras declarar el dueño en Bienes y volver a Arriendos, el bien deja de figurar como pendiente y queda disponible para arrendar (la vista recarga al entrar).
+- [ ] PWA: el aviso, la sección de pendientes, los botones y la tabla no se desbordan en 375 px.
 ### R7 — Configuración → Bienes (issue #54)
 
 > Alcance: nueva vista `/bienes`. Es la vista de **configuración** posterior a la carga: completa y corrige la propiedad de estacionamientos y bodegas (sin vínculos, solo en uso, con dueño, del condominio). **No registra arriendos** (vive en `/arriendos`).
@@ -93,6 +96,19 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 - [ ] Si falla un listado auxiliar (`403` en bodegas), las unidades y el otro tipo siguen visibles con aviso; el diálogo de dueño y el de historial cierran con Esc/X/máscara sin el error `initDrag` (`:draggable="false"`).
 - [ ] **Dashboard admin**: si hay bienes pendientes aparece la tarjeta "Bienes pendientes: N" con acceso a `/bienes`; si el conteo falla (403/404) la tarjeta no aparece y el dashboard sigue cargando.
 - [ ] PWA: resumen, búsqueda, chips, cards y barra de acciones masivas no se desbordan en 375 px.
+
+### R6 — Propiedad de bienes en la planilla (issue #53)
+
+> Alcance: la planilla/wizard declara **propiedad** de estacionamientos y bodegas: la celda de un bien significa "esta casa es dueña", sin importar el rol de la persona de la fila (propietario, arrendatario o adicional). Los **arriendos entre casas** se registran en `/arriendos`, no en la planilla. Un bien declarado en dos casas (o en una casa distinta de la dueña ya registrada, incluidos los `EV-*` del condominio) es un conflicto que se confirma antes de validar/guardar.
+> Caso guía: *Vista Horizonte* con la casa 2 dueña de `E-5`, las 48 filas `ARRENDATARIO` que antes dejaban bienes sin dueño y los `EV-*` de visitas.
+
+- [ ] Una fila con vínculo `ARRENDATARIO` o `RESIDENTE_ADICIONAL` que declara `E-5`/`B-12` crea el bien como **`PROPIETARIO`** de esa casa (antes quedaba `ARRENDATARIO` o sin vínculo).
+- [ ] El panel "Propiedad de estacionamientos y bodegas" resume por casa, los bienes **sin dueño**, los **del condominio** (`EV-*`, `oficina`) y enlaza a **Arriendos** para los tratos entre casas.
+- [ ] El mismo bien declarado en dos casas abre el diálogo "Bienes declarados en más de una casa": se elige la casa dueña (o "Dejar sin dueño") y las demás declaraciones se quitan del borrador; sin confirmar, "Validar" y "Guardar" no envían el lote.
+- [ ] Si el bien ya pertenece a otra casa registrada, el diálogo solo permite quitar la declaración nueva y remite a **Configuración → Bienes** para el traspaso; un bien del condominio (`EV-*`) no se puede asignar a una casa.
+- [ ] Las filas ya registradas (`esNuevo === false`) nunca se modifican desde el wizard: un cambio de dueño se hace en **Configuración → Bienes**.
+- [ ] Los vínculos `ARRENDATARIO` reconstruidos desde el backend (arriendos existentes) se muestran con Tag **"Arrendado"** y no cuentan como propiedad de la casa.
+- [ ] El `409` del backend ("Hay bienes declarados en más de una unidad; elige una casa dueña por bien.") se explica con ese mismo diálogo; no aparece un error crudo.
 
 ### R5 — Arriendos entre casas (estacionamientos y bodegas)
 
@@ -309,7 +325,7 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 | ADM-11 | `Encomiendas` `/encomiendas` | Guardia + Admin | Registrar, entregar (nombre/RUT), cerrar, accesos | | P1 | ⬜ |
 | ADM-12 | `CasosAdmin` `/casos-admin` | Admin + cargos | Lista/detalle, seguimientos, solicitudes vinculadas, finanzas solo-lectura | ● | P2 | ⬜ |
 | ADM-13 | `Miembros` `/miembros` | Presidente/Secretario | Alta de trabajador → `Personas?nueva=CARGO`, selector completo | ● | P1 | ⬜ |
-| ADM-14 | `Arriendos` `/arriendos` | Admin + cargos | Lista de tratos entre casas, alta con solape/duraciones, terminar/cancelar con confirmación, historial por bien, filtros + URL, solo lectura sin `UNIDAD_EDITAR` | ● | P1 | ⬜ |
+| ADM-14 | `Arriendos` `/arriendos` | Admin + cargos | Lista de tratos entre casas, alta con solape/duraciones, terminar/cancelar con confirmación, historial por bien, filtros + URL, bien sin dueño **bloqueado** con aviso/enlace a Bienes, "Datos pendientes" separados de los contratos, solo lectura sin `UNIDAD_EDITAR` | ● | P1 | ⬜ |
 | ADM-15 | `Bienes` `/bienes` | Admin + cargos | Cuatro estados con conteos reales, asignar/convertir/traspasar dueño, marcar del condominio (incluye `EV-*`), acciones masivas con reporte por bien, historial, filtros + URL, "Registrar arriendo" → Arriendos, solo lectura sin `UNIDAD_EDITAR` | ● | P1 | ⬜ |
 
 ### 3.4 Wizard de configuración (admin)
@@ -427,8 +443,9 @@ Un solo condominio de prueba con: ≥ 2 unidades (una con propietario + arrendat
 
 | Ronda | Fecha | Alcance | Commit / PR | Resultado | Hallazgos | Pendiente |
 |---|---|---|---|---|---|---|
-| R6 | — | Propiedad de bienes en la planilla (#53) | `feature/bienes-wizard-propiedad` · PR #55 | ⬜ | — | — |
+| R8 | — | Arriendos: bloquear bien sin dueño y enlazar a Bienes (#52) | `feature/arriendos-bienes` · PR #57 | ⬜ | — | — |
 | R7 | — | Configuración → Bienes (#54) | `feature/bienes-configuracion` · PR #56 | ⬜ | — | — |
+| R6 | — | Propiedad de bienes en la planilla (#53) | `feature/bienes-wizard-propiedad` · PR #55 | ⬜ | — | — |
 | R5 | — | Arriendos entre casas (estacionamientos y bodegas) | `feature/arriendos` | ⬜ | — | — |
 | R4 | — | Unidades como consulta operativa | `feature/unidades-consulta` | ⬜ | — | — |
 | R3 | — | Contexto del cargo guardia/conserje (#50) | `fix/personas-busqueda` | ⬜ | — | — |

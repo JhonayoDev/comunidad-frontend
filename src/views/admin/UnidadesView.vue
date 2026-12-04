@@ -469,6 +469,17 @@ function irAArrendarBien(unidad, bien) {
   });
 }
 
+function irADeclararDuenoBien(bien) {
+  if (!bien?.recursoId) return;
+  router.push({
+    name: "Bienes",
+    query: {
+      pendientes: "1",
+      ...(bien.nombre ? { q: bien.nombre } : {}),
+    },
+  });
+}
+
 onMounted(async () => {
   await cargar();
   leerUrl();
@@ -825,6 +836,7 @@ onUnmounted(() => {
                         @agregar-vehiculo="abrirAgregarVehiculo"
                         @quitar-vehiculo="confirmarQuitarVehiculo"
                         @arrendar-bien="(bien) => irAArrendarBien(u, bien)"
+                        @declarar-dueno-bien="irADeclararDuenoBien"
                         @ver-arriendos="irAArriendos(u)"
                         @reintentar="reintentarVinculos(u)"
                       />
@@ -915,6 +927,7 @@ onUnmounted(() => {
                 @agregar-vehiculo="abrirAgregarVehiculo"
                 @quitar-vehiculo="confirmarQuitarVehiculo"
                 @arrendar-bien="(bien) => irAArrendarBien(u, bien)"
+                @declarar-dueno-bien="irADeclararDuenoBien"
                 @ver-arriendos="irAArriendos(u)"
                 @reintentar="reintentarVinculos(u)"
               />

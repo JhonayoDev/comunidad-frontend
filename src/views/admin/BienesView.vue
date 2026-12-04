@@ -70,6 +70,7 @@ const busqueda = ref("");
 const estadoFiltro = ref(null);
 const tipoFiltro = ref(null);
 const casaFiltro = ref(null);
+const soloPendientes = ref(false);
 const pagina = ref(1);
 const mostrarFiltros = ref(false);
 const inicializadoUrl = ref(false);
@@ -99,7 +100,7 @@ const filtrados = computed(() =>
     estado: estadoFiltro.value,
     tipo: tipoFiltro.value,
     casa: casaFiltro.value,
-  }),
+  }).filter((b) => !soloPendientes.value || b.sinDuenio),
 );
 
 const paginacion = computed(() =>
@@ -112,11 +113,23 @@ const hayBienes = computed(() => resumen.value.total > 0);
 const pendientes = computed(() => resumen.value.pendientes);
 
 const filtrosActivos = computed(
-  () => [estadoFiltro.value, tipoFiltro.value, casaFiltro.value].filter(Boolean).length,
+  () =>
+    [estadoFiltro.value, tipoFiltro.value, casaFiltro.value].filter(Boolean)
+      .length + (soloPendientes.value ? 1 : 0),
 );
 
 const chipsFiltros = computed(() => {
   const chips = [];
+  if (soloPendientes.value) {
+    chips.push({
+      key: "pendientes",
+      label: "Pendientes de dueño",
+      quitar: () => {
+        soloPendientes.value = false;
+        reiniciarPagina();
+      },
+    });
+  }
   if (estadoFiltro.value) {
     chips.push({
       key: "estado",
@@ -258,7 +271,14 @@ function leerUrl() {
   const page = Number.parseInt(route.query.page, 10);
   if (Number.isFinite(page) && page > 0) pagina.value = page;
 
-  if (estadoFiltro.value || tipoFiltro.value || casaFiltro.value) {
+  if (route.query.pendientes === "1") soloPendientes.value = true;
+
+  if (
+    soloPendientes.value ||
+    estadoFiltro.value ||
+    tipoFiltro.value ||
+    casaFiltro.value
+  ) {
     mostrarFiltros.value = true;
   }
 }
@@ -273,12 +293,14 @@ function escribirUrl() {
     delete query.estado;
     delete query.tipo;
     delete query.casa;
+    delete query.pendientes;
     delete query.page;
 
     if (busqueda.value.trim()) query.q = busqueda.value.trim();
     if (estadoFiltro.value) query.estado = estadoFiltro.value;
     if (tipoFiltro.value) query.tipo = tipoFiltro.value;
     if (casaFiltro.value) query.casa = casaFiltro.value;
+    if (soloPendientes.value) query.pendientes = "1";
     if (pagina.value > 1) query.page = String(pagina.value);
 
     router.replace({ query }).catch((e) => {
@@ -290,7 +312,7 @@ function escribirUrl() {
   }, 250);
 }
 
-watch([busqueda, estadoFiltro, tipoFiltro, casaFiltro], () => {
+watch([busqueda, estadoFiltro, tipoFiltro, casaFiltro, soloPendientes], () => {
   limpiarSeleccion();
   escribirUrl();
 });
@@ -309,6 +331,7 @@ function limpiarFiltros() {
   estadoFiltro.value = null;
   tipoFiltro.value = null;
   casaFiltro.value = null;
+  soloPendientes.value = false;
   reiniciarPagina();
 }
 
@@ -693,7 +716,7 @@ onUnmounted(() => {
             <div
               v-if="mostrarFiltros"
               id="panel-filtros-bienes"
-              class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-border bg-inset p-3"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-lg border border-border bg-inset p-3"
             >
               <div class="flex flex-col gap-1">
                 <label
@@ -749,6 +772,20 @@ onUnmounted(() => {
                   class="w-full"
                   @change="reiniciarPagina"
                 />
+              </div>
+              <div class="flex items-end">
+                <label
+                  for="filtro-pendientes-bien"
+                  class="flex items-center gap-2 text-xs font-semibold text-text-muted pb-2"
+                >
+                  <Checkbox
+                    v-model="soloPendientes"
+                    binary
+                    inputId="filtro-pendientes-bien"
+                    @update:modelValue="reiniciarPagina"
+                  />
+                  <span>Solo pendientes de dueño</span>
+                </label>
               </div>
             </div>
 

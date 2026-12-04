@@ -5,10 +5,12 @@ import { estacionamientosService } from "@/services/estacionamientosService";
 import { bodegasService } from "@/services/bodegasService";
 import { mensajeError } from "@/utils/errores";
 import {
+  bienesSinPropietario,
   casasDuenas,
   construirTratos,
   hoyISO,
   resumenArriendos,
+  separarTratos,
 } from "@/utils/arriendos";
 
 /**
@@ -54,9 +56,22 @@ export function useArriendos() {
     }),
   );
 
+  // Solo los tratos con casa dueña son contratos válidos; los demás son datos
+  // legacy ("uso sin dueño") que se resuelven en Configuración → Bienes.
+  const tratosValidos = computed(() => separarTratos(tratos.value).validos);
+  const tratosSinDueno = computed(() => separarTratos(tratos.value).sinDueno);
+
+  const bienesPendientes = computed(() =>
+    bienesSinPropietario({
+      estacionamientos: estacionamientos.value,
+      bodegas: bodegas.value,
+      unidades: unidades.value,
+    }),
+  );
+
   const resumen = computed(() =>
     resumenArriendos({
-      tratos: tratos.value,
+      tratos: tratosValidos.value,
       estacionamientos: estacionamientos.value,
       bodegas: bodegas.value,
     }),
@@ -148,6 +163,10 @@ export function useArriendos() {
     return tipo === "BODEGA" ? bodegas : estacionamientos;
   }
 
+  function buscarBien(tipo, recursoId) {
+    return listaDe(tipo).value.find((b) => b.id === recursoId) || null;
+  }
+
   /**
    * Refresca un solo bien después de una mutación. Si falla no se propaga el
    * error: la operación ya se guardó y la vista conserva su mensaje de éxito.
@@ -179,6 +198,14 @@ export function useArriendos() {
   }) {
     const id = cid();
     if (!id) throw new Error("No hay condominio activo");
+    // La UI bloquea el diálogo, y este guard evita cualquier llamada si el
+    // bien todavía no tiene dueño declarado (el backend también lo rechaza).
+    const bien = buscarBien(tipo, recursoId);
+    if (!bien?.propietario) {
+      throw new Error(
+        "Este bien no tiene dueño declarado. Declara el dueño en Configuración → Bienes antes de arrendarlo.",
+      );
+    }
     const { data } = await servicioDe(tipo).vincular(id, recursoId, {
       tipo: "ARRENDATARIO",
       unidadId,
@@ -220,6 +247,9 @@ export function useArriendos() {
     estacionamientos,
     bodegas,
     tratos,
+    tratosValidos,
+    tratosSinDueno,
+    bienesSinPropietario: bienesPendientes,
     resumen,
     casas,
     // permisos

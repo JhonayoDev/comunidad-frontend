@@ -109,6 +109,29 @@ describe("useArriendos · carga", () => {
     expect(a.unidadesVivienda.value.map((u) => u.numero)).toEqual(["1", "2"]);
   });
 
+  it("separa los tratos sin dueño y no los cuenta como contratos", async () => {
+    estacionamientosService.getEstacionamientos.mockResolvedValue(
+      ok([
+        estacionamiento("e2", {
+          nombre: "E-2",
+          propietario: null,
+          arrendatarioEfectivo: vinculo("u1", "1", "va2"),
+        }),
+      ]),
+    );
+
+    const a = useArriendos();
+    await a.cargar();
+
+    expect(a.tratos.value).toHaveLength(1);
+    expect(a.tratosValidos.value).toHaveLength(0);
+    expect(a.tratosSinDueno.value).toHaveLength(1);
+    expect(a.tratosSinDueno.value[0].sinDueno).toBe(true);
+    expect(a.resumen.value.tratos).toBe(0);
+    expect(a.resumen.value.sinPropietario).toBe(1);
+    expect(a.bienesSinPropietario.value.map((b) => b.nombre)).toEqual(["E-2"]);
+  });
+
   it("degrada con aviso si falla un listado auxiliar", async () => {
     estacionamientosService.getEstacionamientos.mockRejectedValue(
       new Error("403"),
@@ -137,6 +160,25 @@ describe("useArriendos · carga", () => {
 });
 
 describe("useArriendos · registrar", () => {
+  it("rechaza arrendar un bien sin dueño sin llamar al backend", async () => {
+    estacionamientosService.getEstacionamientos.mockResolvedValue(
+      ok([estacionamiento("e1", { propietario: null })]),
+    );
+    const a = useArriendos();
+    await a.cargar();
+
+    await expect(
+      a.registrar({
+        tipo: "ESTACIONAMIENTO",
+        recursoId: "e1",
+        unidadId: "u1",
+        fechaInicio: "2026-12-01",
+        fechaFin: null,
+      }),
+    ).rejects.toThrow(/dueño/);
+    expect(estacionamientosService.vincular).not.toHaveBeenCalled();
+  });
+
   it("envía ARRENDATARIO y refresca solo el bien afectado", async () => {
     const a = useArriendos();
     await a.cargar();

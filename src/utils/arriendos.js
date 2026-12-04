@@ -194,6 +194,9 @@ function tratoDeBien({ tipo, bien, arrendamiento, unidadesPorId, hoy }) {
     sectorNombre: bien.sectorNombre || null,
     vinculoId: arrendamiento.vinculoId,
     duenoId: dueno?.unidadId || null,
+    // Un trato sin casa dueña es un dato legacy: el backend no permite
+    // arrendar un bien sin propietario, así que no es un contrato válido.
+    sinDueno: !dueno?.unidadId,
     duenoNumero: dueno?.unidadNumero || duenoUnidad?.numero || null,
     duenoTipo: dueno?.tipoUnidad || duenoUnidad?.tipo || null,
     arrendatarioId: arrendamiento.unidadId,
@@ -265,6 +268,21 @@ export function construirTratos({
   }
 
   return ordenarTratos(tratos);
+}
+
+/**
+ * Separa los tratos reales (con casa dueña) de los datos legacy que quedaron
+ * como "uso sin dueño". Solo los primeros son contratos; los segundos se
+ * resuelven declarando el dueño en Configuración → Bienes.
+ */
+export function separarTratos(tratos) {
+  const validos = [];
+  const sinDueno = [];
+  for (const trato of tratos || []) {
+    if (trato?.duenoId) validos.push(trato);
+    else sinDueno.push(trato);
+  }
+  return { validos, sinDueno };
 }
 
 /** Tratos (vigentes o programados) de un bien puntual. */
@@ -431,6 +449,72 @@ export function casasDuenas({
       };
     })
     .sort((a, b) => compararUnidades(a.numero, b.numero));
+}
+
+/**
+ * Bienes activos sin casa dueña (los que todavía no se pueden arrendar).
+ * Excluye los `EV-*` de visitas, que pertenecen al condominio y nunca se
+ * arriendan. Incluye el uso actual/programado cuando existe, para ofrecer
+ * "Declarar dueño" desde Arriendos.
+ */
+export function bienesSinPropietario({
+  estacionamientos = [],
+  bodegas = [],
+  unidades = [],
+} = {}) {
+  const unidadesPorId = {};
+  for (const u of unidades || []) unidadesPorId[u.id] = u;
+
+  const lista = [];
+  const bienes = [
+    ["ESTACIONAMIENTO", estacionamientos],
+    ["BODEGA", bodegas],
+  ];
+
+  for (const [tipo, bienesDelTipo] of bienes) {
+    for (const bien of bienesDelTipo || []) {
+      if (!activo(bien) || bien.propietario) continue;
+      if (tipo === "ESTACIONAMIENTO" && esEstacionamientoVisita(bien.nombre)) {
+        continue;
+      }
+      const uso =
+        bien.arrendatarioEfectivo ||
+        (bien.arrendatariosFuturos || [])[0] ||
+        null;
+      const unidadUso = uso ? unidadesPorId[uso.unidadId] : null;
+      const tipoUso = uso?.tipoUnidad || unidadUso?.tipo || null;
+      const numeroUso = uso?.unidadNumero || unidadUso?.numero || null;
+      lista.push({
+        key: claveBien(tipo, bien.id),
+        tipo,
+        tipoLabel: labelTipoBien(tipo),
+        recursoId: bien.id,
+        nombre: bien.nombre,
+        piso: bien.piso ?? null,
+        sectorNombre: bien.sectorNombre || null,
+        uso: uso
+          ? {
+              unidadId: uso.unidadId,
+              unidadNumero: numeroUso,
+              tipoUnidad: tipoUso,
+              fechaInicio: uso.fechaInicio || null,
+              fechaFin: uso.fechaFin || null,
+              programado: !bien.arrendatarioEfectivo,
+            }
+          : null,
+        textoUso: numeroUso
+          ? `En uso por ${etiquetaUnidad(tipoUso).toLowerCase()} ${numeroUso}`
+          : "",
+        sinDueno: true,
+      });
+    }
+  }
+
+  return lista.sort((a, b) => {
+    const tipo = a.tipo.localeCompare(b.tipo);
+    if (tipo !== 0) return tipo;
+    return compararUnidades(a.nombre, b.nombre);
+  });
 }
 
 /**
