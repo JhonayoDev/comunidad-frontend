@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
 # Puertas de calidad del módulo Finanzas (FRONTEND).
 # Uso:  scripts/verificar-finanzas.sh [--issue F0-14] [--tests ruta1,ruta2] [--sin-lint]
-# Variable: BASE = rama base para comparar (por defecto origin/main)
+# Variable: BASE = rama base para comparar (por defecto la rama de integración: origin/develop)
 set -uo pipefail
 
-BASE="${BASE:-origin/main}"
+resolver_base() {
+  local r
+  for r in origin/develop develop origin/main main origin/master master; do
+    git rev-parse --verify --quiet "$r" >/dev/null 2>&1 && { echo "$r"; return 0; }
+  done
+  return 1
+}
+if [ -n "${BASE:-}" ]; then
+  git rev-parse --verify --quiet "$BASE" >/dev/null 2>&1 || { echo "Rama base inexistente: $BASE"; exit 2; }
+else
+  BASE="$(resolver_base)" || { echo "No se pudo detectar la rama base (¿falta git fetch?)"; exit 2; }
+fi
 ISSUE=""; TESTS=""; LINT=1
 while [ $# -gt 0 ]; do
   case "$1" in

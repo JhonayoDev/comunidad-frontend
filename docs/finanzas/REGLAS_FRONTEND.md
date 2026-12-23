@@ -25,3 +25,4 @@
 - **F12 Pruebas:** utilidades y composables con Vitest; cada pantalla nueva trae al menos un test de vista con el servicio simulado (`vi.mock` del servicio, no de axios).
 - **F13 Navegación:** el condominio activo vive en el store; los enlaces y rutas no llevan el condominio en la URL. Si llega una notificación de otro condominio, cambiar de condominio antes de navegar.
 - **F14 Estados vacío/carga/error:** `Skeleton` en carga, mensaje en vacío y `Message` en error; nunca pantalla en blanco.
+- **F15 Ramas:** la rama base de trabajo es `develop`. Crea `feature/<ID>-<slug>` desde `develop` actualizado (`git switch develop && git pull --ff-only && git switch -c feature/<ID>-<slug>`). El PR va contra `develop` (`gh pr create --base develop`). PROHIBIDO push, merge o PR hacia `main`; sin force-push.
