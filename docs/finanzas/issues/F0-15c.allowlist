@@ -1,0 +1,10 @@
+src/views/finanzas/FinanzasDashboardView.vue
+src/views/finanzas/LedgerView.vue
+src/views/finanzas/GastosComunesView.vue
+src/views/finanzas/CargosAdicionalesView.vue
+src/views/finanzas/PagosView.vue
+src/views/finanzas/__tests__/FinanzasDashboardView.test.js
+src/views/finanzas/__tests__/LedgerView.test.js
+src/views/finanzas/__tests__/GastosComunesView.test.js
+src/views/finanzas/__tests__/CargosAdicionalesView.test.js
+src/views/finanzas/__tests__/PagosView.test.js

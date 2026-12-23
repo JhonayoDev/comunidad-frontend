@@ -1,0 +1,4 @@
+src/utils/permisosRuta.js
+src/utils/__tests__/permisosRuta.test.js
+src/composables/useNavigation.js
+src/composables/__tests__/useNavigation.test.js

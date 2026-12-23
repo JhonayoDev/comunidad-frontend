@@ -1,0 +1,11 @@
+src/App.vue
+src/main.js
+src/queryClient.js
+src/utils/errores.js
+src/utils/__tests__/errores.test.js
+src/composables/useIdempotencia.js
+src/composables/__tests__/useIdempotencia.test.js
+src/composables/useErrorApi.js
+src/composables/__tests__/useErrorApi.test.js
+src/__tests__/App.test.js
+src/__tests__/queryClient.test.js

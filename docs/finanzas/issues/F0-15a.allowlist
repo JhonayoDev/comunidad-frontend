@@ -1,0 +1,8 @@
+src/utils/moneda.js
+src/utils/__tests__/moneda.test.js
+src/components/finanzas/MoneyInput.vue
+src/components/finanzas/MoneyText.vue
+src/components/finanzas/__tests__/MoneyInput.test.js
+src/components/finanzas/__tests__/MoneyText.test.js
+src/services/finanzasService.js
+src/services/__tests__/finanzasService.test.js

@@ -1,0 +1,9 @@
+src/views/finanzas/GastosView.vue
+src/views/finanzas/CuentasView.vue
+src/views/finanzas/CategoriasView.vue
+src/views/finanzas/PlantillasGastoView.vue
+src/views/finanzas/__tests__/_helpers.js
+src/views/finanzas/__tests__/GastosView.test.js
+src/views/finanzas/__tests__/CuentasView.test.js
+src/views/finanzas/__tests__/CategoriasView.test.js
+src/views/finanzas/__tests__/PlantillasGastoView.test.js

@@ -1,0 +1,14 @@
+src/utils/navegacionNotificaciones.js
+src/utils/__tests__/navegacionNotificaciones.test.js
+src/composables/useNavegacionNotificacion.js
+src/composables/__tests__/useNavegacionNotificacion.test.js
+src/stores/authStore.js
+src/stores/__tests__/authStore.contextos.test.js
+src/views/notificaciones/NotificacionesView.vue
+src/views/notificaciones/__tests__/NotificacionesView.test.js
+src/components/layout/NotificacionPopover.vue
+src/components/layout/__tests__/NotificacionPopover.test.js
+src/layouts/MainLayout.vue
+src/layouts/__tests__/MainLayout.test.js
+src/services/pushManager.js
+public/service-worker.js
