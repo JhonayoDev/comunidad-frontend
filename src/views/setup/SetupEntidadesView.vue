@@ -130,7 +130,7 @@ function salirEdicion() {
 function confirmarEliminar(item) {
   confirm.require({
     message: `¿Desactivar "${item.nombre}"? No se podrá si tiene personas u otras entidades activas vinculadas.`,
-    header: `Desactivar ${etiquetas.singular}`,
+    header: `Desactivar ${etiquetas.value.singular}`,
     icon: "pi pi-exclamation-triangle",
     acceptLabel: "Desactivar",
     rejectLabel: "Cancelar",
@@ -142,7 +142,7 @@ const mensajeResultado = computed(() => {
   const r = u.resultado;
   if (!r) return "";
   const partes = [];
-  if (r.creadas) partes.push(`${r.creadas} ${etiquetas.plural} creados`);
+  if (r.creadas) partes.push(`${r.creadas} ${etiquetas.value.plural} creados`);
   if (r.actualizadas) partes.push(`${r.actualizadas} actualizados`);
   if (r.eliminadas) partes.push(`${r.eliminadas} eliminados`);
   if (r.vinculadas) partes.push(`${r.vinculadas} vinculadas al condominio`);
