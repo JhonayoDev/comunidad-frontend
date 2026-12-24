@@ -92,6 +92,34 @@ describe("useIdempotencia", () => {
     const base = otra.clave.value;
     observable.valor = "b";
     expect(otra.clave.value).not.toBe(base);
+
+    const directa = reactive({ monto: 100 });
+    const tercera = useIdempotencia(directa);
+    const baseDirecta = tercera.clave.value;
+    directa.monto = 200;
+    expect(tercera.clave.value).not.toBe(baseDirecta);
+  });
+
+  it("conserva la clave nueva si la huella cambia mientras hay una petición en vuelo", async () => {
+    const huella = reactive({ monto: 100 });
+    const { clave, ejecutar } = useIdempotencia(huella);
+    let resolver;
+    let claveUsada;
+    const promesa = ejecutar((k) => {
+      claveUsada = k;
+      return new Promise((resolve) => {
+        resolver = resolve;
+      });
+    });
+
+    await Promise.resolve();
+    huella.monto = 200;
+    const claveNueva = clave.value;
+    expect(claveNueva).not.toBe(claveUsada);
+
+    resolver("ok");
+    await expect(promesa).resolves.toBe("ok");
+    expect(clave.value).toBe(claveNueva);
   });
 
   it("enCurso bloquea llamada concurrente y devuelve la misma promesa", async () => {

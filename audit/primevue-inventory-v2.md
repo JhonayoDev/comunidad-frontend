@@ -1,6 +1,6 @@
 # Inventario PrimeVue (v2)
 
-Generado: 2026-12-04T08:22:11.628Z
+Generado: 2026-12-24T20:06:52.808Z
 
 Total de usos: **570**
 
