@@ -153,6 +153,12 @@ describe("errores", () => {
         expect(camposError(raro)).toEqual([]);
         expect(leerErrorApi(raro, "fb").requestId).toBeNull();
       }
+
+      for (const code of ["   ", "\t\n", 42]) {
+        const raro = { response: { status: 400, data: { code } } };
+        expect(codigoError(raro)).toBeNull();
+        expect(leerErrorApi(raro, "fb").code).toBeNull();
+      }
     });
 
     it("con code null mensajeErrorDetallado coincide con mensajeError", () => {
