@@ -13,6 +13,7 @@ import { queryClient } from "./queryClient";
 
 import PrimeVue from "primevue/config";
 import ConfirmationService from "primevue/confirmationservice";
+import ToastService from "primevue/toastservice";
 import { BrikuTheme } from "./theme";
 
 import "primeicons/primeicons.css";
@@ -161,6 +162,7 @@ app.use(PrimeVue, {
 });
 
 app.use(ConfirmationService);
+app.use(ToastService);
 app.use(VueQueryPlugin, { queryClient });
 
 app.directive("permiso", vPermiso);
