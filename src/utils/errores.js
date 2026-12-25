@@ -55,3 +55,62 @@ export function mensajeError(error, fallback = "Error inesperado") {
   if (typeof msg === "string" && msg.trim()) return msg;
   return error?.message || fallback;
 }
+
+function dataError(error) {
+  const data = error?.response?.data;
+  return data && typeof data === "object" && !Array.isArray(data) ? data : null;
+}
+
+/** Devuelve `response.data.code` o `null` (errores heredados sin code). */
+export function codigoError(error) {
+  const code = dataError(error)?.code;
+  return typeof code === "string" && code.trim() ? code : null;
+}
+
+/** Lista normalizada `{ field, message }[]` desde `response.data.fields`. */
+export function camposError(error) {
+  const fields = dataError(error)?.fields;
+  if (!Array.isArray(fields)) return [];
+  return fields
+    .filter(
+      (item) =>
+        item &&
+        typeof item === "object" &&
+        typeof item.field === "string" &&
+        typeof item.message === "string",
+    )
+    .map((item) => ({ field: item.field, message: item.message }));
+}
+
+/** Lectura uniforme del ErrorResponse (incluidos code, fields y requestId). */
+export function leerErrorApi(error, fallback = "Error inesperado") {
+  const data = dataError(error);
+  const requestId = data?.requestId;
+  const status = error?.response?.status;
+  return {
+    status: typeof status === "number" ? status : null,
+    code: codigoError(error),
+    message: mensajeErrorDetallado(error, fallback),
+    fields: camposError(error),
+    requestId:
+      typeof requestId === "string" && requestId.trim() ? requestId : null,
+  };
+}
+
+/**
+ * Mensaje visible para el usuario. Con `code` incluye el message y los
+ * mensajes de `fields[]`; sin `code` se comporta igual que `mensajeError`.
+ */
+export function mensajeErrorDetallado(error, fallback = "Error inesperado") {
+  if (esErrorTimeout(error)) {
+    return "La operación está tardando más de lo esperado. Por favor, intenta nuevamente en unos segundos.";
+  }
+  if (codigoError(error) === null) return mensajeError(error, fallback);
+  const base = mensajeError(error, fallback);
+  const detalles = camposError(error)
+    .map((item) => item.message.trim())
+    .filter(Boolean);
+  if (!detalles.length) return base;
+  const separador = /[.!?]$/.test(base) ? " " : ": ";
+  return `${base}${separador}${detalles.join("; ")}`;
+}
