@@ -17,10 +17,10 @@
 - `useIdempotencia.ejecutar`: misma promesa en concurrencia, relanza el error, libera `enCurso` en `finally`; regenera la clave tras éxito, al cambiar huella, con `reiniciar()` y solo ante `code === "CLAVE_IDEMPOTENCIA_REUTILIZADA"`.
 - `useErrorApi.mostrarError` agrega `Ref: <requestId>` si status >= 500 o `code` es `null`; mensajes siempre como texto.
 - Respaldo UUID con `crypto.getRandomValues` (UUID v4), nunca `Math.random`.
-- Suite completa en verde con `retry: 0`: baseline 48 archivos / 623 tests → 52 archivos / 644 tests.
+- Suite completa en verde con `retry: 0`: baseline 48 archivos / 623 tests → 52 archivos / 645 tests.
 
 ## Deuda o hallazgos para otro issue
-- `pnpm lint` no existe en `package.json` (no hay script lint).
+- ESLint se agrega en un PR aparte (`chore/eslint-frontend`); mientras no esté fusionado, el gate muestra WARN 'No hay script lint'.
 - develop no debe desplegarse a entornos con cobros reales antes de las imputaciones de la Fase 1 (ver ESTADO.md del backend).
 
 ## Comandos útiles verificados
