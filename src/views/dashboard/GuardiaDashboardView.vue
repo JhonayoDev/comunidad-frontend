@@ -175,8 +175,8 @@ onMounted(() => {
         <template #content>
           <div class="flex flex-col gap-2">
             <div
-              v-for="autorizacion in autorizaciones.slice(0, 4)"
-              :key="autorizacion.id"
+              v-for="auth in autorizaciones.slice(0, 4)"
+              :key="auth.id"
               class="flex items-center justify-between p-2 border-round hover:bg-emphasis"
             >
               <div class="flex items-center gap-3">
@@ -185,14 +185,14 @@ onMounted(() => {
                   style="color: var(--p-primary-400)"
                 ></i>
                 <div>
-                  <p class="text-sm font-medium m-0">{{ autorizacion.nombre }}</p>
+                  <p class="text-sm font-medium m-0">{{ auth.nombre }}</p>
                   <p class="text-xs text-text-muted m-0">
-                    Casa {{ autorizacion.unidadNumero }} · {{ autorizacion.tipo }}
+                    Casa {{ auth.unidadNumero }} · {{ auth.tipo }}
                   </p>
                 </div>
               </div>
               <span class="text-xs text-text-subprincipal">
-                {{ formatearHora(autorizacion.fechaInicio) }}
+                {{ formatearHora(auth.fechaInicio) }}
               </span>
             </div>
           </div>

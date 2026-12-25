@@ -8,10 +8,10 @@ import { formatearHora } from "@/utils/fechas";
 const confirm = useConfirm();
 
 const props = defineProps({
-  turno: { type: Object, default: () => ({}) },
+  turno: Object,
   loading: Boolean,
-  accionesLabels: { type: Object, default: () => ({}) },
-  confirmMessages: { type: Object, default: () => ({}) },
+  accionesLabels: Object,
+  confirmMessages: Object,
 });
 
 const emit = defineEmits(["action"]);

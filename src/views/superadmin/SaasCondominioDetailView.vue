@@ -493,7 +493,7 @@ onMounted(cargar);
           class="cursor-pointer hover:shadow-3"
           @click="irA('SaasUsuarios')"
         >
-          <template #content>
+          <template #content class="flex flex-col items-center gap-1 p-3">
             <i class="pi pi-users text-2xl text-primary"></i>
             <span class="text-sm font-medium">Usuarios</span>
             <span class="text-xs text-text-subprincipal"
@@ -505,7 +505,7 @@ onMounted(cargar);
           class="cursor-pointer hover:shadow-3"
           @click="irA('SaasSuscripcion')"
         >
-          <template #content>
+          <template #content class="flex flex-col items-center gap-1 p-3">
             <i class="pi pi-credit-card text-2xl text-primary"></i>
             <span class="text-sm font-medium">Suscripción</span>
             <span class="text-xs text-text-subprincipal">Plan, pagos, historial</span>
@@ -515,21 +515,21 @@ onMounted(cargar);
           class="cursor-pointer hover:shadow-3"
           @click="irA('SaasCondominioSetup')"
         >
-          <template #content>
+          <template #content class="flex flex-col items-center gap-1 p-3">
             <i class="pi pi-rocket text-2xl text-primary"></i>
             <span class="text-sm font-medium">Puesta en marcha</span>
             <span class="text-xs text-text-subprincipal">Wizard de configuración inicial</span>
           </template>
         </Card>
         <Card class="cursor-pointer hover:shadow-3" @click="irA('SaasModulos')">
-          <template #content>
+          <template #content class="flex flex-col items-center gap-1 p-3">
             <i class="pi pi-th-large text-2xl text-primary"></i>
             <span class="text-sm font-medium">Módulos</span>
             <span class="text-xs text-text-subprincipal">Activar/desactivar</span>
           </template>
         </Card>
         <Card class="cursor-pointer hover:shadow-3" @click="irA('SaasEmailConfig')">
-          <template #content>
+          <template #content class="flex flex-col items-center gap-1 p-3">
             <i class="pi pi-envelope text-2xl text-primary"></i>
             <span class="text-sm font-medium">Email</span>
             <span class="text-xs text-text-subprincipal">SMTP y routing por condominio</span>
