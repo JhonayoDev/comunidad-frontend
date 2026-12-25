@@ -9,40 +9,61 @@ export const finanzasService = {
     return api.get(`/condominios/${cid}/finanzas/gastos`, { params });
   },
 
-  crearGasto(cid, data) {
-    return api.post(`/condominios/${cid}/finanzas/gastos`, data);
+  /**
+   * Crea un gasto. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  crearGasto(cid, data, config) {
+    return api.post(`/condominios/${cid}/finanzas/gastos`, data, config);
   },
 
-  anularGasto(cid, id, motivo) {
-    return api.patch(`/condominios/${cid}/finanzas/gastos/${id}/anular`, { motivo });
+  /**
+   * Anula un gasto. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  anularGasto(cid, id, motivo, config) {
+    return api.patch(`/condominios/${cid}/finanzas/gastos/${id}/anular`, { motivo }, config);
   },
 
   listarCuentas(cid) {
     return api.get(`/condominios/${cid}/finanzas/cuentas`);
   },
 
-  crearCuenta(cid, data) {
-    return api.post(`/condominios/${cid}/finanzas/cuentas`, data);
+  /**
+   * Crea una cuenta. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  crearCuenta(cid, data, config) {
+    return api.post(`/condominios/${cid}/finanzas/cuentas`, data, config);
   },
 
-  actualizarCuenta(cid, id, data) {
-    return api.put(`/condominios/${cid}/finanzas/cuentas/${id}`, data);
+  /**
+   * Actualiza una cuenta. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  actualizarCuenta(cid, id, data, config) {
+    return api.put(`/condominios/${cid}/finanzas/cuentas/${id}`, data, config);
   },
 
-  desactivarCuenta(cid, id) {
-    return api.patch(`/condominios/${cid}/finanzas/cuentas/${id}/desactivar`);
+  /**
+   * Desactiva una cuenta. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  desactivarCuenta(cid, id, config) {
+    return api.patch(`/condominios/${cid}/finanzas/cuentas/${id}/desactivar`, undefined, config);
   },
 
   listarCategorias(cid, params = {}) {
     return api.get(`/condominios/${cid}/finanzas/categorias`, { params });
   },
 
-  crearCategoria(cid, data) {
-    return api.post(`/condominios/${cid}/finanzas/categorias`, data);
+  /**
+   * Crea una categoría. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  crearCategoria(cid, data, config) {
+    return api.post(`/condominios/${cid}/finanzas/categorias`, data, config);
   },
 
-  eliminarCategoria(cid, id) {
-    return api.delete(`/condominios/${cid}/finanzas/categorias/${id}`);
+  /**
+   * Elimina una categoría. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  eliminarCategoria(cid, id, config) {
+    return api.delete(`/condominios/${cid}/finanzas/categorias/${id}`, config);
   },
 
   listarLedger(cid, params = {}) {
@@ -57,47 +78,64 @@ export const finanzasService = {
     return api.get(`/condominios/${cid}/gastos-comunes/${id}`);
   },
 
-  crearGastoComun(cid, data) {
-    return api.post(`/condominios/${cid}/gastos-comunes`, data);
-  },
-
-  pagarCuota(cid, cuotaId, data = {}) {
-    return api.patch(`/condominios/${cid}/gastos-comunes/cuotas/${cuotaId}/pagar`, data);
+  /**
+   * Crea un gasto común. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  crearGastoComun(cid, data, config) {
+    return api.post(`/condominios/${cid}/gastos-comunes`, data, config);
   },
 
   listarCargosAdicionales(cid, params = {}) {
     return api.get(`/condominios/${cid}/finanzas/cargos-adicionales`, { params });
   },
 
-  crearCargoAdicional(cid, data) {
-    return api.post(`/condominios/${cid}/finanzas/cargos-adicionales`, data);
+  /**
+   * Crea un cargo adicional. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  crearCargoAdicional(cid, data, config) {
+    return api.post(`/condominios/${cid}/finanzas/cargos-adicionales`, data, config);
   },
 
-  anularCargoAdicional(cid, id, motivo) {
-    return api.patch(`/condominios/${cid}/finanzas/cargos-adicionales/${id}/anular`, { motivo });
+  /**
+   * Anula un cargo adicional. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  anularCargoAdicional(cid, id, motivo, config) {
+    return api.patch(`/condominios/${cid}/finanzas/cargos-adicionales/${id}/anular`, { motivo }, config);
   },
 
   listarPagos(cid, params = {}) {
     return api.get(`/condominios/${cid}/finanzas/pagos`, { params });
   },
 
-  crearPago(cid, data) {
-    return api.post(`/condominios/${cid}/finanzas/pagos`, data);
+  /**
+   * Crea un pago. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  crearPago(cid, data, config) {
+    return api.post(`/condominios/${cid}/finanzas/pagos`, data, config);
   },
 
   listarPlantillas(cid) {
     return api.get(`/condominios/${cid}/finanzas/plantillas-gasto`);
   },
 
-  crearPlantilla(cid, data) {
-    return api.post(`/condominios/${cid}/finanzas/plantillas-gasto`, data);
+  /**
+   * Crea una plantilla. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  crearPlantilla(cid, data, config) {
+    return api.post(`/condominios/${cid}/finanzas/plantillas-gasto`, data, config);
   },
 
-  actualizarPlantilla(cid, id, data) {
-    return api.put(`/condominios/${cid}/finanzas/plantillas-gasto/${id}`, data);
+  /**
+   * Actualiza una plantilla. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  actualizarPlantilla(cid, id, data, config) {
+    return api.put(`/condominios/${cid}/finanzas/plantillas-gasto/${id}`, data, config);
   },
 
-  eliminarPlantilla(cid, id) {
-    return api.delete(`/condominios/${cid}/finanzas/plantillas-gasto/${id}`);
+  /**
+   * Elimina una plantilla. `config` opcional permite enviar la cabecera Idempotency-Key.
+   */
+  eliminarPlantilla(cid, id, config) {
+    return api.delete(`/condominios/${cid}/finanzas/plantillas-gasto/${id}`, config);
   },
 };

@@ -1,31 +1,32 @@
 # Estado del módulo Finanzas
 
-Última actualización: 2026-12-24 · Último issue cerrado: — (F0-14 en curso)
+Última actualización: 2026-12-25 · Último issue cerrado: — (F0-15a en curso)
 
 ## Hecho
 | Issue | Repo | PR | Resumen (1 línea) |
 |-------|------|----|-------------------|
+| F0-14 | frontend | #65 | Toast global, `useErrorApi`, `useIdempotencia`, `retry: 0` en mutaciones; ESLint en #67. |
 
 ## En curso
-- F0-14 (frontend, rama `feature/F0-14-toast-errores-idempotencia`): Toast global, `useErrorApi`, `useIdempotencia`, `retry: 0` global en mutaciones.
+- F0-15a (frontend, rama `feature/F0-15a-moneda-clp`): `src/utils/moneda.js`, `MoneyText`/`MoneyInput` y `config` opcional en las 14 escrituras de `finanzasService`; `pagarCuota` eliminada. Sin vistas (van en F0-15b/c).
 
 ## Siguiente
-- F0-15a / F0-15b / F0-15c
+- F0-15b (4 vistas) / F0-15c (5 vistas): migrar vistas a `MoneyText`/`MoneyInput` y enviar `Idempotency-Key`.
 
 ## Decisiones menores tomadas (no son DA)
-- `mutations.retry = 0` es global para toda la app (15 `useMutation` reales en 7 composables; el issue decía 13; ninguna fija su propio `retry`). `queries.retry` sigue en `2`.
-- `useIdempotencia.ejecutar`: misma promesa en concurrencia, relanza el error, libera `enCurso` en `finally`; regenera la clave tras éxito, al cambiar huella, con `reiniciar()` y solo ante `code === "CLAVE_IDEMPOTENCIA_REUTILIZADA"`.
-- `useErrorApi.mostrarError` agrega `Ref: <requestId>` si status >= 500 o `code` es `null`; mensajes siempre como texto.
-- Respaldo UUID con `crypto.getRandomValues` (UUID v4), nunca `Math.random`.
-- Suite completa en verde con `retry: 0`: baseline 48 archivos / 623 tests → 52 archivos / 645 tests.
+- `mutations.retry = 0` global; `queries.retry` sigue en `2`.
+- `useIdempotencia.ejecutar`: misma promesa en concurrencia, libera `enCurso` en `finally`, regenera la clave tras éxito, al cambiar huella, con `reiniciar()` y solo ante `code === "CLAVE_IDEMPOTENCIA_REUTILIZADA"`.
+- `useErrorApi.mostrarError` agrega `Ref: <requestId>` si status >= 500 o `code` es `null`; respaldo UUID con `crypto.getRandomValues`.
+- Decisión 7 acotada: en F0-15a `src/components/finanzas/` no usa `toLocaleString`/`Intl.NumberFormat`; toda la lógica `Intl` vive en `src/utils/moneda.js`.
+- Deuda preexistente fuera de alcance: 14 coincidencias de `toLocaleString`/`Intl.NumberFormat` en `src/views/finanzas` (8 vistas, 4 en F0-15b y 5 en F0-15c). Verificación final de la serie que debe quedar vacía al cerrar F0-15c: `rg -n "toLocaleString|Intl\.NumberFormat" src/views/finanzas`.
+- Baseline F0-15a: 52 archivos / 645 tests → tras F0-15a: 56 archivos / 691 tests.
 
 ## Deuda o hallazgos para otro issue
-- ESLint se agrega en un PR aparte (`chore/eslint-frontend`); mientras no esté fusionado, el gate muestra WARN 'No hay script lint'.
-- develop no debe desplegarse a entornos con cobros reales antes de las imputaciones de la Fase 1 (ver ESTADO.md del backend).
+- `develop` no debe desplegarse a entornos con cobros reales antes de las imputaciones de la Fase 1 (ver ESTADO.md del backend).
 
 ## Comandos útiles verificados
-- `pnpm exec vitest run <rutas>` · `pnpm test --run` · `pnpm build`
-- `scripts/verificar-finanzas.sh --issue F0-14 --tests <rutas>`
+- `pnpm exec vitest run <rutas>` · `pnpm test --run` · `pnpm build` · `pnpm lint` · `pnpm verificar:estandar`
+- `scripts/verificar-finanzas.sh --issue F0-15a --tests src/utils/__tests__/moneda.test.js,src/components/finanzas/__tests__,src/services/__tests__/finanzasService.test.js`
 
 ## Notas de handoff (máx. 10 líneas)
-- F0-14 deja el mecanismo listo; F0-15a/b/c migran vistas y envían `Idempotency-Key` (no a `/archivos/**`).
+- F0-15b/c: usar `MoneyText`/`MoneyInput` en las vistas, enviar `Idempotency-Key` vía `config` en las escrituras (no a `/archivos/**`) y limpiar las 14 coincidencias de `src/views/finanzas` hasta que el `rg` final quede vacío.
