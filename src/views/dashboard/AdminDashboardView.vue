@@ -232,10 +232,7 @@ onMounted(cargar);
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card>
-          <template
-            #content
-            class="flex flex-col items-center text-center gap-1"
-          >
+          <template #content>
             <i class="pi pi-home text-primary" style="font-size: 1.5rem"></i>
             <span class="text-2xl font-bold">{{
               dashboard.totales.unidades
@@ -244,10 +241,7 @@ onMounted(cargar);
           </template>
         </Card>
         <Card>
-          <template
-            #content
-            class="flex flex-col items-center text-center gap-1"
-          >
+          <template #content>
             <i class="pi pi-users text-primary" style="font-size: 1.5rem"></i>
             <span class="text-2xl font-bold">{{
               dashboard.totales.residentesActivos
@@ -256,10 +250,7 @@ onMounted(cargar);
           </template>
         </Card>
         <Card>
-          <template
-            #content
-            class="flex flex-col items-center text-center gap-1"
-          >
+          <template #content>
             <i class="pi pi-car text-primary" style="font-size: 1.5rem"></i>
             <span class="text-2xl font-bold">{{
               dashboard.totales.vehiculos
@@ -268,10 +259,7 @@ onMounted(cargar);
           </template>
         </Card>
         <Card>
-          <template
-            #content
-            class="flex flex-col items-center text-center gap-1"
-          >
+          <template #content>
             <i
               class="pi pi-megaphone text-primary"
               style="font-size: 1.5rem"

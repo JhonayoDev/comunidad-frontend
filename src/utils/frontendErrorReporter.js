@@ -198,7 +198,6 @@ export function reportarError(origen, error, info) {
     if (typeof document !== "undefined") mostrarOverlay(entrada);
   } catch (e) {
     // El reportero nunca debe crashear — si algo falla, solo consola.
-    // eslint-disable-next-line no-console
     console.error("[frontendErrorReporter] Falló al reportar:", e);
   }
   return entrada;
