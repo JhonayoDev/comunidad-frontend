@@ -18,7 +18,9 @@
 - `useIdempotencia.ejecutar`: misma promesa en concurrencia, libera `enCurso` en `finally`, regenera la clave tras éxito, al cambiar huella, con `reiniciar()` y solo ante `code === "CLAVE_IDEMPOTENCIA_REUTILIZADA"`.
 - `useErrorApi.mostrarError` agrega `Ref: <requestId>` si status >= 500 o `code` es `null`; respaldo UUID con `crypto.getRandomValues`.
 - Decisión 7 acotada: en F0-15a `src/components/finanzas/` no usa `toLocaleString`/`Intl.NumberFormat`; toda la lógica `Intl` vive en `src/utils/moneda.js`.
-- Deuda preexistente fuera de alcance: 14 coincidencias de `toLocaleString`/`Intl.NumberFormat` en `src/views/finanzas` (8 vistas, 4 en F0-15b y 5 en F0-15c). Verificación final de la serie que debe quedar vacía al cerrar F0-15c: `rg -n "toLocaleString|Intl\.NumberFormat" src/views/finanzas`.
+- Deuda preexistente fuera de alcance: 13 coincidencias de `toLocaleString`/`Intl.NumberFormat` en `src/views/finanzas` (8 vistas: 3 en F0-15b y 5 en F0-15c; `CategoriasView` de F0-15b no tiene coincidencias). Verificación final de la serie que debe quedar vacía al cerrar F0-15c: `rg -n "toLocaleString|Intl\.NumberFormat" src/views/finanzas`.
+- `MoneyInput` no expone prop `inputmode`: se delega al `InputNumber` de PrimeVue (renderiza teclado numérico por defecto); sí expone `min`, `max`, `disabled`, `placeholder`, `inputId`, `ariaLabel` e `invalid`.
+- Tamaño F0-15a: ~569 líneas netas (~128 de producción; el resto son tests). El tope de ~400 líneas se mide sobre código de producción, misma regla que F0-14 (ver `REGLAS_FRONTEND.md`).
 - Baseline F0-15a: 52 archivos / 645 tests → tras F0-15a: 56 archivos / 691 tests.
 
 ## Deuda o hallazgos para otro issue
@@ -29,4 +31,4 @@
 - `scripts/verificar-finanzas.sh --issue F0-15a --tests src/utils/__tests__/moneda.test.js,src/components/finanzas/__tests__,src/services/__tests__/finanzasService.test.js`
 
 ## Notas de handoff (máx. 10 líneas)
-- F0-15b/c: usar `MoneyText`/`MoneyInput` en las vistas, enviar `Idempotency-Key` vía `config` en las escrituras (no a `/archivos/**`) y limpiar las 14 coincidencias de `src/views/finanzas` hasta que el `rg` final quede vacío.
+- F0-15b/c: usar `MoneyText`/`MoneyInput` en las vistas, enviar `Idempotency-Key` vía `config` en las escrituras (no a `/archivos/**`) y limpiar las 13 coincidencias de `src/views/finanzas` hasta que el `rg` final quede vacío.
