@@ -3,12 +3,15 @@ import { ref, onMounted, computed } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
 import { usePaginacion } from "@/composables/usePaginacion";
+import { useErrorApi } from "@/composables/useErrorApi";
+import { useIdempotencia } from "@/composables/useIdempotencia";
+import MoneyInput from "@/components/finanzas/MoneyInput.vue";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
-import InputNumber from "primevue/inputnumber";
 import Textarea from "primevue/textarea";
 import Select from "primevue/select";
 import DatePicker from "primevue/datepicker";
@@ -18,6 +21,7 @@ import Message from "primevue/message";
 import Paginator from "primevue/paginator";
 
 const auth = useAuthStore();
+const { mostrarError, erroresPorCampo } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
@@ -34,7 +38,7 @@ const filtroSoloActivos = ref(true);
 const showCrear = ref(false);
 const showAnular = ref(false);
 const gastoSeleccionado = ref(null);
-const enviando = ref(false);
+const erroresCampo = ref({});
 
 const form = ref({
   categoriaId: null,
@@ -47,6 +51,24 @@ const form = ref({
   documentoUrl: "",
   casoId: null,
 });
+
+const motivoAnulacion = ref("");
+const huellaCrear = computed(() => JSON.stringify(form.value));
+const huellaAnular = computed(() => motivoAnulacion.value);
+const {
+  enCurso: enCursoCrear,
+  ejecutar: ejecutarCrear,
+  reiniciar: reiniciarCrear,
+} = useIdempotencia(huellaCrear);
+const {
+  enCurso: enCursoAnular,
+  ejecutar: ejecutarAnular,
+  reiniciar: reiniciarAnular,
+} = useIdempotencia(huellaAnular);
+
+function limpiarErrores() {
+  erroresCampo.value = {};
+}
 
 async function cargar() {
   const cid = auth.condominioActualId;
@@ -64,7 +86,7 @@ async function cargar() {
     categorias.value = catRes.data;
     cuentas.value = cuentasRes.data;
   } catch (e) {
-    console.error("Error al cargar gastos", e);
+    mostrarError(e, "No se pudieron cargar los gastos");
     error.value = "No se pudieron cargar los gastos";
   } finally {
     loading.value = false;
@@ -76,6 +98,7 @@ async function buscar() {
   if (!cid) return;
   pagGastos.reiniciar();
   loading.value = true;
+  error.value = null;
   try {
     const params = { soloActivos: filtroSoloActivos.value, ...pagGastos.paramsPaginacion.value };
     if (filtroCategoria.value) params.categoriaId = filtroCategoria.value;
@@ -85,7 +108,8 @@ async function buscar() {
     pagGastos.actualizar(data);
     gastos.value = pagGastos.contenido.value;
   } catch (e) {
-    console.error("Error al buscar gastos", e);
+    mostrarError(e, "No se pudieron buscar los gastos");
+    error.value = "No se pudieron buscar los gastos";
   } finally {
     loading.value = false;
   }
@@ -100,6 +124,7 @@ function formatearFecha(d) {
 }
 
 function abrirCrear() {
+  limpiarErrores();
   form.value = {
     categoriaId: null,
     cuentaOrigenId: null,
@@ -111,49 +136,61 @@ function abrirCrear() {
     documentoUrl: "",
     casoId: null,
   };
+  reiniciarCrear();
   showCrear.value = true;
 }
 
 async function crearGasto() {
   const cid = auth.condominioActualId;
   if (!cid) return;
-  enviando.value = true;
+  limpiarErrores();
   try {
-    const payload = {
-      ...form.value,
-      fechaGasto: formatearFecha(form.value.fechaGasto),
-    };
-    await finanzasService.crearGasto(cid, payload);
+    await ejecutarCrear(async (clave) => {
+      const payload = {
+        ...form.value,
+        fechaGasto: formatearFecha(form.value.fechaGasto),
+      };
+      await finanzasService.crearGasto(cid, payload, {
+        headers: { "Idempotency-Key": clave },
+      });
+    });
     showCrear.value = false;
+    limpiarErrores();
     await cargar();
   } catch (e) {
-    console.error("Error al crear gasto", e);
-  } finally {
-    enviando.value = false;
+    erroresCampo.value = erroresPorCampo(e);
+    mostrarError(e, "No se pudo crear el gasto");
   }
 }
 
 function abrirAnular(gasto) {
+  limpiarErrores();
   gastoSeleccionado.value = gasto;
   motivoAnulacion.value = "";
+  reiniciarAnular();
   showAnular.value = true;
 }
-
-const motivoAnulacion = ref("");
 
 async function anularGasto() {
   const cid = auth.condominioActualId;
   if (!cid || !gastoSeleccionado.value) return;
-  enviando.value = true;
+  limpiarErrores();
   try {
-    await finanzasService.anularGasto(cid, gastoSeleccionado.value.id, motivoAnulacion.value);
+    await ejecutarAnular(async (clave) => {
+      await finanzasService.anularGasto(
+        cid,
+        gastoSeleccionado.value.id,
+        motivoAnulacion.value,
+        { headers: { "Idempotency-Key": clave } },
+      );
+    });
     showAnular.value = false;
     gastoSeleccionado.value = null;
+    limpiarErrores();
     await cargar();
   } catch (e) {
-    console.error("Error al anular gasto", e);
-  } finally {
-    enviando.value = false;
+    erroresCampo.value = erroresPorCampo(e);
+    mostrarError(e, "No se pudo anular el gasto");
   }
 }
 
@@ -166,7 +203,7 @@ const cuentasActivas = computed(() =>
 );
 
 const estadoSeverity = (estado) => {
-  if (estado === "ACTIVO") return "success";
+  if (estado === "REGISTRADO") return "success";
   if (estado === "ANULADO") return "danger";
   return "info";
 };
@@ -240,9 +277,9 @@ onMounted(() => {
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-lg">{{ g.monto?.toLocaleString("es-CL") }}</span>
+            <MoneyText :monto="g.monto" class="font-bold text-lg" />
             <Button
-              v-if="g.estado === 'ACTIVO'"
+              v-if="g.estado === 'REGISTRADO'"
               icon="pi pi-ban"
               severity="danger"
               variant="text"
@@ -260,7 +297,7 @@ onMounted(() => {
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo gasto" modal :style="{ width: '95%', maxWidth: '500px' }">
+    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo gasto" modal :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Categoría</label>
@@ -270,6 +307,7 @@ onMounted(() => {
             optionLabel="nombre"
             optionValue="id"
             placeholder="Seleccionar"
+            :invalid="!!erroresCampo.categoriaId"
           />
         </div>
         <div class="flex flex-col gap-1">
@@ -280,47 +318,48 @@ onMounted(() => {
             optionLabel="nombre"
             optionValue="id"
             placeholder="Seleccionar"
+            :invalid="!!erroresCampo.cuentaOrigenId"
           />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Descripción</label>
-          <Textarea v-model="form.descripcion" rows="2" />
+          <Textarea v-model="form.descripcion" rows="2" :invalid="!!erroresCampo.descripcion" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Monto</label>
-          <InputNumber v-model="form.monto" :min="0" class="w-full" />
+          <MoneyInput v-model="form.monto" :min="0" class="w-full" :invalid="!!erroresCampo.monto" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Fecha gasto</label>
-          <DatePicker v-model="form.fechaGasto" />
+          <DatePicker v-model="form.fechaGasto" :invalid="!!erroresCampo.fechaGasto" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Proveedor</label>
-          <InputText v-model="form.proveedorTexto" placeholder="Opcional" />
+          <InputText v-model="form.proveedorTexto" placeholder="Opcional" :invalid="!!erroresCampo.proveedorTexto" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">N° documento</label>
-          <InputText v-model="form.numeroDocumento" placeholder="Opcional" />
+          <InputText v-model="form.numeroDocumento" placeholder="Opcional" :invalid="!!erroresCampo.numeroDocumento" />
         </div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
-        <Button label="Guardar" :loading="enviando" @click="crearGasto" />
+        <Button label="Guardar" :loading="enCursoCrear" :disabled="enCursoCrear" @click="crearGasto" />
       </template>
     </Dialog>
 
-    <Dialog :draggable="false" v-model:visible="showAnular" header="Anular gasto" modal :style="{ width: '95%', maxWidth: '400px' }">
+    <Dialog :draggable="false" v-model:visible="showAnular" header="Anular gasto" modal :style="{ width: '95%', maxWidth: '400px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <p class="text-sm m-0">¿Estás seguro de anular este gasto?</p>
         <p class="text-sm text-text-muted m-0">{{ gastoSeleccionado?.descripcion }}</p>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Motivo</label>
-          <Textarea v-model="motivoAnulacion" rows="2" placeholder="Indica el motivo de anulación" />
+          <Textarea v-model="motivoAnulacion" rows="2" placeholder="Indica el motivo de anulación" :invalid="!!erroresCampo.motivo" />
         </div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showAnular = false" />
-        <Button label="Anular" severity="danger" :loading="enviando" @click="anularGasto" />
+        <Button label="Anular" severity="danger" :loading="enCursoAnular" :disabled="enCursoAnular" @click="anularGasto" />
       </template>
     </Dialog>
   </div>
