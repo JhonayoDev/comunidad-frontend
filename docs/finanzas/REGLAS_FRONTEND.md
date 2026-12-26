@@ -4,7 +4,7 @@
 
 ## Proceso (resumen de R1–R7 y R25–R30)
 - Un issue = una sesión. Solo la allowlist (`docs/finanzas/issues/<ID>.allowlist`). Sin refactors, sin dependencias nuevas, sin tocar archivos ajenos.
-- Paradas obligatorias: spec ambigua o contradictoria, el contrato del backend difiere del issue, hay que cambiar una decisión, falla un test ajeno, el cambio supera ~400 líneas netas. Registra BLOQUEO en el issue y espera.
+- Paradas obligatorias: spec ambigua o contradictoria, el contrato del backend difiere del issue, hay que cambiar una decisión, falla un test ajeno, el cambio supera ~400 líneas netas de código de producción (sin contar tests). Registra BLOQUEO en el issue y espera.
 - Modo supervisado por defecto: publica tu plan (≤ 8 líneas) y espera "OK".
 - Lee solo: estas reglas, `docs/finanzas/ESTADO.md`, el cuerpo del issue (`gh issue view <N> --json title,body`) y su "Lectura obligatoria". Búsquedas con `rg`, salidas truncadas, sin pegar archivos completos.
 - Al terminar: `scripts/verificar-finanzas.sh --issue <ID> --tests <rutas>`, actualiza `ESTADO.md` (≤ 40 líneas), commit `[ID] mensaje`, push, PR y DETENTE.
