@@ -3,6 +3,9 @@ import { ref, onMounted } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
 import { usePaginacion } from "@/composables/usePaginacion";
+import { useErrorApi } from "@/composables/useErrorApi";
+import { leerErrorApi } from "@/utils/errores";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
@@ -14,6 +17,7 @@ import Message from "primevue/message";
 import Paginator from "primevue/paginator";
 
 const auth = useAuthStore();
+const { mostrarError } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
@@ -39,8 +43,9 @@ async function cargar() {
     movimientos.value = pagLedger.contenido.value;
     cuentas.value = cuentasRes.data;
   } catch (e) {
-    console.error("Error al cargar ledger", e);
-    error.value = "No se pudo cargar el libro mayor";
+    const fallback = "No se pudo cargar el libro mayor";
+    error.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   } finally {
     loading.value = false;
   }
@@ -51,6 +56,7 @@ async function buscar() {
   if (!cid) return;
   pagLedger.reiniciar();
   loading.value = true;
+  error.value = null;
   try {
     const params = { ...pagLedger.paramsPaginacion.value };
     if (filtroCuenta.value) params.cuentaId = filtroCuenta.value;
@@ -60,7 +66,9 @@ async function buscar() {
     pagLedger.actualizar(data);
     movimientos.value = pagLedger.contenido.value;
   } catch (e) {
-    console.error("Error al buscar ledger", e);
+    const fallback = "No se pudo buscar en el libro mayor";
+    error.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   } finally {
     loading.value = false;
   }
@@ -143,12 +151,11 @@ onMounted(cargar);
                 {{ m.registradoPorNombre }}
               </div>
             </div>
-            <span
+            <MoneyText
               class="font-bold text-lg"
               :class="m.tipo === 'CREDITO' ? 'text-success-strong' : 'text-danger-strong'"
-            >
-              {{ m.tipo === 'CREDITO' ? '+' : '-' }}{{ m.monto?.toLocaleString("es-CL") }}
-            </span>
+              :monto="m.tipo === 'DEBITO' ? -(m.monto || 0) : (m.monto || 0)"
+            />
           </div>
         </div>
         <Paginator

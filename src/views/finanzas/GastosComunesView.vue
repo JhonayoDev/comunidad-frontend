@@ -2,33 +2,43 @@
 import { ref, onMounted } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
+import { useErrorApi } from "@/composables/useErrorApi";
+import { useIdempotencia } from "@/composables/useIdempotencia";
+import { leerErrorApi } from "@/utils/errores";
+import { formatearPorcentaje } from "@/utils/moneda";
+import MoneyInput from "@/components/finanzas/MoneyInput.vue";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
-import InputNumber from "primevue/inputnumber";
 import DatePicker from "primevue/datepicker";
 import Tag from "primevue/tag";
 import Skeleton from "primevue/skeleton";
 import Message from "primevue/message";
 
 const auth = useAuthStore();
+const { mostrarError, erroresPorCampo } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
+const errorDetalle = ref(null);
 const periodos = ref([]);
 
 const showCrear = ref(false);
 const showDetalle = ref(false);
 const detalle = ref(null);
-const enviando = ref(false);
+const errorCrear = ref(null);
+const erroresForm = ref({});
 
 const form = ref({
   periodo: "",
   fechaVencimiento: null,
   montoBase: null,
 });
+const idempPeriodo = useIdempotencia(form);
+const enviando = idempPeriodo.enCurso;
 
 async function cargar() {
   const cid = auth.condominioActualId;
@@ -39,14 +49,17 @@ async function cargar() {
     const { data } = await finanzasService.listarGastosComunes(cid);
     periodos.value = data;
   } catch (e) {
-    console.error("Error al cargar gastos comunes", e);
-    error.value = "No se pudieron cargar los gastos comunes";
+    const fallback = "No se pudieron cargar los gastos comunes";
+    error.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   } finally {
     loading.value = false;
   }
 }
 
 function abrirCrear() {
+  errorCrear.value = null;
+  erroresForm.value = {};
   const ahora = new Date();
   const mes = String(ahora.getMonth() + 1).padStart(2, "0");
   form.value = {
@@ -60,38 +73,45 @@ function abrirCrear() {
 async function crearPeriodo() {
   const cid = auth.condominioActualId;
   if (!cid) return;
-  enviando.value = true;
+  errorCrear.value = null;
+  erroresForm.value = {};
   try {
-    const d = form.value.fechaVencimiento;
-    const fechaVencimiento = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    await finanzasService.crearGastoComun(cid, {
-      periodo: form.value.periodo,
-      fechaVencimiento,
-      montoBase: form.value.montoBase,
+    await idempPeriodo.ejecutar(async (clave) => {
+      const d = form.value.fechaVencimiento;
+      const fechaVencimiento = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      await finanzasService.crearGastoComun(
+        cid,
+        {
+          periodo: form.value.periodo,
+          fechaVencimiento,
+          montoBase: form.value.montoBase,
+        },
+        { headers: { "Idempotency-Key": clave } },
+      );
     });
     showCrear.value = false;
     await cargar();
   } catch (e) {
-    console.error("Error al crear periodo", e);
-  } finally {
-    enviando.value = false;
+    const fallback = "No se pudo crear el periodo";
+    errorCrear.value = leerErrorApi(e, fallback).message;
+    erroresForm.value = erroresPorCampo(e);
+    mostrarError(e, fallback);
   }
 }
 
 async function verDetalle(p) {
   const cid = auth.condominioActualId;
   if (!cid) return;
+  errorDetalle.value = null;
   try {
     const { data } = await finanzasService.obtenerGastoComun(cid, p.id);
     detalle.value = data;
     showDetalle.value = true;
   } catch (e) {
-    console.error("Error al cargar detalle", e);
+    const fallback = "No se pudo cargar el detalle del periodo";
+    errorDetalle.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   }
-}
-
-function formatoMonto(n) {
-  return new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", minimumFractionDigits: 0 }).format(n || 0);
 }
 
 function estadoSeverity(estado) {
@@ -122,6 +142,7 @@ onMounted(cargar);
     <Message v-else-if="error" severity="error">{{ error }}</Message>
 
     <template v-else>
+      <Message v-if="errorDetalle" severity="error">{{ errorDetalle }}</Message>
       <div v-if="!periodos.length" class="text-center text-text-subprincipal py-8">
         No hay periodos registrados
       </div>
@@ -146,15 +167,15 @@ onMounted(cargar);
               </div>
               <div class="flex justify-between">
                 <span class="text-text-muted">Esperado</span>
-                <span>{{ formatoMonto(p.montoEsperado) }}</span>
+                <MoneyText :monto="p.montoEsperado" />
               </div>
               <div class="flex justify-between">
                 <span class="text-text-muted">Recaudado</span>
-                <span class="font-semibold text-success-strong">{{ formatoMonto(p.montoRecaudado) }}</span>
+                <MoneyText class="font-semibold text-success-strong" :monto="p.montoRecaudado" />
               </div>
               <div class="flex justify-between">
                 <span class="text-text-muted">Pagado</span>
-                <span>{{ p.unidadesPagadas }}/{{ p.totalUnidades }} ({{ p.porcentajePagado?.toFixed(0) }}%)</span>
+                <span>{{ p.unidadesPagadas }}/{{ p.totalUnidades }} ({{ formatearPorcentaje(p.porcentajePagado) }})</span>
               </div>
             </div>
           </template>
@@ -163,23 +184,27 @@ onMounted(cargar);
     </template>
 
     <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo periodo" modal :style="{ width: '95%', maxWidth: '400px' }">
+      <Message v-if="errorCrear" severity="error" class="mb-3">{{ errorCrear }}</Message>
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Periodo (YYYY-MM)</label>
-          <InputText v-model="form.periodo" placeholder="2026-07" />
+          <InputText v-model="form.periodo" placeholder="2026-07" :invalid="Boolean(erroresForm.periodo)" />
+          <small v-if="erroresForm.periodo" class="text-danger text-xs">{{ erroresForm.periodo }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Fecha vencimiento</label>
-          <DatePicker v-model="form.fechaVencimiento" />
+          <DatePicker v-model="form.fechaVencimiento" :invalid="Boolean(erroresForm.fechaVencimiento)" />
+          <small v-if="erroresForm.fechaVencimiento" class="text-danger text-xs">{{ erroresForm.fechaVencimiento }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Monto base</label>
-          <InputNumber v-model="form.montoBase" :min="0" class="w-full" />
+          <MoneyInput v-model="form.montoBase" :min="0" class="w-full" :invalid="Boolean(erroresForm.montoBase)" />
+          <small v-if="erroresForm.montoBase" class="text-danger text-xs">{{ erroresForm.montoBase }}</small>
         </div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
-        <Button label="Crear" :loading="enviando" @click="crearPeriodo" />
+        <Button label="Crear" :loading="enviando" :disabled="enviando" @click="crearPeriodo" />
       </template>
     </Dialog>
 
@@ -202,7 +227,7 @@ onMounted(cargar);
               />
               <span v-if="c.fechaPago" class="text-xs text-text-subprincipal ml-2">{{ c.fechaPago }}</span>
             </div>
-            <span class="font-semibold">{{ c.monto?.toLocaleString("es-CL") }}</span>
+            <MoneyText class="font-semibold" :monto="c.monto" />
           </div>
         </div>
       </template>

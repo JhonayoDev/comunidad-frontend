@@ -2,6 +2,9 @@
 import { ref, onMounted } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
+import { useErrorApi } from "@/composables/useErrorApi";
+import { leerErrorApi } from "@/utils/errores";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Skeleton from "primevue/skeleton";
@@ -9,6 +12,7 @@ import Tag from "primevue/tag";
 import Message from "primevue/message";
 
 const auth = useAuthStore();
+const { mostrarError } = useErrorApi();
 const loading = ref(true);
 const error = ref(null);
 const dashboard = ref(null);
@@ -22,19 +26,12 @@ async function cargar() {
     const { data } = await finanzasService.dashboard(cid);
     dashboard.value = data;
   } catch (e) {
-    console.error("Error al cargar dashboard financiero", e);
-    error.value = "No se pudo cargar el dashboard financiero";
+    const fallback = "No se pudo cargar el dashboard financiero";
+    error.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   } finally {
     loading.value = false;
   }
-}
-
-function formatoMonto(n) {
-  return new Intl.NumberFormat("es-CL", {
-    style: "currency",
-    currency: "CLP",
-    minimumFractionDigits: 0,
-  }).format(n || 0);
 }
 
 function resultadoTag(resultado) {
@@ -66,21 +63,20 @@ onMounted(cargar);
               <div class="flex justify-between">
                 <span class="text-sm">Ingresos</span>
                 <span class="text-sm font-semibold text-success-strong">
-                  {{ formatoMonto(dashboard.mesActual?.totalIngresos) }}
+                  <MoneyText :monto="dashboard.mesActual?.totalIngresos" />
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-sm">Egresos</span>
                 <span class="text-sm font-semibold text-danger-strong">
-                  {{ formatoMonto(dashboard.mesActual?.totalEgresos) }}
+                  <MoneyText :monto="dashboard.mesActual?.totalEgresos" />
                 </span>
               </div>
               <div class="flex justify-between border-t-1 surface-border pt-2">
                 <span class="text-sm font-bold">Resultado</span>
-                <Tag
-                  :severity="resultadoTag(dashboard.mesActual?.resultado)"
-                  :value="formatoMonto(dashboard.mesActual?.resultado)"
-                />
+                <Tag :severity="resultadoTag(dashboard.mesActual?.resultado)">
+                  <MoneyText :monto="dashboard.mesActual?.resultado" />
+                </Tag>
               </div>
             </div>
           </template>
@@ -96,21 +92,20 @@ onMounted(cargar);
               <div class="flex justify-between">
                 <span class="text-sm">Ingresos</span>
                 <span class="text-sm font-semibold text-success-strong">
-                  {{ formatoMonto(dashboard.mesAnterior?.totalIngresos) }}
+                  <MoneyText :monto="dashboard.mesAnterior?.totalIngresos" />
                 </span>
               </div>
               <div class="flex justify-between">
                 <span class="text-sm">Egresos</span>
                 <span class="text-sm font-semibold text-danger-strong">
-                  {{ formatoMonto(dashboard.mesAnterior?.totalEgresos) }}
+                  <MoneyText :monto="dashboard.mesAnterior?.totalEgresos" />
                 </span>
               </div>
               <div class="flex justify-between border-t-1 surface-border pt-2">
                 <span class="text-sm font-bold">Resultado</span>
-                <Tag
-                  :severity="resultadoTag(dashboard.mesAnterior?.resultado)"
-                  :value="formatoMonto(dashboard.mesAnterior?.resultado)"
-                />
+                <Tag :severity="resultadoTag(dashboard.mesAnterior?.resultado)">
+                  <MoneyText :monto="dashboard.mesAnterior?.resultado" />
+                </Tag>
               </div>
             </div>
           </template>
@@ -135,7 +130,7 @@ onMounted(cargar);
               <div class="flex justify-between border-t-1 surface-border pt-2">
                 <span class="text-sm font-bold">Total moroso</span>
                 <span class="text-sm font-bold text-danger-strong">
-                  {{ formatoMonto(dashboard.morosidad?.totalMoroso) }}
+                  <MoneyText :monto="dashboard.morosidad?.totalMoroso" />
                 </span>
               </div>
             </div>
@@ -161,9 +156,11 @@ onMounted(cargar);
                 <br>
                 <span class="text-xs text-text-subprincipal">{{ cta.banco }} {{ cta.numeroCuenta }}</span>
               </div>
-              <span class="font-bold" :class="cta.saldoActual >= 0 ? 'text-success-strong' : 'text-danger-strong'">
-                {{ formatoMonto(cta.saldoActual) }}
-              </span>
+              <MoneyText
+                class="font-bold"
+                :class="cta.saldoActual >= 0 ? 'text-success-strong' : 'text-danger-strong'"
+                :monto="cta.saldoActual"
+              />
             </div>
           </div>
         </template>

@@ -4,12 +4,15 @@ import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
 import { useUnidades } from "@/composables/useUnidades";
 import { usePaginacion } from "@/composables/usePaginacion";
+import { useErrorApi } from "@/composables/useErrorApi";
+import { useIdempotencia } from "@/composables/useIdempotencia";
+import { leerErrorApi } from "@/utils/errores";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
-import InputNumber from "primevue/inputnumber";
 import Textarea from "primevue/textarea";
 import Select from "primevue/select";
 import DatePicker from "primevue/datepicker";
@@ -22,6 +25,7 @@ import Paginator from "primevue/paginator";
 
 const auth = useAuthStore();
 const { unidades, cargarUnidades } = useUnidades();
+const { mostrarError, erroresPorCampo } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
@@ -30,7 +34,9 @@ const pagPagos = usePaginacion();
 const cuentas = ref([]);
 
 const showCrear = ref(false);
-const enviando = ref(false);
+const errorAccion = ref(null);
+const errorDeudas = ref(null);
+const erroresForm = ref({});
 
 const filtroUnidad = ref(null);
 const filtroDesde = ref(null);
@@ -63,6 +69,13 @@ const totalCalculado = computed(() => {
   return totalCuotas + totalCargos;
 });
 
+const idempPago = useIdempotencia(() => ({
+  form: form.value,
+  cuotas: [...cuotasSeleccionadas.value],
+  cargos: [...cargosSeleccionados.value],
+}));
+const enviando = idempPago.enCurso;
+
 async function cargar() {
   const cid = auth.condominioActualId;
   if (!cid) return;
@@ -81,8 +94,9 @@ async function cargar() {
     pagos.value = pagPagos.contenido.value;
     cuentas.value = cuentasRes.data;
   } catch (e) {
-    console.error("Error al cargar pagos", e);
-    error.value = "No se pudieron cargar los pagos";
+    const fallback = "No se pudieron cargar los pagos";
+    error.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   } finally {
     loading.value = false;
   }
@@ -98,6 +112,7 @@ async function cargarDeudasUnidad(unidadId) {
     return;
   }
   cargandoDeudas.value = true;
+  errorDeudas.value = null;
   try {
     const unidad = unidades.value.find((u) => u.id === unidadId);
     if (!unidad) return;
@@ -131,7 +146,9 @@ async function cargarDeudasUnidad(unidadId) {
     cuotasSeleccionadas.value = [];
     cargosSeleccionados.value = [];
   } catch (e) {
-    console.error("Error al cargar deudas de la unidad", e);
+    const fallback = "No se pudieron cargar las deudas de la unidad";
+    errorDeudas.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   } finally {
     cargandoDeudas.value = false;
   }
@@ -142,6 +159,9 @@ watch(() => form.value.unidadId, (nuevoId) => {
 });
 
 function abrirCrear() {
+  errorAccion.value = null;
+  erroresForm.value = {};
+  errorDeudas.value = null;
   form.value = {
     unidadId: null,
     cuentaDestinoId: null,
@@ -173,21 +193,29 @@ async function crearPago() {
   if (!cuotasSeleccionadas.value.length && !cargosSeleccionados.value.length) {
     return;
   }
-  enviando.value = true;
+  errorAccion.value = null;
+  erroresForm.value = {};
   try {
-    await finanzasService.crearPago(cid, {
-      ...form.value,
-      monto: totalCalculado.value,
-      fechaPago: formatearFecha(form.value.fechaPago),
-      cuotasGastoComunIds: cuotasSeleccionadas.value,
-      cargosAdicionalesIds: cargosSeleccionados.value,
+    await idempPago.ejecutar(async (clave) => {
+      await finanzasService.crearPago(
+        cid,
+        {
+          ...form.value,
+          monto: totalCalculado.value,
+          fechaPago: formatearFecha(form.value.fechaPago),
+          cuotasGastoComunIds: cuotasSeleccionadas.value,
+          cargosAdicionalesIds: cargosSeleccionados.value,
+        },
+        { headers: { "Idempotency-Key": clave } },
+      );
     });
     showCrear.value = false;
     await cargar();
   } catch (e) {
-    console.error("Error al crear pago", e);
-  } finally {
-    enviando.value = false;
+    const fallback = "No se pudo registrar el pago";
+    errorAccion.value = leerErrorApi(e, fallback).message;
+    erroresForm.value = erroresPorCampo(e);
+    mostrarError(e, fallback);
   }
 }
 
@@ -282,7 +310,7 @@ onMounted(() => {
               </div>
               <div v-if="p.observacion" class="text-xs text-text-subprincipal">{{ p.observacion }}</div>
             </div>
-            <span class="font-bold text-lg text-success-strong">{{ p.monto?.toLocaleString("es-CL") }}</span>
+            <MoneyText class="font-bold text-lg text-success-strong" :monto="p.monto" />
           </div>
         </div>
         <Paginator
@@ -295,14 +323,25 @@ onMounted(() => {
     </template>
 
     <Dialog :draggable="false" v-model:visible="showCrear" header="Registrar pago" modal :style="{ width: '95%', maxWidth: '560px' }">
+      <Message v-if="errorAccion" severity="error" class="mb-3">{{ errorAccion }}</Message>
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm font-semibold">Unidad *</label>
-          <Select v-model="form.unidadId" :options="unidades" optionLabel="numero" optionValue="id" placeholder="Seleccionar unidad" />
+          <Select
+            v-model="form.unidadId"
+            :options="unidades"
+            optionLabel="numero"
+            optionValue="id"
+            placeholder="Seleccionar unidad"
+            :invalid="Boolean(erroresForm.unidadId)"
+          />
+          <small v-if="erroresForm.unidadId" class="text-danger text-xs">{{ erroresForm.unidadId }}</small>
         </div>
 
         <Divider />
         <label class="text-sm font-semibold">Deudas a pagar</label>
+
+        <Message v-if="errorDeudas" severity="error">{{ errorDeudas }}</Message>
 
         <div v-if="!form.unidadId" class="text-sm text-text-subprincipal py-2">
           Selecciona una unidad para ver sus deudas pendientes
@@ -335,7 +374,7 @@ onMounted(() => {
                   <span class="font-medium">{{ c.periodo }}</span>
                   <Tag :value="c.estadoPago" :severity="estadoSeverity(c.estadoPago)" size="small" class="ml-2" />
                 </div>
-                <span>{{ c.monto?.toLocaleString("es-CL") }}</span>
+                <MoneyText :monto="c.monto" />
               </div>
             </div>
           </div>
@@ -358,14 +397,14 @@ onMounted(() => {
                   <span class="font-medium">{{ c.descripcion }}</span>
                   <span class="text-text-subprincipal ml-1">{{ c.categoriaNombre }}</span>
                 </div>
-                <span>{{ c.monto?.toLocaleString("es-CL") }}</span>
+                <MoneyText :monto="c.monto" />
               </div>
             </div>
           </div>
 
           <div v-if="totalCalculado > 0" class="flex justify-between items-center p-2 surface-card border-round font-bold">
             <span>Total seleccionado</span>
-            <span class="text-success-strong">{{ totalCalculado.toLocaleString("es-CL") }}</span>
+            <MoneyText class="text-success-strong" :monto="totalCalculado" />
           </div>
         </template>
 
@@ -373,23 +412,32 @@ onMounted(() => {
 
         <div class="flex flex-col gap-1">
           <label class="text-sm">Cuenta destino *</label>
-          <Select v-model="form.cuentaDestinoId" :options="cuentas" optionLabel="nombre" optionValue="id" placeholder="Seleccionar" />
+          <Select
+            v-model="form.cuentaDestinoId"
+            :options="cuentas"
+            optionLabel="nombre"
+            optionValue="id"
+            placeholder="Seleccionar"
+            :invalid="Boolean(erroresForm.cuentaDestinoId)"
+          />
+          <small v-if="erroresForm.cuentaDestinoId" class="text-danger text-xs">{{ erroresForm.cuentaDestinoId }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Fecha pago</label>
-          <DatePicker v-model="form.fechaPago" class="w-full" />
+          <DatePicker v-model="form.fechaPago" class="w-full" :invalid="Boolean(erroresForm.fechaPago)" />
+          <small v-if="erroresForm.fechaPago" class="text-danger text-xs">{{ erroresForm.fechaPago }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">N° operación</label>
-          <InputText v-model="form.numeroOperacion" placeholder="Opcional" />
+          <InputText v-model="form.numeroOperacion" placeholder="Opcional" :invalid="Boolean(erroresForm.numeroOperacion)" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Banco origen</label>
-          <InputText v-model="form.bancoOrigen" placeholder="Opcional" />
+          <InputText v-model="form.bancoOrigen" placeholder="Opcional" :invalid="Boolean(erroresForm.bancoOrigen)" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Observación</label>
-          <Textarea v-model="form.observacion" rows="2" placeholder="Opcional" />
+          <Textarea v-model="form.observacion" rows="2" placeholder="Opcional" :invalid="Boolean(erroresForm.observacion)" />
         </div>
       </div>
       <template #footer>
@@ -397,7 +445,7 @@ onMounted(() => {
         <Button
           label="Registrar pago"
           :loading="enviando"
-          :disabled="!form.unidadId || !form.cuentaDestinoId || (!cuotasSeleccionadas.length && !cargosSeleccionados.length)"
+          :disabled="enviando || !form.unidadId || !form.cuentaDestinoId || (!cuotasSeleccionadas.length && !cargosSeleccionados.length)"
           @click="crearPago"
         />
       </template>
