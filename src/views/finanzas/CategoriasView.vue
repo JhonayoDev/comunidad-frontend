@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
+import { useErrorApi } from "@/composables/useErrorApi";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
@@ -17,6 +18,7 @@ import { useConfirm } from "primevue/useconfirm";
 
 const auth = useAuthStore();
 const confirm = useConfirm();
+const { mostrarError, erroresPorCampo } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
@@ -24,6 +26,8 @@ const categorias = ref([]);
 
 const showCrear = ref(false);
 const enviando = ref(false);
+const eliminandoId = ref(null);
+const erroresCampo = ref({});
 const filtroTipo = ref(null);
 
 const form = ref({ nombre: "", tipo: "EGRESO", descripcion: "" });
@@ -44,14 +48,19 @@ async function cargar() {
     const { data } = await finanzasService.listarCategorias(cid, params);
     categorias.value = data;
   } catch (e) {
-    console.error("Error al cargar categorías", e);
+    mostrarError(e, "No se pudieron cargar las categorías");
     error.value = "No se pudieron cargar las categorías";
   } finally {
     loading.value = false;
   }
 }
 
+function limpiarErrores() {
+  erroresCampo.value = {};
+}
+
 function abrirCrear() {
+  limpiarErrores();
   form.value = { nombre: "", tipo: "EGRESO", descripcion: "" };
   showCrear.value = true;
 }
@@ -59,13 +68,16 @@ function abrirCrear() {
 async function crearCategoria() {
   const cid = auth.condominioActualId;
   if (!cid) return;
+  limpiarErrores();
   enviando.value = true;
   try {
     await finanzasService.crearCategoria(cid, form.value);
     showCrear.value = false;
+    limpiarErrores();
     await cargar();
   } catch (e) {
-    console.error("Error al crear categoría", e);
+    erroresCampo.value = erroresPorCampo(e);
+    mostrarError(e, "No se pudo crear la categoría");
   } finally {
     enviando.value = false;
   }
@@ -84,11 +96,14 @@ function confirmarEliminar(c) {
 async function eliminarCategoria(c) {
   const cid = auth.condominioActualId;
   if (!cid) return;
+  eliminandoId.value = c.id;
   try {
     await finanzasService.eliminarCategoria(cid, c.id);
     await cargar();
   } catch (e) {
-    console.error("Error al eliminar categoría", e);
+    mostrarError(e, "No se pudo eliminar la categoría");
+  } finally {
+    eliminandoId.value = null;
   }
 }
 
@@ -128,20 +143,20 @@ onMounted(cargar);
             </div>
             <span v-if="c.descripcion" class="text-xs text-text-subprincipal">{{ c.descripcion }}</span>
           </div>
-          <Button v-if="!c.esSistema" icon="pi pi-trash" variant="text" size="small" severity="danger" @click="confirmarEliminar(c)" />
+          <Button v-if="!c.esSistema" icon="pi pi-trash" variant="text" size="small" severity="danger" :loading="eliminandoId === c.id" :disabled="eliminandoId !== null" @click="confirmarEliminar(c)" />
         </div>
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showCrear" header="Nueva categoría" modal :style="{ width: '95%', maxWidth: '400px' }">
+    <Dialog :draggable="false" v-model:visible="showCrear" header="Nueva categoría" modal :style="{ width: '95%', maxWidth: '400px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
-        <div class="flex flex-col gap-1"><label class="text-sm">Nombre</label><InputText v-model="form.nombre" /></div>
-        <div class="flex flex-col gap-1"><label class="text-sm">Tipo</label><Select v-model="form.tipo" :options="tiposMovimiento" optionLabel="label" optionValue="value" /></div>
-        <div class="flex flex-col gap-1"><label class="text-sm">Descripción</label><Textarea v-model="form.descripcion" rows="2" placeholder="Opcional" /></div>
+        <div class="flex flex-col gap-1"><label class="text-sm">Nombre</label><InputText v-model="form.nombre" :invalid="!!erroresCampo.nombre" /></div>
+        <div class="flex flex-col gap-1"><label class="text-sm">Tipo</label><Select v-model="form.tipo" :options="tiposMovimiento" optionLabel="label" optionValue="value" :invalid="!!erroresCampo.tipo" /></div>
+        <div class="flex flex-col gap-1"><label class="text-sm">Descripción</label><Textarea v-model="form.descripcion" rows="2" placeholder="Opcional" :invalid="!!erroresCampo.descripcion" /></div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
-        <Button label="Crear" :loading="enviando" @click="crearCategoria" />
+        <Button label="Crear" :loading="enviando" :disabled="enviando" @click="crearCategoria" />
       </template>
     </Dialog>
 

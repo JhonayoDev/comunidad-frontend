@@ -2,12 +2,14 @@
 import { ref, onMounted, computed } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
+import { useErrorApi } from "@/composables/useErrorApi";
+import MoneyInput from "@/components/finanzas/MoneyInput.vue";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
-import InputNumber from "primevue/inputnumber";
 import Textarea from "primevue/textarea";
 import Select from "primevue/select";
 import Tag from "primevue/tag";
@@ -18,6 +20,7 @@ import { useConfirm } from "primevue/useconfirm";
 
 const auth = useAuthStore();
 const confirm = useConfirm();
+const { mostrarError, erroresPorCampo } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
@@ -29,6 +32,8 @@ const showDialog = ref(false);
 const editando = ref(false);
 const plantillaEditandoId = ref(null);
 const enviando = ref(false);
+const eliminandoId = ref(null);
+const erroresCampo = ref({});
 
 const form = ref({
   nombre: "",
@@ -54,20 +59,26 @@ async function cargar() {
     categorias.value = catRes.data;
     cuentas.value = cuentasRes.data;
   } catch (e) {
-    console.error("Error al cargar plantillas", e);
+    mostrarError(e, "No se pudieron cargar las plantillas");
     error.value = "No se pudieron cargar las plantillas";
   } finally {
     loading.value = false;
   }
 }
 
+function limpiarErrores() {
+  erroresCampo.value = {};
+}
+
 function abrirCrear() {
+  limpiarErrores();
   editando.value = false;
   form.value = { nombre: "", categoriaId: null, cuentaOrigenId: null, descripcionBase: "", montoSugerido: null, proveedorTexto: "" };
   showDialog.value = true;
 }
 
 function abrirEditar(p) {
+  limpiarErrores();
   editando.value = true;
   plantillaEditandoId.value = p.id;
   form.value = {
@@ -84,6 +95,7 @@ function abrirEditar(p) {
 async function guardar() {
   const cid = auth.condominioActualId;
   if (!cid) return;
+  limpiarErrores();
   enviando.value = true;
   try {
     if (editando.value) {
@@ -92,9 +104,11 @@ async function guardar() {
       await finanzasService.crearPlantilla(cid, form.value);
     }
     showDialog.value = false;
+    limpiarErrores();
     await cargar();
   } catch (e) {
-    console.error("Error al guardar plantilla", e);
+    erroresCampo.value = erroresPorCampo(e);
+    mostrarError(e, "No se pudo guardar la plantilla");
   } finally {
     enviando.value = false;
   }
@@ -114,11 +128,14 @@ function confirmarEliminar(p) {
 async function eliminar(p) {
   const cid = auth.condominioActualId;
   if (!cid) return;
+  eliminandoId.value = p.id;
   try {
     await finanzasService.eliminarPlantilla(cid, p.id);
     await cargar();
   } catch (e) {
-    console.error("Error al eliminar plantilla", e);
+    mostrarError(e, "No se pudo eliminar la plantilla");
+  } finally {
+    eliminandoId.value = null;
   }
 }
 
@@ -161,49 +178,49 @@ onMounted(cargar);
               </div>
               <div class="text-sm text-text-muted">
                 {{ p.categoriaNombre }} — {{ p.cuentaOrigenNombre }}
-                <span v-if="p.montoSugerido"> — ${{ p.montoSugerido?.toLocaleString("es-CL") }}</span>
+                <span v-if="p.montoSugerido"> — <MoneyText :monto="p.montoSugerido" /></span>
               </div>
               <div v-if="p.descripcionBase" class="text-xs text-text-subprincipal">{{ p.descripcionBase }}</div>
             </div>
             <div class="flex items-center gap-1">
               <Button icon="pi pi-pencil" variant="text" size="small" severity="secondary" @click="abrirEditar(p)" />
-              <Button icon="pi pi-trash" variant="text" size="small" severity="danger" @click="confirmarEliminar(p)" />
+              <Button icon="pi pi-trash" variant="text" size="small" severity="danger" :loading="eliminandoId === p.id" :disabled="eliminandoId !== null" @click="confirmarEliminar(p)" />
             </div>
           </div>
         </div>
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar plantilla' : 'Nueva plantilla'" modal :style="{ width: '95%', maxWidth: '500px' }">
+    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar plantilla' : 'Nueva plantilla'" modal :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Nombre</label>
-          <InputText v-model="form.nombre" />
+          <InputText v-model="form.nombre" :invalid="!!erroresCampo.nombre" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Categoría</label>
-          <Select v-model="form.categoriaId" :options="categoriasActivas" optionLabel="nombre" optionValue="id" placeholder="Seleccionar" />
+          <Select v-model="form.categoriaId" :options="categoriasActivas" optionLabel="nombre" optionValue="id" placeholder="Seleccionar" :invalid="!!erroresCampo.categoriaId" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Cuenta origen</label>
-          <Select v-model="form.cuentaOrigenId" :options="cuentasActivas" optionLabel="nombre" optionValue="id" placeholder="Seleccionar" />
+          <Select v-model="form.cuentaOrigenId" :options="cuentasActivas" optionLabel="nombre" optionValue="id" placeholder="Seleccionar" :invalid="!!erroresCampo.cuentaOrigenId" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Descripción base</label>
-          <Textarea v-model="form.descripcionBase" rows="2" placeholder="Opcional" />
+          <Textarea v-model="form.descripcionBase" rows="2" placeholder="Opcional" :invalid="!!erroresCampo.descripcionBase" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Monto sugerido</label>
-          <InputNumber v-model="form.montoSugerido" :min="0" class="w-full" />
+          <MoneyInput v-model="form.montoSugerido" :min="0" class="w-full" :invalid="!!erroresCampo.montoSugerido" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Proveedor</label>
-          <InputText v-model="form.proveedorTexto" placeholder="Opcional" />
+          <InputText v-model="form.proveedorTexto" placeholder="Opcional" :invalid="!!erroresCampo.proveedorTexto" />
         </div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showDialog = false" />
-        <Button label="Guardar" :loading="enviando" @click="guardar" />
+        <Button label="Guardar" :loading="enviando" :disabled="enviando" @click="guardar" />
       </template>
     </Dialog>
 

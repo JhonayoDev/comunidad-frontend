@@ -2,6 +2,8 @@
 import { ref, onMounted, computed } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
+import { useErrorApi } from "@/composables/useErrorApi";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
@@ -17,6 +19,7 @@ import { useConfirm } from "primevue/useconfirm";
 
 const auth = useAuthStore();
 const confirm = useConfirm();
+const { mostrarError, erroresPorCampo } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
@@ -25,6 +28,8 @@ const cuentas = ref([]);
 const showDialog = ref(false);
 const editando = ref(false);
 const enviando = ref(false);
+const desactivandoId = ref(null);
+const erroresCampo = ref({});
 
 const form = ref({
   nombre: "",
@@ -52,20 +57,26 @@ async function cargar() {
     const { data } = await finanzasService.listarCuentas(cid);
     cuentas.value = data;
   } catch (e) {
-    console.error("Error al cargar cuentas", e);
+    mostrarError(e, "No se pudieron cargar las cuentas");
     error.value = "No se pudieron cargar las cuentas";
   } finally {
     loading.value = false;
   }
 }
 
+function limpiarErrores() {
+  erroresCampo.value = {};
+}
+
 function abrirCrear() {
+  limpiarErrores();
   editando.value = false;
   form.value = { nombre: "", tipo: null, banco: "", numeroCuenta: "", titular: "", descripcion: "" };
   showDialog.value = true;
 }
 
 function abrirEditar(cta) {
+  limpiarErrores();
   editando.value = true;
   form.value = {
     nombre: cta.nombre,
@@ -84,6 +95,7 @@ const cuentaEditandoId = ref(null);
 async function guardar() {
   const cid = auth.condominioActualId;
   if (!cid) return;
+  limpiarErrores();
   enviando.value = true;
   try {
     if (editando.value) {
@@ -92,9 +104,11 @@ async function guardar() {
       await finanzasService.crearCuenta(cid, form.value);
     }
     showDialog.value = false;
+    limpiarErrores();
     await cargar();
   } catch (e) {
-    console.error("Error al guardar cuenta", e);
+    erroresCampo.value = erroresPorCampo(e);
+    mostrarError(e, "No se pudo guardar la cuenta");
   } finally {
     enviando.value = false;
   }
@@ -114,11 +128,14 @@ function confirmarDesactivar(cta) {
 async function desactivar(cta) {
   const cid = auth.condominioActualId;
   if (!cid) return;
+  desactivandoId.value = cta.id;
   try {
     await finanzasService.desactivarCuenta(cid, cta.id);
     await cargar();
   } catch (e) {
-    console.error("Error al desactivar cuenta", e);
+    mostrarError(e, "No se pudo desactivar la cuenta");
+  } finally {
+    desactivandoId.value = null;
   }
 }
 
@@ -164,7 +181,7 @@ onMounted(cargar);
             </div>
             <div class="flex items-center gap-2">
               <span class="font-bold" :class="cta.saldoActual >= 0 ? 'text-success-strong' : 'text-danger-strong'">
-                {{ cta.saldoActual?.toLocaleString("es-CL") || 0 }}
+                <MoneyText :monto="cta.saldoActual" />
               </span>
               <Button icon="pi pi-pencil" variant="text" size="small" severity="secondary" @click="abrirEditar(cta)" />
               <Button
@@ -173,6 +190,8 @@ onMounted(cargar);
                 variant="text"
                 size="small"
                 severity="danger"
+                :loading="desactivandoId === cta.id"
+                :disabled="desactivandoId !== null"
                 @click="confirmarDesactivar(cta)"
               />
             </div>
@@ -181,36 +200,36 @@ onMounted(cargar);
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar cuenta' : 'Nueva cuenta'" modal :style="{ width: '95%', maxWidth: '500px' }">
+    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar cuenta' : 'Nueva cuenta'" modal :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Nombre</label>
-          <InputText v-model="form.nombre" />
+          <InputText v-model="form.nombre" :invalid="!!erroresCampo.nombre" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Tipo</label>
-          <Select v-model="form.tipo" :options="tiposCuenta" optionLabel="label" optionValue="value" placeholder="Seleccionar" />
+          <Select v-model="form.tipo" :options="tiposCuenta" optionLabel="label" optionValue="value" placeholder="Seleccionar" :invalid="!!erroresCampo.tipo" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Banco</label>
-          <InputText v-model="form.banco" placeholder="Opcional" />
+          <InputText v-model="form.banco" placeholder="Opcional" :invalid="!!erroresCampo.banco" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">N° cuenta</label>
-          <InputText v-model="form.numeroCuenta" placeholder="Opcional" />
+          <InputText v-model="form.numeroCuenta" placeholder="Opcional" :invalid="!!erroresCampo.numeroCuenta" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Titular</label>
-          <InputText v-model="form.titular" placeholder="Opcional" />
+          <InputText v-model="form.titular" placeholder="Opcional" :invalid="!!erroresCampo.titular" />
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Descripción</label>
-          <Textarea v-model="form.descripcion" rows="2" placeholder="Opcional" />
+          <Textarea v-model="form.descripcion" rows="2" placeholder="Opcional" :invalid="!!erroresCampo.descripcion" />
         </div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showDialog = false" />
-        <Button label="Guardar" :loading="enviando" @click="guardar" />
+        <Button label="Guardar" :loading="enviando" :disabled="enviando" @click="guardar" />
       </template>
     </Dialog>
 
