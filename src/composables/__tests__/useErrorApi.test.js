@@ -32,6 +32,7 @@ describe("useErrorApi", () => {
       severity: "error",
       summary: "Error",
       detail: "El gasto ya está anulado. debe ser mayor a 0",
+      life: 8000,
     });
   });
 
@@ -51,6 +52,7 @@ describe("useErrorApi", () => {
       severity: "error",
       summary: "Error",
       detail: "Fallo interno · Ref: a1b2c3d4",
+      life: 8000,
     });
 
     mostrarError({
@@ -63,6 +65,7 @@ describe("useErrorApi", () => {
       severity: "error",
       summary: "Error",
       detail: "Heredado · Ref: 0123abcd",
+      life: 8000,
     });
   });
 
@@ -73,6 +76,7 @@ describe("useErrorApi", () => {
       severity: "error",
       summary: "Error",
       detail: "Sin red",
+      life: 8000,
     });
 
     mostrarError({ response: { status: 400, data: "texto" } }, "fallback");
@@ -80,6 +84,7 @@ describe("useErrorApi", () => {
       severity: "error",
       summary: "Error",
       detail: "fallback",
+      life: 8000,
     });
   });
 

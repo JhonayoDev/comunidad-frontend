@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { nextTick } from "vue";
 import Skeleton from "primevue/skeleton";
 import Message from "primevue/message";
+import Dialog from "primevue/dialog";
+import InputText from "primevue/inputtext";
 import MoneyInput from "@/components/finanzas/MoneyInput.vue";
 import MoneyText from "@/components/finanzas/MoneyText.vue";
 import PlantillasGastoView from "@/views/finanzas/PlantillasGastoView.vue";
@@ -193,5 +195,63 @@ describe("PlantillasGastoView", () => {
 
     expect(wrapper.text()).toContain("Plantilla en uso");
     expect(finanzasService.eliminarPlantilla.mock.calls[0]).toHaveLength(2);
+  });
+
+  it("guardar plantilla: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.crearPlantilla.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(PlantillasGastoView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nueva plantilla").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findComponent(Dialog);
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(PlantillasGastoView).vm.$.setupState.guardar();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+    expect(finanzasService.crearPlantilla).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("guardar plantilla: tras fallo, cerrar y reabrir conserva el contenido y permite reintentar", async () => {
+    finanzasService.crearPlantilla
+      .mockRejectedValueOnce(errorApi({ message: "Plantilla inválida" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(PlantillasGastoView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nueva plantilla").trigger("click");
+    await nextTick();
+    await wrapper.findComponent(InputText).setValue("Luz mensual");
+    await nextTick();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Nueva plantilla").trigger("click");
+    await nextTick();
+    expect(wrapper.findComponent(InputText).props("modelValue")).toBe("Luz mensual");
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    expect(finanzasService.crearPlantilla).toHaveBeenCalledTimes(2);
+    expect(finanzasService.crearPlantilla.mock.calls[1][1]).toMatchObject({ nombre: "Luz mensual" });
   });
 });

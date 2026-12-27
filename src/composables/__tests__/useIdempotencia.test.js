@@ -143,6 +143,32 @@ describe("useIdempotencia", () => {
     expect(enCurso.value).toBe(false);
   });
 
+  it("reiniciar() no cambia la clave mientras hay una ejecución en curso", async () => {
+    const { clave, ejecutar, reiniciar } = useIdempotencia();
+    const inicial = clave.value;
+    let resolver;
+    const promesa = ejecutar(
+      () =>
+        new Promise((resolve) => {
+          resolver = resolve;
+        }),
+    );
+    await Promise.resolve();
+    reiniciar();
+    expect(clave.value).toBe(inicial);
+    resolver("ok");
+    await expect(promesa).resolves.toBe("ok");
+  });
+
+  it("tras terminar la ejecución, reiniciar() sí regenera la clave", async () => {
+    const { clave, ejecutar, reiniciar } = useIdempotencia();
+    const error = new Error("red");
+    await expect(ejecutar(() => Promise.reject(error))).rejects.toBe(error);
+    const trasFallo = clave.value;
+    reiniciar();
+    expect(clave.value).not.toBe(trasFallo);
+  });
+
   it("libera enCurso en finally aunque fn falle", async () => {
     const { enCurso, ejecutar } = useIdempotencia();
     const error = new Error("fallo");

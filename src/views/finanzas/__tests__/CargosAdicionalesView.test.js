@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { nextTick } from "vue";
 import Message from "primevue/message";
 import Textarea from "primevue/textarea";
+import Dialog from "primevue/dialog";
 import CargosAdicionalesView from "@/views/finanzas/CargosAdicionalesView.vue";
 import MoneyInput from "@/components/finanzas/MoneyInput.vue";
 import { finanzasService } from "@/services/finanzasService";
@@ -206,5 +208,127 @@ describe("CargosAdicionalesView", () => {
     await esperar();
     const clave3 = finanzasService.anularCargoAdicional.mock.calls[2][3].headers["Idempotency-Key"];
     expect(clave3).not.toBe(clave1);
+  });
+
+  it("crear cargo: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.crearCargoAdicional.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(CargosAdicionalesView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nuevo cargo").trigger("click");
+    await esperar();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findAllComponents(Dialog)[0];
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(CargosAdicionalesView).vm.$.setupState.crearCargo();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+    expect(finanzasService.crearCargoAdicional).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("crear cargo: tras fallo, cerrar y reabrir con el mismo contenido reutiliza la clave", async () => {
+    finanzasService.crearCargoAdicional
+      .mockRejectedValueOnce(errorApi({ message: "Cargo inválido" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(CargosAdicionalesView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nuevo cargo").trigger("click");
+    await esperar();
+    wrapper.findComponent(MoneyInput).vm.$emit("update:modelValue", 12000);
+    await esperar();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await esperar();
+    await botonTexto(wrapper, "Nuevo cargo").trigger("click");
+    await esperar();
+    expect(wrapper.findComponent(MoneyInput).props("modelValue")).toBe(12000);
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    expect(finanzasService.crearCargoAdicional).toHaveBeenCalledTimes(2);
+    const clave1 = finanzasService.crearCargoAdicional.mock.calls[0][2].headers["Idempotency-Key"];
+    const clave2 = finanzasService.crearCargoAdicional.mock.calls[1][2].headers["Idempotency-Key"];
+    expect(clave2).toBe(clave1);
+  });
+
+  it("anular cargo: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.anularCargoAdicional.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(CargosAdicionalesView);
+    await esperar();
+
+    await botonAnular().trigger("click");
+    await esperar();
+    wrapper.findComponent(Textarea).vm.$emit("update:modelValue", "Cobro duplicado");
+    await esperar();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findAllComponents(Dialog)[1];
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(CargosAdicionalesView).vm.$.setupState.anularCargo();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+    expect(finanzasService.anularCargoAdicional).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("anular cargo: tras fallo, cerrar y reabrir con el mismo contenido reutiliza la clave", async () => {
+    finanzasService.anularCargoAdicional
+      .mockRejectedValueOnce(errorApi({ message: "No se pudo anular" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(CargosAdicionalesView);
+    await esperar();
+
+    await botonAnular().trigger("click");
+    await esperar();
+    wrapper.findComponent(Textarea).vm.$emit("update:modelValue", "Cobro duplicado");
+    await esperar();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await esperar();
+    await botonAnular().trigger("click");
+    await esperar();
+    expect(wrapper.findComponent(Textarea).props("modelValue")).toBe("Cobro duplicado");
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    expect(finanzasService.anularCargoAdicional).toHaveBeenCalledTimes(2);
+    const clave1 = finanzasService.anularCargoAdicional.mock.calls[0][3].headers["Idempotency-Key"];
+    const clave2 = finanzasService.anularCargoAdicional.mock.calls[1][3].headers["Idempotency-Key"];
+    expect(clave2).toBe(clave1);
   });
 });

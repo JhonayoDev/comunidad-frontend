@@ -30,6 +30,7 @@ const editando = ref(false);
 const enviando = ref(false);
 const desactivandoId = ref(null);
 const erroresCampo = ref({});
+const falloCrear = ref(false);
 
 const form = ref({
   nombre: "",
@@ -71,13 +72,17 @@ function limpiarErrores() {
 function abrirCrear() {
   limpiarErrores();
   editando.value = false;
-  form.value = { nombre: "", tipo: null, banco: "", numeroCuenta: "", titular: "", descripcion: "" };
+  if (!falloCrear.value) {
+    form.value = { nombre: "", tipo: null, banco: "", numeroCuenta: "", titular: "", descripcion: "" };
+  }
+  falloCrear.value = false;
   showDialog.value = true;
 }
 
 function abrirEditar(cta) {
   limpiarErrores();
   editando.value = true;
+  falloCrear.value = false;
   form.value = {
     nombre: cta.nombre,
     tipo: cta.tipo,
@@ -93,6 +98,7 @@ function abrirEditar(cta) {
 const cuentaEditandoId = ref(null);
 
 async function guardar() {
+  if (enviando.value) return;
   const cid = auth.condominioActualId;
   if (!cid) return;
   limpiarErrores();
@@ -103,10 +109,12 @@ async function guardar() {
     } else {
       await finanzasService.crearCuenta(cid, form.value);
     }
+    falloCrear.value = false;
     showDialog.value = false;
     limpiarErrores();
     await cargar();
   } catch (e) {
+    falloCrear.value = !editando.value;
     erroresCampo.value = erroresPorCampo(e);
     mostrarError(e, "No se pudo guardar la cuenta");
   } finally {
@@ -200,7 +208,7 @@ onMounted(cargar);
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar cuenta' : 'Nueva cuenta'" modal :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
+    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar cuenta' : 'Nueva cuenta'" modal :closable="!enviando" :closeOnEscape="!enviando" :dismissableMask="false" :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Nombre</label>
@@ -228,7 +236,7 @@ onMounted(cargar);
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showDialog = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enviando" @click="showDialog = false" />
         <Button label="Guardar" :loading="enviando" :disabled="enviando" @click="guardar" />
       </template>
     </Dialog>

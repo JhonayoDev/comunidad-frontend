@@ -3,6 +3,7 @@ import { nextTick } from "vue";
 import Skeleton from "primevue/skeleton";
 import Message from "primevue/message";
 import InputText from "primevue/inputtext";
+import Dialog from "primevue/dialog";
 import MoneyText from "@/components/finanzas/MoneyText.vue";
 import CuentasView from "@/views/finanzas/CuentasView.vue";
 import {
@@ -192,5 +193,63 @@ describe("CuentasView", () => {
 
     expect(wrapper.text()).toContain("Cuenta con movimientos");
     expect(finanzasService.desactivarCuenta.mock.calls[0]).toHaveLength(2);
+  });
+
+  it("guardar cuenta: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.crearCuenta.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(CuentasView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nueva cuenta").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findComponent(Dialog);
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(CuentasView).vm.$.setupState.guardar();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+    expect(finanzasService.crearCuenta).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("guardar cuenta: tras fallo, cerrar y reabrir conserva el contenido y permite reintentar", async () => {
+    finanzasService.crearCuenta
+      .mockRejectedValueOnce(errorApi({ message: "Cuenta inválida" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(CuentasView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nueva cuenta").trigger("click");
+    await nextTick();
+    await wrapper.findComponent(InputText).setValue("Caja nueva");
+    await nextTick();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Nueva cuenta").trigger("click");
+    await nextTick();
+    expect(wrapper.findComponent(InputText).props("modelValue")).toBe("Caja nueva");
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    expect(finanzasService.crearCuenta).toHaveBeenCalledTimes(2);
+    expect(finanzasService.crearCuenta.mock.calls[1][1]).toMatchObject({ nombre: "Caja nueva" });
   });
 });
