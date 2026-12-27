@@ -3,12 +3,16 @@ import { ref, onMounted, computed } from "vue";
 import { useAuthStore } from "@/stores/authStore";
 import { finanzasService } from "@/services/finanzasService";
 import { useUnidades } from "@/composables/useUnidades";
+import { useErrorApi } from "@/composables/useErrorApi";
+import { useIdempotencia } from "@/composables/useIdempotencia";
+import { leerErrorApi } from "@/utils/errores";
+import MoneyInput from "@/components/finanzas/MoneyInput.vue";
+import MoneyText from "@/components/finanzas/MoneyText.vue";
 
 import Card from "primevue/card";
 import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
-import InputNumber from "primevue/inputnumber";
 import Textarea from "primevue/textarea";
 import Select from "primevue/select";
 import DatePicker from "primevue/datepicker";
@@ -18,6 +22,7 @@ import Message from "primevue/message";
 
 const auth = useAuthStore();
 const { unidades, cargarUnidades } = useUnidades();
+const { mostrarError, erroresPorCampo } = useErrorApi();
 
 const loading = ref(true);
 const error = ref(null);
@@ -29,7 +34,10 @@ const filtroEstado = ref(null);
 const showCrear = ref(false);
 const showAnular = ref(false);
 const cargoSeleccionado = ref(null);
-const enviando = ref(false);
+const errorCrear = ref(null);
+const errorAnular = ref(null);
+const erroresForm = ref({});
+const erroresAnular = ref({});
 
 const form = ref({
   unidadId: null,
@@ -41,6 +49,13 @@ const form = ref({
   casoId: null,
 });
 const motivoAnulacion = ref("");
+const idempCrear = useIdempotencia(form);
+const idempAnular = useIdempotencia(() => ({
+  cargoId: cargoSeleccionado.value?.id ?? null,
+  motivo: motivoAnulacion.value,
+}));
+const enviandoCrear = idempCrear.enCurso;
+const enviandoAnular = idempAnular.enCurso;
 
 async function cargar() {
   const cid = auth.condominioActualId;
@@ -55,14 +70,17 @@ async function cargar() {
     cargos.value = cargosRes.data;
     categorias.value = catRes.data;
   } catch (e) {
-    console.error("Error al cargar cargos adicionales", e);
-    error.value = "No se pudieron cargar los cargos adicionales";
+    const fallback = "No se pudieron cargar los cargos adicionales";
+    error.value = leerErrorApi(e, fallback).message;
+    mostrarError(e, fallback);
   } finally {
     loading.value = false;
   }
 }
 
 function abrirCrear() {
+  errorCrear.value = null;
+  erroresForm.value = {};
   form.value = {
     unidadId: null,
     categoriaId: null,
@@ -78,24 +96,32 @@ function abrirCrear() {
 async function crearCargo() {
   const cid = auth.condominioActualId;
   if (!cid) return;
-  enviando.value = true;
+  errorCrear.value = null;
+  erroresForm.value = {};
   try {
-    const payload = {
-      ...form.value,
-      fechaCargo: formatearFecha(form.value.fechaCargo),
-      fechaVencimiento: form.value.fechaVencimiento ? formatearFecha(form.value.fechaVencimiento) : null,
-    };
-    await finanzasService.crearCargoAdicional(cid, payload);
+    await idempCrear.ejecutar(async (clave) => {
+      const payload = {
+        ...form.value,
+        fechaCargo: formatearFecha(form.value.fechaCargo),
+        fechaVencimiento: form.value.fechaVencimiento ? formatearFecha(form.value.fechaVencimiento) : null,
+      };
+      await finanzasService.crearCargoAdicional(cid, payload, {
+        headers: { "Idempotency-Key": clave },
+      });
+    });
     showCrear.value = false;
     await cargar();
   } catch (e) {
-    console.error("Error al crear cargo adicional", e);
-  } finally {
-    enviando.value = false;
+    const fallback = "No se pudo crear el cargo adicional";
+    errorCrear.value = leerErrorApi(e, fallback).message;
+    erroresForm.value = erroresPorCampo(e);
+    mostrarError(e, fallback);
   }
 }
 
 function abrirAnular(cargo) {
+  errorAnular.value = null;
+  erroresAnular.value = {};
   cargoSeleccionado.value = cargo;
   motivoAnulacion.value = "";
   showAnular.value = true;
@@ -103,17 +129,24 @@ function abrirAnular(cargo) {
 
 async function anularCargo() {
   const cid = auth.condominioActualId;
-  if (!cid || !cargoSeleccionado.value) return;
-  enviando.value = true;
+  const cargo = cargoSeleccionado.value;
+  if (!cid || !cargo) return;
+  errorAnular.value = null;
+  erroresAnular.value = {};
   try {
-    await finanzasService.anularCargoAdicional(cid, cargoSeleccionado.value.id, motivoAnulacion.value);
+    await idempAnular.ejecutar(async (clave) => {
+      await finanzasService.anularCargoAdicional(cid, cargo.id, motivoAnulacion.value, {
+        headers: { "Idempotency-Key": clave },
+      });
+    });
     showAnular.value = false;
     cargoSeleccionado.value = null;
     await cargar();
   } catch (e) {
-    console.error("Error al anular cargo adicional", e);
-  } finally {
-    enviando.value = false;
+    const fallback = "No se pudo anular el cargo adicional";
+    errorAnular.value = leerErrorApi(e, fallback).message;
+    erroresAnular.value = erroresPorCampo(e);
+    mostrarError(e, fallback);
   }
 }
 
@@ -196,7 +229,7 @@ onMounted(() => {
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-lg">{{ c.monto?.toLocaleString("es-CL") }}</span>
+              <MoneyText class="font-bold text-lg" :monto="c.monto" />
               <Button
                 v-if="c.estado !== 'ANULADO'"
                 icon="pi pi-ban"
@@ -212,6 +245,7 @@ onMounted(() => {
     </template>
 
     <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo cargo adicional" modal :style="{ width: '95%', maxWidth: '500px' }">
+      <Message v-if="errorCrear" severity="error" class="mb-3">{{ errorCrear }}</Message>
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Unidad</label>
@@ -221,7 +255,9 @@ onMounted(() => {
             optionLabel="numero"
             optionValue="id"
             placeholder="Seleccionar"
+            :invalid="Boolean(erroresForm.unidadId)"
           />
+          <small v-if="erroresForm.unidadId" class="text-danger text-xs">{{ erroresForm.unidadId }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Categoría</label>
@@ -231,43 +267,53 @@ onMounted(() => {
             optionLabel="nombre"
             optionValue="id"
             placeholder="Seleccionar"
+            :invalid="Boolean(erroresForm.categoriaId)"
           />
+          <small v-if="erroresForm.categoriaId" class="text-danger text-xs">{{ erroresForm.categoriaId }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Descripción</label>
-          <Textarea v-model="form.descripcion" rows="2" />
+          <Textarea v-model="form.descripcion" rows="2" :invalid="Boolean(erroresForm.descripcion)" />
+          <small v-if="erroresForm.descripcion" class="text-danger text-xs">{{ erroresForm.descripcion }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Monto</label>
-          <InputNumber v-model="form.monto" :min="0" class="w-full" />
+          <MoneyInput v-model="form.monto" :min="0" class="w-full" :invalid="Boolean(erroresForm.monto)" />
+          <small v-if="erroresForm.monto" class="text-danger text-xs">{{ erroresForm.monto }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Fecha cargo</label>
-          <DatePicker v-model="form.fechaCargo" />
+          <DatePicker v-model="form.fechaCargo" :invalid="Boolean(erroresForm.fechaCargo)" />
+          <small v-if="erroresForm.fechaCargo" class="text-danger text-xs">{{ erroresForm.fechaCargo }}</small>
         </div>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Fecha vencimiento</label>
-          <DatePicker v-model="form.fechaVencimiento" />
+          <DatePicker v-model="form.fechaVencimiento" :invalid="Boolean(erroresForm.fechaVencimiento)" />
+          <small v-if="erroresForm.fechaVencimiento" class="text-danger text-xs">{{ erroresForm.fechaVencimiento }}</small>
         </div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
-        <Button label="Guardar" :loading="enviando" @click="crearCargo" />
+        <Button label="Guardar" :loading="enviandoCrear" :disabled="enviandoCrear" @click="crearCargo" />
       </template>
     </Dialog>
 
     <Dialog :draggable="false" v-model:visible="showAnular" header="Anular cargo" modal :style="{ width: '95%', maxWidth: '400px' }">
+      <Message v-if="errorAnular" severity="error" class="mb-3">{{ errorAnular }}</Message>
       <div class="flex flex-col gap-3">
         <p class="text-sm m-0">¿Estás seguro de anular este cargo?</p>
-        <p class="text-sm text-text-muted m-0">{{ cargoSeleccionado?.descripcion }} — {{ cargoSeleccionado?.monto?.toLocaleString("es-CL") }}</p>
+        <p class="text-sm text-text-muted m-0">
+          {{ cargoSeleccionado?.descripcion }} — <MoneyText :monto="cargoSeleccionado?.monto" />
+        </p>
         <div class="flex flex-col gap-1">
           <label class="text-sm">Motivo</label>
-          <Textarea v-model="motivoAnulacion" rows="2" placeholder="Indica el motivo" />
+          <Textarea v-model="motivoAnulacion" rows="2" placeholder="Indica el motivo" :invalid="Boolean(erroresAnular.motivo)" />
+          <small v-if="erroresAnular.motivo" class="text-danger text-xs">{{ erroresAnular.motivo }}</small>
         </div>
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" @click="showAnular = false" />
-        <Button label="Anular" severity="danger" :loading="enviando" @click="anularCargo" />
+        <Button label="Anular" severity="danger" :loading="enviandoAnular" :disabled="enviandoAnular" @click="anularCargo" />
       </template>
     </Dialog>
   </div>
