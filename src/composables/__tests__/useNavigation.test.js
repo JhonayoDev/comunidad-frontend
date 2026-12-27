@@ -1,8 +1,11 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { reactive } from "vue";
+
+const { metaPorRuta } = vi.hoisted(() => ({ metaPorRuta: {} }));
 
 const auth = reactive({
   user: { roles: ["RESIDENTE"] },
+  permisos: [],
   condominioActualRol: "ADMINISTRADOR",
   condominioActualRolContextual: "ADMINISTRADOR",
   condominioActualCargo: "ADMINISTRADOR",
@@ -19,7 +22,7 @@ const auth = reactive({
 
 vi.mock("vue-router", () => ({
   useRouter: () => ({
-    resolve: (r) => ({ path: `/${r.name}`, meta: {} }),
+    resolve: (r) => ({ path: `/${r.name}`, meta: metaPorRuta[r.name] || {} }),
     push: vi.fn(),
   }),
   useRoute: () => ({ name: "Inicio", path: "/inicio" }),
@@ -100,5 +103,72 @@ describe("navItems con varios cargos", () => {
     const { navItems } = useNavigation();
 
     expect(navItems.value[0].routeName).toBe("Dashboard");
+  });
+});
+
+describe("puedeAcceder con meta.permiso y meta.permisos", () => {
+  afterEach(() => {
+    auth.permisos = [];
+    auth.activeContext = "administrador";
+    for (const k of Object.keys(metaPorRuta)) delete metaPorRuta[k];
+  });
+
+  it("oculta una ruta con meta.permiso si falta el permiso y la muestra si está", () => {
+    metaPorRuta.Finanzas = { permiso: "FINANZA_VER" };
+    auth.permisos = ["FINANZA_VER"];
+    const { puedeAcceder } = useNavigation();
+
+    expect(puedeAcceder("Finanzas")).toBe(true);
+    auth.permisos = ["OTRO"];
+    expect(puedeAcceder("Finanzas")).toBe(false);
+  });
+
+  it("soporta auth.permisos ausente como sin permisos", () => {
+    metaPorRuta.Finanzas = { permiso: "FINANZA_VER" };
+    auth.permisos = undefined;
+    const { puedeAcceder } = useNavigation();
+
+    expect(puedeAcceder("Finanzas")).toBe(false);
+    metaPorRuta.Finanzas = { permisos: ["FINANZA_VER"] };
+    expect(puedeAcceder("Finanzas")).toBe(false);
+  });
+
+  it("evalúa meta.permisos como OR", () => {
+    metaPorRuta.Finanzas = { permisos: ["A", "B"] };
+    auth.permisos = ["B"];
+    const { puedeAcceder } = useNavigation();
+
+    expect(puedeAcceder("Finanzas")).toBe(true);
+    auth.permisos = ["C"];
+    expect(puedeAcceder("Finanzas")).toBe(false);
+  });
+
+  it("exige permiso AND (cargo OR rol) cuando la ruta declara roles/cargos", () => {
+    metaPorRuta.Finanzas = {
+      permiso: "FINANZA_VER",
+      roles: ["ADMINISTRADOR"],
+      cargos: ["ADMINISTRADOR"],
+    };
+    const { puedeAcceder } = useNavigation();
+
+    // Permiso faltante deniega aunque el rol coincida
+    auth.permisos = [];
+    expect(puedeAcceder("Finanzas")).toBe(false);
+
+    // Permiso presente pero sin rol/cargo coincidente deniega
+    metaPorRuta.Finanzas = {
+      permiso: "FINANZA_VER",
+      roles: ["SUPER_ADMIN"],
+      cargos: ["JARDINERO"],
+    };
+    auth.permisos = ["FINANZA_VER"];
+    expect(puedeAcceder("Finanzas")).toBe(false);
+
+    // Ambos presentes permite
+    metaPorRuta.Finanzas = {
+      permiso: "FINANZA_VER",
+      roles: ["ADMINISTRADOR"],
+    };
+    expect(puedeAcceder("Finanzas")).toBe(true);
   });
 });
