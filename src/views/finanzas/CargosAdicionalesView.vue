@@ -38,6 +38,8 @@ const errorCrear = ref(null);
 const errorAnular = ref(null);
 const erroresForm = ref({});
 const erroresAnular = ref({});
+const falloCrear = ref(false);
+const cargoFallidoId = ref(null);
 
 const form = ref({
   unidadId: null,
@@ -49,7 +51,16 @@ const form = ref({
   casoId: null,
 });
 const motivoAnulacion = ref("");
-const idempCrear = useIdempotencia(form);
+const huellaCrear = computed(() =>
+  JSON.stringify({
+    ...form.value,
+    fechaCargo: formatearFecha(form.value.fechaCargo),
+    fechaVencimiento: form.value.fechaVencimiento
+      ? formatearFecha(form.value.fechaVencimiento)
+      : null,
+  }),
+);
+const idempCrear = useIdempotencia(huellaCrear);
 const idempAnular = useIdempotencia(() => ({
   cargoId: cargoSeleccionado.value?.id ?? null,
   motivo: motivoAnulacion.value,
@@ -81,19 +92,23 @@ async function cargar() {
 function abrirCrear() {
   errorCrear.value = null;
   erroresForm.value = {};
-  form.value = {
-    unidadId: null,
-    categoriaId: null,
-    descripcion: "",
-    monto: null,
-    fechaCargo: new Date(),
-    fechaVencimiento: null,
-    casoId: null,
-  };
+  if (!falloCrear.value) {
+    form.value = {
+      unidadId: null,
+      categoriaId: null,
+      descripcion: "",
+      monto: null,
+      fechaCargo: new Date(),
+      fechaVencimiento: null,
+      casoId: null,
+    };
+  }
+  falloCrear.value = false;
   showCrear.value = true;
 }
 
 async function crearCargo() {
+  if (enviandoCrear.value) return;
   const cid = auth.condominioActualId;
   if (!cid) return;
   errorCrear.value = null;
@@ -109,9 +124,11 @@ async function crearCargo() {
         headers: { "Idempotency-Key": clave },
       });
     });
+    falloCrear.value = false;
     showCrear.value = false;
     await cargar();
   } catch (e) {
+    falloCrear.value = true;
     const fallback = "No se pudo crear el cargo adicional";
     errorCrear.value = leerErrorApi(e, fallback).message;
     erroresForm.value = erroresPorCampo(e);
@@ -123,11 +140,13 @@ function abrirAnular(cargo) {
   errorAnular.value = null;
   erroresAnular.value = {};
   cargoSeleccionado.value = cargo;
-  motivoAnulacion.value = "";
+  if (cargoFallidoId.value !== cargo.id) motivoAnulacion.value = "";
+  cargoFallidoId.value = null;
   showAnular.value = true;
 }
 
 async function anularCargo() {
+  if (enviandoAnular.value) return;
   const cid = auth.condominioActualId;
   const cargo = cargoSeleccionado.value;
   if (!cid || !cargo) return;
@@ -139,10 +158,12 @@ async function anularCargo() {
         headers: { "Idempotency-Key": clave },
       });
     });
+    cargoFallidoId.value = null;
     showAnular.value = false;
     cargoSeleccionado.value = null;
     await cargar();
   } catch (e) {
+    cargoFallidoId.value = cargo.id;
     const fallback = "No se pudo anular el cargo adicional";
     errorAnular.value = leerErrorApi(e, fallback).message;
     erroresAnular.value = erroresPorCampo(e);
@@ -244,7 +265,7 @@ onMounted(() => {
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo cargo adicional" modal :style="{ width: '95%', maxWidth: '500px' }">
+    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo cargo adicional" modal :closable="!enviandoCrear" :closeOnEscape="!enviandoCrear" :dismissableMask="false" :style="{ width: '95%', maxWidth: '500px' }">
       <Message v-if="errorCrear" severity="error" class="mb-3">{{ errorCrear }}</Message>
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
@@ -293,12 +314,12 @@ onMounted(() => {
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enviandoCrear" @click="showCrear = false" />
         <Button label="Guardar" :loading="enviandoCrear" :disabled="enviandoCrear" @click="crearCargo" />
       </template>
     </Dialog>
 
-    <Dialog :draggable="false" v-model:visible="showAnular" header="Anular cargo" modal :style="{ width: '95%', maxWidth: '400px' }">
+    <Dialog :draggable="false" v-model:visible="showAnular" header="Anular cargo" modal :closable="!enviandoAnular" :closeOnEscape="!enviandoAnular" :dismissableMask="false" :style="{ width: '95%', maxWidth: '400px' }">
       <Message v-if="errorAnular" severity="error" class="mb-3">{{ errorAnular }}</Message>
       <div class="flex flex-col gap-3">
         <p class="text-sm m-0">¿Estás seguro de anular este cargo?</p>
@@ -312,7 +333,7 @@ onMounted(() => {
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showAnular = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enviandoAnular" @click="showAnular = false" />
         <Button label="Anular" severity="danger" :loading="enviandoAnular" :disabled="enviandoAnular" @click="anularCargo" />
       </template>
     </Dialog>

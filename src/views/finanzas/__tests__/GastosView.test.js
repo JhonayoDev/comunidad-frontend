@@ -3,6 +3,7 @@ import { nextTick } from "vue";
 import Skeleton from "primevue/skeleton";
 import Message from "primevue/message";
 import Tag from "primevue/tag";
+import Dialog from "primevue/dialog";
 import MoneyInput from "@/components/finanzas/MoneyInput.vue";
 import GastosView from "@/views/finanzas/GastosView.vue";
 import {
@@ -234,5 +235,151 @@ describe("GastosView", () => {
     const clave1 = finanzasService.anularGasto.mock.calls[0][3].headers["Idempotency-Key"];
     const clave2 = finanzasService.anularGasto.mock.calls[1][3].headers["Idempotency-Key"];
     expect(clave2).toBe(clave1);
+  });
+
+  it("crear gasto: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.crearGasto.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(GastosView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nuevo gasto").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findAllComponents(Dialog)[0];
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(GastosView).vm.$.setupState.crearGasto();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+    expect(finanzasService.crearGasto).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("crear gasto: tras fallo, cerrar y reabrir con el mismo contenido reutiliza la clave", async () => {
+    finanzasService.crearGasto
+      .mockRejectedValueOnce(errorApi({ message: "Fallo al crear" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(GastosView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nuevo gasto").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+    expect(wrapper.text()).toContain("Fallo al crear");
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await nextTick();
+    expect(wrapper.findAllComponents(Dialog)[0].props("visible")).toBe(false);
+
+    await botonTexto(wrapper, "Nuevo gasto").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+
+    expect(finanzasService.crearGasto).toHaveBeenCalledTimes(2);
+    const clave1 = finanzasService.crearGasto.mock.calls[0][2].headers["Idempotency-Key"];
+    const clave2 = finanzasService.crearGasto.mock.calls[1][2].headers["Idempotency-Key"];
+    expect(clave2).toBe(clave1);
+  });
+
+  it("anular gasto: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    finanzasService.listarGastos.mockResolvedValue(pagina([gastoRegistrado]));
+    const diferido = crearDiferido();
+    finanzasService.anularGasto.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(GastosView);
+    await esperar();
+
+    await wrapper.find(".surface-card button").trigger("click");
+    await nextTick();
+    await wrapper.find("textarea").setValue("Error de digitación");
+    await nextTick();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findAllComponents(Dialog)[1];
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(GastosView).vm.$.setupState.anularGasto();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+    expect(finanzasService.anularGasto).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("anular gasto: tras fallo, cerrar y reabrir con el mismo contenido reutiliza la clave", async () => {
+    finanzasService.listarGastos.mockResolvedValue(pagina([gastoRegistrado]));
+    finanzasService.anularGasto
+      .mockRejectedValueOnce(errorApi({ message: "No se puede anular" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(GastosView);
+    await esperar();
+
+    await wrapper.find(".surface-card button").trigger("click");
+    await nextTick();
+    await wrapper.find("textarea").setValue("Error de digitación");
+    await nextTick();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await nextTick();
+    await wrapper.find(".surface-card button").trigger("click");
+    await nextTick();
+    expect(wrapper.find("textarea").element.value).toBe("Error de digitación");
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    expect(finanzasService.anularGasto).toHaveBeenCalledTimes(2);
+    const clave1 = finanzasService.anularGasto.mock.calls[0][3].headers["Idempotency-Key"];
+    const clave2 = finanzasService.anularGasto.mock.calls[1][3].headers["Idempotency-Key"];
+    expect(clave2).toBe(clave1);
+  });
+
+  it("anular gasto: tras un éxito la clave se regenera sin cambiar el contenido", async () => {
+    finanzasService.listarGastos.mockResolvedValue(pagina([gastoRegistrado]));
+    finanzasService.anularGasto.mockResolvedValue({ data: {} });
+    wrapper = montarVista(GastosView);
+    await esperar();
+
+    await wrapper.find(".surface-card button").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    await wrapper.find(".surface-card button").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+
+    expect(finanzasService.anularGasto).toHaveBeenCalledTimes(2);
+    const clave1 = finanzasService.anularGasto.mock.calls[0][3].headers["Idempotency-Key"];
+    const clave2 = finanzasService.anularGasto.mock.calls[1][3].headers["Idempotency-Key"];
+    expect(clave2).not.toBe(clave1);
   });
 });

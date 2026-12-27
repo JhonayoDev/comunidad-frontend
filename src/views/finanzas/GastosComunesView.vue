@@ -31,6 +31,7 @@ const showDetalle = ref(false);
 const detalle = ref(null);
 const errorCrear = ref(null);
 const erroresForm = ref({});
+const falloCrear = ref(false);
 
 const form = ref({
   periodo: "",
@@ -60,17 +61,21 @@ async function cargar() {
 function abrirCrear() {
   errorCrear.value = null;
   erroresForm.value = {};
-  const ahora = new Date();
-  const mes = String(ahora.getMonth() + 1).padStart(2, "0");
-  form.value = {
-    periodo: `${ahora.getFullYear()}-${mes}`,
-    fechaVencimiento: new Date(ahora.getFullYear(), ahora.getMonth() + 1, 10),
-    montoBase: null,
-  };
+  if (!falloCrear.value) {
+    const ahora = new Date();
+    const mes = String(ahora.getMonth() + 1).padStart(2, "0");
+    form.value = {
+      periodo: `${ahora.getFullYear()}-${mes}`,
+      fechaVencimiento: new Date(ahora.getFullYear(), ahora.getMonth() + 1, 10),
+      montoBase: null,
+    };
+  }
+  falloCrear.value = false;
   showCrear.value = true;
 }
 
 async function crearPeriodo() {
+  if (enviando.value) return;
   const cid = auth.condominioActualId;
   if (!cid) return;
   errorCrear.value = null;
@@ -89,9 +94,11 @@ async function crearPeriodo() {
         { headers: { "Idempotency-Key": clave } },
       );
     });
+    falloCrear.value = false;
     showCrear.value = false;
     await cargar();
   } catch (e) {
+    falloCrear.value = true;
     const fallback = "No se pudo crear el periodo";
     errorCrear.value = leerErrorApi(e, fallback).message;
     erroresForm.value = erroresPorCampo(e);
@@ -183,7 +190,7 @@ onMounted(cargar);
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo periodo" modal :style="{ width: '95%', maxWidth: '400px' }">
+    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo periodo" modal :closable="!enviando" :closeOnEscape="!enviando" :dismissableMask="false" :style="{ width: '95%', maxWidth: '400px' }">
       <Message v-if="errorCrear" severity="error" class="mb-3">{{ errorCrear }}</Message>
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
@@ -203,7 +210,7 @@ onMounted(cargar);
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enviando" @click="showCrear = false" />
         <Button label="Crear" :loading="enviando" :disabled="enviando" @click="crearPeriodo" />
       </template>
     </Dialog>

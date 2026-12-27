@@ -22,12 +22,24 @@ export function useIdempotencia(huella) {
   const enCurso = ref(false);
   let promesaEnCurso = null;
 
+  /**
+   * Regenera la clave de idempotencia.
+   * No hace nada mientras hay una ejecución en curso (`enCurso`) para no
+   * generar una clave nueva mientras la petición anterior sigue en vuelo.
+   */
   function reiniciar() {
+    if (enCurso.value) return;
     clave.value = generarClave();
   }
 
   if (huella !== undefined) {
-    watch(huella, reiniciar, { deep: true, flush: "sync" });
+    watch(
+      huella,
+      () => {
+        clave.value = generarClave();
+      },
+      { deep: true, flush: "sync" },
+    );
   }
 
   function ejecutar(fn) {

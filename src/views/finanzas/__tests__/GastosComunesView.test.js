@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { nextTick } from "vue";
 import Card from "primevue/card";
 import Message from "primevue/message";
+import Dialog from "primevue/dialog";
 import GastosComunesView from "@/views/finanzas/GastosComunesView.vue";
 import MoneyInput from "@/components/finanzas/MoneyInput.vue";
 import { finanzasService } from "@/services/finanzasService";
@@ -180,5 +182,65 @@ describe("GastosComunesView", () => {
     expect(finanzasService.crearGastoComun).toHaveBeenCalledTimes(3);
     const clave3 = finanzasService.crearGastoComun.mock.calls[2][2].headers["Idempotency-Key"];
     expect(clave3).not.toBe(clave1);
+  });
+
+  it("crear periodo: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.crearGastoComun.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(GastosComunesView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nuevo periodo").trigger("click");
+    await esperar();
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findAllComponents(Dialog)[0];
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(GastosComunesView).vm.$.setupState.crearPeriodo();
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+    expect(finanzasService.crearGastoComun).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("crear periodo: tras fallo, cerrar y reabrir con el mismo contenido reutiliza la clave", async () => {
+    finanzasService.crearGastoComun
+      .mockRejectedValueOnce(errorApi({ message: "Periodo inválido" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(GastosComunesView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nuevo periodo").trigger("click");
+    await esperar();
+    wrapper.findComponent(MoneyInput).vm.$emit("update:modelValue", 50000);
+    await esperar();
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await esperar();
+    await botonTexto(wrapper, "Nuevo periodo").trigger("click");
+    await esperar();
+    expect(wrapper.findComponent(MoneyInput).props("modelValue")).toBe(50000);
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+
+    expect(finanzasService.crearGastoComun).toHaveBeenCalledTimes(2);
+    const clave1 = finanzasService.crearGastoComun.mock.calls[0][2].headers["Idempotency-Key"];
+    const clave2 = finanzasService.crearGastoComun.mock.calls[1][2].headers["Idempotency-Key"];
+    expect(clave2).toBe(clave1);
   });
 });

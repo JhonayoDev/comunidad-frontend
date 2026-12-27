@@ -47,6 +47,7 @@ const cargosDisponibles = ref([]);
 const cuotasSeleccionadas = ref([]);
 const cargosSeleccionados = ref([]);
 const cargandoDeudas = ref(false);
+const falloCrear = ref(false);
 
 const form = ref({
   unidadId: null,
@@ -70,7 +71,7 @@ const totalCalculado = computed(() => {
 });
 
 const idempPago = useIdempotencia(() => ({
-  form: form.value,
+  form: { ...form.value, fechaPago: formatearFecha(form.value.fechaPago) },
   cuotas: [...cuotasSeleccionadas.value],
   cargos: [...cargosSeleccionados.value],
 }));
@@ -162,20 +163,23 @@ function abrirCrear() {
   errorAccion.value = null;
   erroresForm.value = {};
   errorDeudas.value = null;
-  form.value = {
-    unidadId: null,
-    cuentaDestinoId: null,
-    monto: null,
-    fechaPago: new Date(),
-    numeroOperacion: "",
-    bancoOrigen: "",
-    comprobanteUrl: "",
-    observacion: "",
-  };
-  cuotasDisponibles.value = [];
-  cargosDisponibles.value = [];
-  cuotasSeleccionadas.value = [];
-  cargosSeleccionados.value = [];
+  if (!falloCrear.value) {
+    form.value = {
+      unidadId: null,
+      cuentaDestinoId: null,
+      monto: null,
+      fechaPago: new Date(),
+      numeroOperacion: "",
+      bancoOrigen: "",
+      comprobanteUrl: "",
+      observacion: "",
+    };
+    cuotasDisponibles.value = [];
+    cargosDisponibles.value = [];
+    cuotasSeleccionadas.value = [];
+    cargosSeleccionados.value = [];
+  }
+  falloCrear.value = false;
   showCrear.value = true;
 }
 
@@ -188,6 +192,7 @@ function formatearFecha(d) {
 }
 
 async function crearPago() {
+  if (enviando.value) return;
   const cid = auth.condominioActualId;
   if (!cid) return;
   if (!cuotasSeleccionadas.value.length && !cargosSeleccionados.value.length) {
@@ -209,9 +214,11 @@ async function crearPago() {
         { headers: { "Idempotency-Key": clave } },
       );
     });
+    falloCrear.value = false;
     showCrear.value = false;
     await cargar();
   } catch (e) {
+    falloCrear.value = true;
     const fallback = "No se pudo registrar el pago";
     errorAccion.value = leerErrorApi(e, fallback).message;
     erroresForm.value = erroresPorCampo(e);
@@ -322,7 +329,7 @@ onMounted(() => {
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showCrear" header="Registrar pago" modal :style="{ width: '95%', maxWidth: '560px' }">
+    <Dialog :draggable="false" v-model:visible="showCrear" header="Registrar pago" modal :closable="!enviando" :closeOnEscape="!enviando" :dismissableMask="false" :style="{ width: '95%', maxWidth: '560px' }">
       <Message v-if="errorAccion" severity="error" class="mb-3">{{ errorAccion }}</Message>
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
@@ -441,7 +448,7 @@ onMounted(() => {
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enviando" @click="showCrear = false" />
         <Button
           label="Registrar pago"
           :loading="enviando"

@@ -53,18 +53,17 @@ const form = ref({
 });
 
 const motivoAnulacion = ref("");
-const huellaCrear = computed(() => JSON.stringify(form.value));
+const falloCrear = ref(false);
+const gastoFallidoId = ref(null);
+const huellaCrear = computed(() =>
+  JSON.stringify({
+    ...form.value,
+    fechaGasto: formatearFecha(form.value.fechaGasto),
+  }),
+);
 const huellaAnular = computed(() => motivoAnulacion.value);
-const {
-  enCurso: enCursoCrear,
-  ejecutar: ejecutarCrear,
-  reiniciar: reiniciarCrear,
-} = useIdempotencia(huellaCrear);
-const {
-  enCurso: enCursoAnular,
-  ejecutar: ejecutarAnular,
-  reiniciar: reiniciarAnular,
-} = useIdempotencia(huellaAnular);
+const { enCurso: enCursoCrear, ejecutar: ejecutarCrear } = useIdempotencia(huellaCrear);
+const { enCurso: enCursoAnular, ejecutar: ejecutarAnular } = useIdempotencia(huellaAnular);
 
 function limpiarErrores() {
   erroresCampo.value = {};
@@ -125,22 +124,25 @@ function formatearFecha(d) {
 
 function abrirCrear() {
   limpiarErrores();
-  form.value = {
-    categoriaId: null,
-    cuentaOrigenId: null,
-    descripcion: "",
-    monto: null,
-    fechaGasto: new Date(),
-    proveedorTexto: "",
-    numeroDocumento: "",
-    documentoUrl: "",
-    casoId: null,
-  };
-  reiniciarCrear();
+  if (!falloCrear.value) {
+    form.value = {
+      categoriaId: null,
+      cuentaOrigenId: null,
+      descripcion: "",
+      monto: null,
+      fechaGasto: new Date(),
+      proveedorTexto: "",
+      numeroDocumento: "",
+      documentoUrl: "",
+      casoId: null,
+    };
+  }
+  falloCrear.value = false;
   showCrear.value = true;
 }
 
 async function crearGasto() {
+  if (enCursoCrear.value) return;
   const cid = auth.condominioActualId;
   if (!cid) return;
   limpiarErrores();
@@ -154,10 +156,12 @@ async function crearGasto() {
         headers: { "Idempotency-Key": clave },
       });
     });
+    falloCrear.value = false;
     showCrear.value = false;
     limpiarErrores();
     await cargar();
   } catch (e) {
+    falloCrear.value = true;
     erroresCampo.value = erroresPorCampo(e);
     mostrarError(e, "No se pudo crear el gasto");
   }
@@ -166,12 +170,13 @@ async function crearGasto() {
 function abrirAnular(gasto) {
   limpiarErrores();
   gastoSeleccionado.value = gasto;
-  motivoAnulacion.value = "";
-  reiniciarAnular();
+  if (gastoFallidoId.value !== gasto.id) motivoAnulacion.value = "";
+  gastoFallidoId.value = null;
   showAnular.value = true;
 }
 
 async function anularGasto() {
+  if (enCursoAnular.value) return;
   const cid = auth.condominioActualId;
   if (!cid || !gastoSeleccionado.value) return;
   limpiarErrores();
@@ -184,11 +189,13 @@ async function anularGasto() {
         { headers: { "Idempotency-Key": clave } },
       );
     });
+    gastoFallidoId.value = null;
     showAnular.value = false;
     gastoSeleccionado.value = null;
     limpiarErrores();
     await cargar();
   } catch (e) {
+    gastoFallidoId.value = gastoSeleccionado.value?.id ?? null;
     erroresCampo.value = erroresPorCampo(e);
     mostrarError(e, "No se pudo anular el gasto");
   }
@@ -297,7 +304,7 @@ onMounted(() => {
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo gasto" modal :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
+    <Dialog :draggable="false" v-model:visible="showCrear" header="Nuevo gasto" modal :closable="!enCursoCrear" :closeOnEscape="!enCursoCrear" :dismissableMask="false" :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Categoría</label>
@@ -343,12 +350,12 @@ onMounted(() => {
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enCursoCrear" @click="showCrear = false" />
         <Button label="Guardar" :loading="enCursoCrear" :disabled="enCursoCrear" @click="crearGasto" />
       </template>
     </Dialog>
 
-    <Dialog :draggable="false" v-model:visible="showAnular" header="Anular gasto" modal :style="{ width: '95%', maxWidth: '400px' }" @hide="limpiarErrores">
+    <Dialog :draggable="false" v-model:visible="showAnular" header="Anular gasto" modal :closable="!enCursoAnular" :closeOnEscape="!enCursoAnular" :dismissableMask="false" :style="{ width: '95%', maxWidth: '400px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <p class="text-sm m-0">¿Estás seguro de anular este gasto?</p>
         <p class="text-sm text-text-muted m-0">{{ gastoSeleccionado?.descripcion }}</p>
@@ -358,7 +365,7 @@ onMounted(() => {
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showAnular = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enCursoAnular" @click="showAnular = false" />
         <Button label="Anular" severity="danger" :loading="enCursoAnular" :disabled="enCursoAnular" @click="anularGasto" />
       </template>
     </Dialog>

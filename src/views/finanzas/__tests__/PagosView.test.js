@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { nextTick } from "vue";
 import Message from "primevue/message";
 import Select from "primevue/select";
 import Textarea from "primevue/textarea";
+import Dialog from "primevue/dialog";
 import PagosView from "@/views/finanzas/PagosView.vue";
 import { finanzasService } from "@/services/finanzasService";
 import { formatearCLP } from "@/utils/moneda";
@@ -223,5 +225,62 @@ describe("PagosView", () => {
     expect(finanzasService.crearPago).toHaveBeenCalledTimes(4);
     const clave4 = finanzasService.crearPago.mock.calls[3][2].headers["Idempotency-Key"];
     expect(clave4).not.toBe(clave3);
+  });
+
+  it("registrar pago: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.crearPago.mockReturnValueOnce(diferido.promesa);
+    wrapper = montarVista(PagosView);
+    await esperar();
+
+    await prepararPagoConDeudas();
+    await botonesRegistrarPago()[1].trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findComponent(Dialog);
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(PagosView).vm.$.setupState.crearPago();
+    await botonesRegistrarPago()[1].trigger("click");
+    await esperar();
+    expect(finanzasService.crearPago).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("registrar pago: tras fallo, cerrar y reabrir con el mismo contenido reutiliza la clave", async () => {
+    finanzasService.crearPago
+      .mockRejectedValueOnce(errorApi({ message: "Pago rechazado" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(PagosView);
+    await esperar();
+
+    await prepararPagoConDeudas();
+    await botonesRegistrarPago()[1].trigger("click");
+    await esperar();
+    expect(wrapper.text()).toContain("Pago rechazado");
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await esperar();
+    await botonTexto(wrapper, "Registrar pago").trigger("click");
+    await esperar();
+    expect(wrapper.text()).toContain("Total seleccionado");
+    await botonesRegistrarPago()[1].trigger("click");
+    await esperar();
+
+    expect(finanzasService.crearPago).toHaveBeenCalledTimes(2);
+    const clave1 = finanzasService.crearPago.mock.calls[0][2].headers["Idempotency-Key"];
+    const clave2 = finanzasService.crearPago.mock.calls[1][2].headers["Idempotency-Key"];
+    expect(clave2).toBe(clave1);
   });
 });

@@ -3,6 +3,7 @@ import { nextTick } from "vue";
 import Skeleton from "primevue/skeleton";
 import Message from "primevue/message";
 import InputText from "primevue/inputtext";
+import Dialog from "primevue/dialog";
 import CategoriasView from "@/views/finanzas/CategoriasView.vue";
 import {
   montarVista,
@@ -178,5 +179,63 @@ describe("CategoriasView", () => {
 
     expect(wrapper.text()).toContain("Categoría en uso");
     expect(finanzasService.eliminarCategoria.mock.calls[0]).toHaveLength(2);
+  });
+
+  it("crear categoría: con la petición en vuelo bloquea cierre, Cancelar y reenvío", async () => {
+    const diferido = crearDiferido();
+    finanzasService.crearCategoria.mockReturnValue(diferido.promesa);
+    wrapper = montarVista(CategoriasView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nueva categoría").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+
+    const dialogo = wrapper.findComponent(Dialog);
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = botonTexto(wrapper, "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    await wrapper.findComponent(CategoriasView).vm.$.setupState.crearCategoria();
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+    expect(finanzasService.crearCategoria).toHaveBeenCalledTimes(1);
+
+    diferido.resolver({ data: {} });
+    await esperar();
+    expect(dialogo.props("visible")).toBe(false);
+  });
+
+  it("crear categoría: tras fallo, cerrar y reabrir conserva el contenido y permite reintentar", async () => {
+    finanzasService.crearCategoria
+      .mockRejectedValueOnce(errorApi({ message: "Categoría inválida" }))
+      .mockResolvedValueOnce({ data: {} });
+    wrapper = montarVista(CategoriasView);
+    await esperar();
+
+    await botonTexto(wrapper, "Nueva categoría").trigger("click");
+    await nextTick();
+    await wrapper.findComponent(InputText).setValue("Luz");
+    await nextTick();
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+
+    await botonTexto(wrapper, "Cancelar").trigger("click");
+    await nextTick();
+    await botonTexto(wrapper, "Nueva categoría").trigger("click");
+    await nextTick();
+    expect(wrapper.findComponent(InputText).props("modelValue")).toBe("Luz");
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+
+    expect(finanzasService.crearCategoria).toHaveBeenCalledTimes(2);
+    expect(finanzasService.crearCategoria.mock.calls[1][1]).toMatchObject({ nombre: "Luz" });
   });
 });

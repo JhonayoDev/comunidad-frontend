@@ -34,6 +34,7 @@ const plantillaEditandoId = ref(null);
 const enviando = ref(false);
 const eliminandoId = ref(null);
 const erroresCampo = ref({});
+const falloCrear = ref(false);
 
 const form = ref({
   nombre: "",
@@ -73,13 +74,17 @@ function limpiarErrores() {
 function abrirCrear() {
   limpiarErrores();
   editando.value = false;
-  form.value = { nombre: "", categoriaId: null, cuentaOrigenId: null, descripcionBase: "", montoSugerido: null, proveedorTexto: "" };
+  if (!falloCrear.value) {
+    form.value = { nombre: "", categoriaId: null, cuentaOrigenId: null, descripcionBase: "", montoSugerido: null, proveedorTexto: "" };
+  }
+  falloCrear.value = false;
   showDialog.value = true;
 }
 
 function abrirEditar(p) {
   limpiarErrores();
   editando.value = true;
+  falloCrear.value = false;
   plantillaEditandoId.value = p.id;
   form.value = {
     nombre: p.nombre,
@@ -93,6 +98,7 @@ function abrirEditar(p) {
 }
 
 async function guardar() {
+  if (enviando.value) return;
   const cid = auth.condominioActualId;
   if (!cid) return;
   limpiarErrores();
@@ -103,10 +109,12 @@ async function guardar() {
     } else {
       await finanzasService.crearPlantilla(cid, form.value);
     }
+    falloCrear.value = false;
     showDialog.value = false;
     limpiarErrores();
     await cargar();
   } catch (e) {
+    falloCrear.value = !editando.value;
     erroresCampo.value = erroresPorCampo(e);
     mostrarError(e, "No se pudo guardar la plantilla");
   } finally {
@@ -191,7 +199,7 @@ onMounted(cargar);
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar plantilla' : 'Nueva plantilla'" modal :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
+    <Dialog :draggable="false" v-model:visible="showDialog" :header="editando ? 'Editar plantilla' : 'Nueva plantilla'" modal :closable="!enviando" :closeOnEscape="!enviando" :dismissableMask="false" :style="{ width: '95%', maxWidth: '500px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm">Nombre</label>
@@ -219,7 +227,7 @@ onMounted(cargar);
         </div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showDialog = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enviando" @click="showDialog = false" />
         <Button label="Guardar" :loading="enviando" :disabled="enviando" @click="guardar" />
       </template>
     </Dialog>

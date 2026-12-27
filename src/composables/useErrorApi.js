@@ -17,7 +17,7 @@ export function useErrorApi() {
     ) {
       detalle = `${detalle} · Ref: ${leido.requestId}`;
     }
-    toast.add({ severity: "error", summary: "Error", detail: detalle });
+    toast.add({ severity: "error", summary: "Error", detail: detalle, life: 8000 });
   }
 
   function erroresPorCampo(error) {

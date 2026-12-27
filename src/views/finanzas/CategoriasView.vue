@@ -28,6 +28,7 @@ const showCrear = ref(false);
 const enviando = ref(false);
 const eliminandoId = ref(null);
 const erroresCampo = ref({});
+const falloCrear = ref(false);
 const filtroTipo = ref(null);
 
 const form = ref({ nombre: "", tipo: "EGRESO", descripcion: "" });
@@ -61,21 +62,27 @@ function limpiarErrores() {
 
 function abrirCrear() {
   limpiarErrores();
-  form.value = { nombre: "", tipo: "EGRESO", descripcion: "" };
+  if (!falloCrear.value) {
+    form.value = { nombre: "", tipo: "EGRESO", descripcion: "" };
+  }
+  falloCrear.value = false;
   showCrear.value = true;
 }
 
 async function crearCategoria() {
+  if (enviando.value) return;
   const cid = auth.condominioActualId;
   if (!cid) return;
   limpiarErrores();
   enviando.value = true;
   try {
     await finanzasService.crearCategoria(cid, form.value);
+    falloCrear.value = false;
     showCrear.value = false;
     limpiarErrores();
     await cargar();
   } catch (e) {
+    falloCrear.value = true;
     erroresCampo.value = erroresPorCampo(e);
     mostrarError(e, "No se pudo crear la categoría");
   } finally {
@@ -148,14 +155,14 @@ onMounted(cargar);
       </div>
     </template>
 
-    <Dialog :draggable="false" v-model:visible="showCrear" header="Nueva categoría" modal :style="{ width: '95%', maxWidth: '400px' }" @hide="limpiarErrores">
+    <Dialog :draggable="false" v-model:visible="showCrear" header="Nueva categoría" modal :closable="!enviando" :closeOnEscape="!enviando" :dismissableMask="false" :style="{ width: '95%', maxWidth: '400px' }" @hide="limpiarErrores">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1"><label class="text-sm">Nombre</label><InputText v-model="form.nombre" :invalid="!!erroresCampo.nombre" /></div>
         <div class="flex flex-col gap-1"><label class="text-sm">Tipo</label><Select v-model="form.tipo" :options="tiposMovimiento" optionLabel="label" optionValue="value" :invalid="!!erroresCampo.tipo" /></div>
         <div class="flex flex-col gap-1"><label class="text-sm">Descripción</label><Textarea v-model="form.descripcion" rows="2" placeholder="Opcional" :invalid="!!erroresCampo.descripcion" /></div>
       </div>
       <template #footer>
-        <Button severity="secondary" label="Cancelar" @click="showCrear = false" />
+        <Button severity="secondary" label="Cancelar" :disabled="enviando" @click="showCrear = false" />
         <Button label="Crear" :loading="enviando" :disabled="enviando" @click="crearCategoria" />
       </template>
     </Dialog>
