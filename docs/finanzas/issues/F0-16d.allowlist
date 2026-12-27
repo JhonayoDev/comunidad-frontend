@@ -1,0 +1,5 @@
+src/router/index.js
+src/composables/useNavigation.js
+src/composables/__tests__/useNavigation.test.js
+src/router/__tests__/navigationGuard.test.js
+src/stores/__tests__/authStore.contextos.test.js

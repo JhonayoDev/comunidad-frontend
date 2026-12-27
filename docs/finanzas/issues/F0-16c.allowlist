@@ -1,0 +1,5 @@
+src/stores/authStore.js
+src/stores/__tests__/authStore.permisos.test.js
+src/stores/__tests__/authStore.contextos.test.js
+src/router/index.js
+src/router/__tests__/navigationGuard.test.js
