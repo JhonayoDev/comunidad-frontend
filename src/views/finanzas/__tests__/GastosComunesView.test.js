@@ -141,6 +141,9 @@ describe("GastosComunesView", () => {
     expect(typeof clave1).toBe("string");
     expect(clave1.length).toBeGreaterThan(0);
     expect(botonTexto(wrapper, "Crear").attributes("disabled")).toBeDefined();
+    await botonTexto(wrapper, "Crear").trigger("click");
+    await esperar();
+    expect(finanzasService.crearGastoComun).toHaveBeenCalledTimes(1);
 
     primera.rechazar(
       errorApi({
@@ -168,7 +171,7 @@ describe("GastosComunesView", () => {
 
     await botonTexto(wrapper, "Nuevo periodo").trigger("click");
     await esperar();
-    wrapper.findComponent(MoneyInput).vm.$emit("update:modelValue", 60000);
+    wrapper.findComponent(MoneyInput).vm.$emit("update:modelValue", 50000);
     await esperar();
     finanzasService.crearGastoComun.mockResolvedValueOnce({ data: {} });
     await botonTexto(wrapper, "Crear").trigger("click");

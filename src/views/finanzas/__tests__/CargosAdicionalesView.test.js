@@ -119,6 +119,9 @@ describe("CargosAdicionalesView", () => {
     expect(typeof clave1).toBe("string");
     expect(clave1.length).toBeGreaterThan(0);
     expect(botonTexto(wrapper, "Guardar").attributes("disabled")).toBeDefined();
+    await botonTexto(wrapper, "Guardar").trigger("click");
+    await esperar();
+    expect(finanzasService.crearCargoAdicional).toHaveBeenCalledTimes(1);
 
     primera.rechazar(
       errorApi({
@@ -144,7 +147,7 @@ describe("CargosAdicionalesView", () => {
 
     await botonTexto(wrapper, "Nuevo cargo").trigger("click");
     await esperar();
-    wrapper.findComponent(MoneyInput).vm.$emit("update:modelValue", 15000);
+    wrapper.findComponent(MoneyInput).vm.$emit("update:modelValue", 12000);
     await esperar();
     finanzasService.crearCargoAdicional.mockResolvedValueOnce({ data: {} });
     await botonTexto(wrapper, "Guardar").trigger("click");
@@ -176,6 +179,9 @@ describe("CargosAdicionalesView", () => {
     expect(typeof clave1).toBe("string");
     expect(clave1.length).toBeGreaterThan(0);
     expect(botonTexto(wrapper, "Anular").attributes("disabled")).toBeDefined();
+    await botonTexto(wrapper, "Anular").trigger("click");
+    await esperar();
+    expect(finanzasService.anularCargoAdicional).toHaveBeenCalledTimes(1);
 
     primera.rechazar(errorApi({ message: "No se pudo anular el cargo" }));
     await esperar();
@@ -193,7 +199,7 @@ describe("CargosAdicionalesView", () => {
 
     await botonAnular().trigger("click");
     await esperar();
-    wrapper.findComponent(Textarea).vm.$emit("update:modelValue", "Otro motivo");
+    wrapper.findComponent(Textarea).vm.$emit("update:modelValue", "Cobro duplicado");
     await esperar();
     finanzasService.anularCargoAdicional.mockResolvedValueOnce({ data: {} });
     await botonTexto(wrapper, "Anular").trigger("click");

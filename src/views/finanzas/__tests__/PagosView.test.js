@@ -178,6 +178,9 @@ describe("PagosView", () => {
     expect(typeof clave1).toBe("string");
     expect(clave1.length).toBeGreaterThan(0);
     expect(botonesRegistrarPago()[1].attributes("disabled")).toBeDefined();
+    await botonesRegistrarPago()[1].trigger("click");
+    await esperar();
+    expect(finanzasService.crearPago).toHaveBeenCalledTimes(1);
 
     primera.rechazar(
       errorApi({
@@ -210,5 +213,15 @@ describe("PagosView", () => {
     expect(finanzasService.crearPago).toHaveBeenCalledTimes(3);
     const clave3 = finanzasService.crearPago.mock.calls[2][2].headers["Idempotency-Key"];
     expect(clave3).not.toBe(clave1);
+
+    await prepararPagoConDeudas();
+    wrapper.findComponent(Textarea).vm.$emit("update:modelValue", "Otra observación");
+    await esperar();
+    finanzasService.crearPago.mockResolvedValueOnce({ data: {} });
+    await botonesRegistrarPago()[1].trigger("click");
+    await esperar();
+    expect(finanzasService.crearPago).toHaveBeenCalledTimes(4);
+    const clave4 = finanzasService.crearPago.mock.calls[3][2].headers["Idempotency-Key"];
+    expect(clave4).not.toBe(clave3);
   });
 });
