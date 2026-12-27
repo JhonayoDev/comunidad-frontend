@@ -29,6 +29,7 @@
 - F0-15d: las 4 vistas con idempotencia conservan el formulario fallido al reabrir; huellas de fecha normalizadas a `YYYY-MM-DD` para no regenerar clave por milisegundos.
 
 ## Deuda o hallazgos para otro issue
+- Guard del router (`src/router/index.js:649-683`) debe reutilizar `cumplePermisoRuta` (`src/utils/permisosRuta.js`) en un issue posterior (F0-16a no lo modifica).
 - Despliegue: solo frontend; `develop` no debe desplegarse a entornos con cobros reales antes de las imputaciones de la Fase 1 (ver ESTADO.md del backend).
 
 ## Comandos útiles verificados
@@ -36,5 +37,4 @@
 - `scripts/verificar-finanzas.sh --issue F0-15d --tests src/composables/__tests__/useIdempotencia.test.js,src/composables/__tests__/useErrorApi.test.js,src/views/finanzas/__tests__`
 
 ## Notas de handoff (máx. 10 líneas)
-- F0-15d en revisión (PR contra `develop`); `scripts/verificar-finanzas.sh --issue F0-15d --tests ...` en PASS, 21 tests nuevos, `pnpm build` OK.
-- Tests de vista: 7 vistas en `src/views/finanzas/__tests__/` con `_helpers.js` y `vi.mock("@/services/finanzasService")`.
+- F0-16a: `cumplePermisoRuta` en `src/utils/permisosRuta.js` usado por `puedeAcceder`; guard del router sin tocar (deuda arriba); `verificar-finanzas.sh` PASS, `pnpm build` OK; tests de vista en `src/views/finanzas/__tests__/`.

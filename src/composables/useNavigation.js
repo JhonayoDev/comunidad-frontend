@@ -1,6 +1,7 @@
 import { computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/authStore";
+import { cumplePermisoRuta } from "@/utils/permisosRuta";
 
 const NAV_ITEMS_BY_ROLE = {
   SUPER_ADMIN: [
@@ -237,6 +238,7 @@ export function useNavigation() {
     const rCargos = resolved.meta?.cargos;
     const necesitaRol = rRoles?.length > 0;
     const necesitaCargo = rCargos?.length > 0;
+    if (!cumplePermisoRuta(resolved.meta, auth.permisos)) return false;
     if (!necesitaRol && !necesitaCargo) return true;
     const userRoles = auth.user?.roles || [];
     const rolesContextualesUsuario = [
