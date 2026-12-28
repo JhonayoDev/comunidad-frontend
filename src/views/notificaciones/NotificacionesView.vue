@@ -2,6 +2,8 @@
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useNotificaciones } from "@/composables/useNotificaciones";
+import { useNavegacionNotificacion } from "@/composables/useNavegacionNotificacion";
+import { resolverRutaNotificacion } from "@/utils/navegacionNotificaciones";
 import Card from "primevue/card";
 import Button from "primevue/button";
 import Badge from "primevue/badge";
@@ -15,6 +17,7 @@ const {
 } = useNotificaciones();
 
 const router = useRouter();
+const { navegarNotificacion } = useNavegacionNotificacion();
 
 const expandedId = ref(null);
 const pagina = ref(0);
@@ -79,9 +82,13 @@ function alCambiarPagina(event) {
 
 function handleMarcarLeida(n) {
   if (!n.leido) {
-    marcarLeida(n);
+    Promise.resolve(marcarLeida(n)).catch(() => {});
   }
-  toggleExpand(n.id);
+  if (resolverRutaNotificacion(n.ruta) === "/notificaciones") {
+    toggleExpand(n.id);
+    return;
+  }
+  navegarNotificacion({ ruta: n.ruta });
 }
 </script>
 

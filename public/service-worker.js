@@ -28,25 +28,7 @@
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
-/**
- * Mapa de TipoRecurso (enum del backend) a ruta del frontend.
- * Cuando el usuario toca la notificación, el SW abre esta ruta
- * pasando el condominioId y el recursoId del payload.
- *
- * Sincronizar con TipoRecurso.java si se agregan nuevos valores.
- */
-const RUTAS_POR_RECURSO = {
-  ENCOMIENDA: "/encomiendas",
-  VISITA: "/accesos",
-  GASTO_COMUN: "/gastos-comunes",
-  PAGO: "/finanzas",
-  RECLAMO: "/casos",
-  RESERVA: "/reservas",
-  COMUNICADO: "/anuncios",
-  DOCUMENTO: "/documentos",
-  NONE: "/notificaciones",
-};
-
+const RUTA_NOTIFICACION_DEFAULT = "/notificaciones";
 const ICON_DEFAULT = "/icons/icon-192x192.png";
 const BADGE_ICON = "/icons/badge-72x72.png";
 const NOTIF_TAG_BASE = "Briku-notif";
@@ -75,8 +57,10 @@ self.addEventListener("activate", (event) => {
  *   "tipoRecurso":    "ENCOMIENDA",
  *   "recursoId":      "uuid-del-recurso",
  *   "condominioId":   "uuid-del-condominio",
- *   "notificacionId": "uuid-de-la-notificacion"
+ *   "notificacionId": "uuid-de-la-notificacion",
+ *   "ruta":           "/mis-deudas"
  * }
+ * El SW no valida `ruta`: la app la valida contra la lista blanca.
  */
 self.addEventListener("push", (event) => {
   if (!event.data) {
@@ -96,9 +80,9 @@ self.addEventListener("push", (event) => {
     titulo,
     cuerpo,
     tipoRecurso,
-    recursoId,
     condominioId,
     notificacionId,
+    ruta,
   } = payload;
 
   const opciones = {
@@ -110,8 +94,8 @@ self.addEventListener("push", (event) => {
     tag: `${NOTIF_TAG_BASE}-${tipoRecurso ?? "NONE"}`,
     // renotify: true → reproducir sonido/vibración aunque el tag ya exista.
     renotify: true,
-    // data se pasa al evento notificationclick para construir la ruta.
-    data: { tipoRecurso, recursoId, condominioId, notificacionId },
+    // data se pasa al evento notificationclick para reenviar ruta y condominio.
+    data: { ruta, condominioId, notificacionId },
     // vibrate: patrón de vibración en ms [vibrar, pausa, vibrar]
     vibrate: [200, 100, 200],
     // requireInteraction: false → la notificación se descarta automáticamente en desktop.
@@ -135,9 +119,9 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const { tipoRecurso, recursoId, condominioId, notificacionId } =
+  const { ruta, condominioId, notificacionId } =
     event.notification.data ?? {};
-  const url = construirUrl(tipoRecurso, recursoId, condominioId);
+  const rutaFinal = ruta || RUTA_NOTIFICACION_DEFAULT;
 
   event.waitUntil(
     self.clients
@@ -153,13 +137,18 @@ self.addEventListener("notificationclick", (event) => {
           return clienteExistente.focus().then((cliente) => {
             cliente.postMessage({
               tipo: "NAVEGAR",
-              url,
+              ruta: rutaFinal,
+              condominioId,
               notificacionId,
             });
           });
         }
 
-        // No hay pestaña abierta → abrir la app en la ruta correcta
+        // No hay pestaña abierta → abrir la app con los params de la notificación
+        let url = `${self.location.origin}/?notifRuta=${encodeURIComponent(rutaFinal)}`;
+        if (condominioId) {
+          url += `&notifCondominioId=${encodeURIComponent(condominioId)}`;
+        }
         return self.clients.openWindow(url);
       }),
   );
@@ -207,22 +196,6 @@ self.addEventListener("pushsubscriptionchange", (event) => {
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/**
- * Construye la URL de destino cuando el usuario toca la notificación.
- * Formato: /condominios/{condominioId}/{ruta}/{recursoId}
- * Si no hay recursoId, navega al listado del tipo de recurso.
- */
-function construirUrl(tipoRecurso, recursoId, condominioId) {
-  const base = self.location.origin;
-  const ruta = RUTAS_POR_RECURSO[tipoRecurso] ?? RUTAS_POR_RECURSO.NONE;
-  const prefix = condominioId ? `/condominios/${condominioId}` : "";
-
-  if (recursoId && tipoRecurso !== "NONE") {
-    return `${base}${prefix}${ruta}/${recursoId}`;
-  }
-  return `${base}${prefix}${ruta}`;
-}
 
 /**
  * Lee el access token desde IndexedDB (la única API de storage disponible en SW).

@@ -250,7 +250,8 @@ function manejarMensajeSW(event) {
     window.dispatchEvent(
       new CustomEvent("Briku:navegar", {
         detail: {
-          url: event.data.url,
+          ruta: event.data.ruta,
+          condominioId: event.data.condominioId,
           notificacionId: event.data.notificacionId,
         },
       }),

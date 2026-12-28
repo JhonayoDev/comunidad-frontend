@@ -275,7 +275,7 @@ export const useAuthStore = defineStore("auth", () => {
 
   function seleccionarCondominio(id) {
     const encontrado = condominios.value.find((c) => c.id === id);
-    if (!encontrado) return;
+    if (!encontrado) return Promise.resolve(false);
     if (condominioActualId.value !== id) permisosCargadosPara = null;
     condominioActual.value = encontrado;
     // Portal inicial: si hay participación residencial el usuario entra como
@@ -292,12 +292,14 @@ export const useAuthStore = defineStore("auth", () => {
     });
     localStorage.setItem("condominioActual", JSON.stringify(encontrado));
 
-    fetchPermisos(encontrado.id);
+    const permisosPromesa = asegurarPermisos(encontrado.id);
 
     // Re-inicializar push con el nuevo condominio si ya hay sesión activa
     if (accessToken.value && encontrado?.id) {
       push.inicializar(encontrado.id);
     }
+
+    return permisosPromesa;
   }
 
   async function logout() {

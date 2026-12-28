@@ -80,10 +80,12 @@ import {
   detenerStreamNotificaciones,
 } from "@/services/notificacionesStreamService";
 import { useNotificacionesTiempoReal } from "@/composables/useNotificacionesTiempoReal";
+import { useNavegacionNotificacion } from "@/composables/useNavegacionNotificacion";
 
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
+const { navegarNotificacion } = useNavegacionNotificacion();
 const { mostrar: mostrarBottomNav } = usePwaStandalone();
 const {
   avisoPrincipal,
@@ -155,16 +157,24 @@ watchEffect(() => {
 // Cuando el usuario toca una notificación push nativa, el SW envía un mensaje
 // con tipo 'NAVEGAR' y la URL de destino. Este listener la recibe y navega.
 function onNavegacionDesdeSW(event) {
-  const { url, notificacionId } = event.detail;
-  console.info("[MainLayout] Navegando por notificación push:", url);
+  const { ruta, condominioId } = event.detail || {};
+  navegarNotificacion({ ruta, condominioId });
+}
 
-  if (url) {
-    router.push(url);
-  }
+async function procesarNotificacionDesdeUrl() {
+  const { notifRuta, notifCondominioId, ...resto } = route.query || {};
+  if (notifRuta === undefined && notifCondominioId === undefined) return;
+  // Si la sesión expiró, estos params se pierden tras el login (decisión e).
+  await navegarNotificacion({
+    ruta: notifRuta,
+    condominioId: notifCondominioId,
+  });
+  await router.replace({ path: route.path, query: resto });
 }
 
 onMounted(() => {
   window.addEventListener("Briku:navegar", onNavegacionDesdeSW);
+  procesarNotificacionDesdeUrl();
 });
 
 onUnmounted(() => {

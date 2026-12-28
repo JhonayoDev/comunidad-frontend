@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useNotificationBadge } from "@/composables/useNotificationBadge";
+import { useNavegacionNotificacion } from "@/composables/useNavegacionNotificacion";
 import Button from "primevue/button";
 import Badge from "primevue/badge";
 import Popover from "primevue/popover";
@@ -10,6 +11,7 @@ const router = useRouter();
 const { notifCount, syncNotificaciones, syncLoading, refreshSync, moduloNoContratado } =
   useNotificationBadge();
 
+const { navegarNotificacion } = useNavegacionNotificacion();
 const op = ref(null);
 
 function toggle(event) {
@@ -20,6 +22,11 @@ function toggle(event) {
 function irAInbox() {
   op.value.hide();
   router.push({ name: "Notificaciones" });
+}
+
+function irANotificacion(n) {
+  op.value.hide();
+  navegarNotificacion({ ruta: n.ruta });
 }
 
 function iconoPorTipo(tipo) {
@@ -127,6 +134,7 @@ function timeAgo(fecha) {
             v-for="n in syncNotificaciones.slice(0, 5)"
             :key="n.id"
             class="flex items-start gap-2 px-1 py-2 border-b border-border-subtle last:border-b-0 cursor-pointer hover:bg-subtle-light transition-colors duration-150 rounded"
+            @click="irANotificacion(n)"
           >
             <i
               :class="iconoPorTipo(n.tipo)"
