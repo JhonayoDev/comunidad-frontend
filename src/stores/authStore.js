@@ -116,6 +116,9 @@ export const useAuthStore = defineStore("auth", () => {
 
   const permisos = ref([]);
   const permisosRol = ref(null);
+  let permisosCargadosPara = null;
+  let cargaPermisosEnCurso = null;
+  let epocaSesion = 0;
 
   const activeContext = ref("residente");
 
@@ -230,26 +233,50 @@ export const useAuthStore = defineStore("auth", () => {
     activeContext.value = ctx;
   }
 
-  async function fetchPermisos(cid) {
+  function fetchPermisos(cid) {
     if (!cid) {
       permisos.value = [];
       permisosRol.value = null;
-      return;
+      return Promise.resolve(false);
     }
-    try {
-      const { data } = await permisosService.getPermisos(cid);
-      permisos.value = data.permisos || [];
-      permisosRol.value = data.rolEnCondominio || null;
-    } catch (e) {
-      console.error("Error al cargar permisos:", e);
-      permisos.value = [];
-      permisosRol.value = null;
-    }
+    if (cargaPermisosEnCurso?.cid === cid) return cargaPermisosEnCurso.promesa;
+    const epoca = epocaSesion;
+    const vigente = () => epoca === epocaSesion && condominioActualId.value === cid;
+    const solicitud = { cid, promesa: null };
+    solicitud.promesa = (async () => {
+      try {
+        const { data } = await permisosService.getPermisos(cid);
+        if (!vigente()) return false;
+        permisos.value = data.permisos || [];
+        permisosRol.value = data.rolEnCondominio || null;
+        permisosCargadosPara = cid;
+        return true;
+      } catch (e) {
+        console.error("Error al cargar permisos:", e);
+        if (!vigente()) return false;
+        permisos.value = [];
+        permisosRol.value = null;
+        return false;
+      } finally {
+        if (cargaPermisosEnCurso === solicitud) cargaPermisosEnCurso = null;
+      }
+    })();
+    cargaPermisosEnCurso = solicitud;
+    return solicitud.promesa;
+  }
+
+  async function asegurarPermisos(cid = condominioActualId.value) {
+    if (!cid) return false;
+    if (permisosCargadosPara === cid) return true;
+    const ok = await fetchPermisos(cid);
+    if (ok) permisosCargadosPara = cid;
+    return ok;
   }
 
   function seleccionarCondominio(id) {
     const encontrado = condominios.value.find((c) => c.id === id);
     if (!encontrado) return;
+    if (condominioActualId.value !== id) permisosCargadosPara = null;
     condominioActual.value = encontrado;
     // Portal inicial: si hay participación residencial el usuario entra como
     // residente; si no, al contexto de su cargo (guardia/conserje → guardia,
@@ -297,6 +324,9 @@ export const useAuthStore = defineStore("auth", () => {
     condominioActual.value = null;
     permisos.value = [];
     permisosRol.value = null;
+    permisosCargadosPara = null;
+    cargaPermisosEnCurso = null;
+    epocaSesion += 1;
     localStorage.removeItem("user");
     localStorage.removeItem("condominios");
     localStorage.removeItem("condominioActual");
@@ -349,6 +379,7 @@ export const useAuthStore = defineStore("auth", () => {
     permisos,
     permisosRol,
     fetchPermisos,
+    asegurarPermisos,
     activeContext,
     contextos,
     contextDashboard,

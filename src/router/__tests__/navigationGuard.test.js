@@ -11,6 +11,7 @@ const { auth } = vi.hoisted(() => ({
     contextDashboard: "Inicio",
     permisos: [],
     tryRestoreSession: vi.fn(),
+    asegurarPermisos: vi.fn(),
   },
 }));
 
@@ -35,6 +36,8 @@ describe("navigation guard", () => {
     auth.activeContext = "residente";
     auth.contextDashboard = "Inicio";
     auth.permisos = [];
+    auth.asegurarPermisos.mockReset();
+    auth.asegurarPermisos.mockResolvedValue(true);
   });
 
   it("permite Menu cuando hay sesión pero aún no hay roles", async () => {
@@ -101,5 +104,77 @@ describe("navigation guard", () => {
     await irA("/mi-unidad");
 
     expect(router.currentRoute.value.name).toBe("GuardiaDashboard");
+  });
+
+  it("espera asegurarPermisos antes de evaluar una ruta protegida por permiso", async () => {
+    auth.user = { roles: ["ADMINISTRADOR"] };
+    auth.condominioActualRol = "ADMINISTRADOR";
+    let resolver;
+    let notificarLlamada;
+    const llamada = new Promise((r) => { notificarLlamada = r; });
+    auth.asegurarPermisos.mockImplementation(() => {
+      notificarLlamada();
+      return new Promise((r) => { resolver = r; });
+    });
+
+    await router.replace("/recuperar-password");
+    const navegacion = router.push("/configuracion-almacenamiento");
+    await llamada;
+
+    expect(auth.asegurarPermisos).toHaveBeenCalledTimes(1);
+    expect(router.currentRoute.value.name).not.toBe("ConfiguracionAlmacenamiento");
+
+    auth.permisos = ["ALMACENAMIENTO_CONFIGURAR"];
+    resolver(true);
+    await navegacion;
+
+    expect(router.currentRoute.value.name).toBe("ConfiguracionAlmacenamiento");
+  });
+
+  it("redirige al inicio si al resolver asegurarPermisos no tiene el permiso", async () => {
+    auth.user = { roles: ["ADMINISTRADOR"] };
+    auth.condominioActualRol = "ADMINISTRADOR";
+    let resolver;
+    let notificarLlamada;
+    const llamada = new Promise((r) => { notificarLlamada = r; });
+    auth.asegurarPermisos.mockImplementation(() => {
+      notificarLlamada();
+      return new Promise((r) => { resolver = r; });
+    });
+
+    await router.replace("/recuperar-password");
+    const navegacion = router.push("/configuracion-almacenamiento");
+    await llamada;
+
+    resolver(false);
+    await navegacion;
+
+    expect(router.currentRoute.value.name).toBe("Dashboard");
+  });
+
+  it("no invoca asegurarPermisos en rutas sin permiso", async () => {
+    await irA("/menu");
+
+    expect(router.currentRoute.value.name).toBe("Menu");
+    expect(auth.asegurarPermisos).not.toHaveBeenCalled();
+  });
+
+  it("reintenta asegurarPermisos en la siguiente navegación con permiso tras un fallo", async () => {
+    auth.user = { roles: ["ADMINISTRADOR"] };
+    auth.condominioActualRol = "ADMINISTRADOR";
+    auth.asegurarPermisos
+      .mockResolvedValueOnce(false)
+      .mockImplementationOnce(async () => {
+        auth.permisos = ["ALMACENAMIENTO_CONFIGURAR"];
+        return true;
+      });
+
+    await irA("/configuracion-almacenamiento");
+    expect(auth.asegurarPermisos).toHaveBeenCalledTimes(1);
+    expect(router.currentRoute.value.name).toBe("Dashboard");
+
+    await irA("/configuracion-almacenamiento");
+    expect(auth.asegurarPermisos).toHaveBeenCalledTimes(2);
+    expect(router.currentRoute.value.name).toBe("ConfiguracionAlmacenamiento");
   });
 });
