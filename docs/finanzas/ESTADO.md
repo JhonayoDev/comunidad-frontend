@@ -15,7 +15,7 @@
 - F0-15d (frontend, rama `feature/F0-15d-envio-en-vuelo`, PR #73) en revisión.
 
 ## Siguiente
-- — (serie F0-15 cerrada en frontend; pendientes de Fase 1 según ESTADO del backend).
+- F0-16c (#78) primero; luego F0-16b (#63, **depende de F0-16c**: `seleccionarCondominio` devuelve la promesa de `auth.asegurarPermisos(id)`, no una espera propia) y F0-16d (#77, depende de F0-16c; 9 rutas con `meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso }`).
 
 ## Decisiones menores tomadas (no son DA)
 - `mutations.retry = 0` global; `queries.retry` sigue en `2`.
@@ -38,3 +38,4 @@
 
 ## Notas de handoff (máx. 10 líneas)
 - F0-16a: `cumplePermisoRuta` en `src/utils/permisosRuta.js` usado por `puedeAcceder`; guard del router sin tocar (deuda arriba); `verificar-finanzas.sh` PASS, `pnpm build` OK; tests de vista en `src/views/finanzas/__tests__/`.
+- Issues F0-16 subidos al Project: #63 (F0-16b, cuerpo actualizado), #78 (F0-16c), #77 (F0-16d). Orden: F0-16c → F0-16b / F0-16d. Cambio de F0-16b documentado en el issue y en «Siguiente».
