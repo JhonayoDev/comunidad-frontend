@@ -21,6 +21,11 @@ import "./style.css";
 import { vPermiso } from "./directives/permiso";
 import { iniciarCoordinadorRefresh } from "./utils/refreshCoordinator";
 import { iniciarCierreSplash } from "./utils/splash";
+import { capturarNavegacionPendiente } from "./utils/navegacionNotificaciones";
+
+// Antes de crear la app/router: guarda la navegación del push y limpia la URL,
+// para que sobreviva a la redirección inicial / → /login → dashboard.
+capturarNavegacionPendiente(window.location);
 
 // Captura global de errores: se instala antes que cualquier otro módulo para
 // atrapar fallos de import/render; el overlay evita pantallas blancas mudas.

@@ -18,6 +18,7 @@ vi.mock("@/services/permisosService", () => ({
 }));
 
 import { useAuthStore } from "@/stores/authStore";
+import { permisosService } from "@/services/permisosService";
 
 function condominio(extra = {}) {
   return {
@@ -49,6 +50,9 @@ describe("authStore — contextos por cargo", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     localStorage.clear();
+    permisosService.getPermisos
+      .mockReset()
+      .mockResolvedValue({ data: { permisos: [], rolEnCondominio: null } });
   });
 
   it.each(CARGOS)(
@@ -123,6 +127,50 @@ describe("authStore — contextos por cargo", () => {
       { key: "administrador", label: "Administrador" },
       { key: "guardia", label: "Conserje" },
     ]);
+  });
+
+  it("seleccionarCondominio devuelve true cuando espera fetchPermisos y actualiza estado síncrono", async () => {
+    let resolver;
+    permisosService.getPermisos.mockReturnValueOnce(
+      new Promise((res) => {
+        resolver = res;
+      }),
+    );
+    const auth = useAuthStore();
+    auth.condominios = [condominio()];
+
+    const promesa = auth.seleccionarCondominio("cid-1");
+
+    expect(auth.condominioActualId).toBe("cid-1");
+    expect(auth.condominioActual.nombre).toBe("Condominio de prueba");
+    expect(promesa).toBeInstanceOf(Promise);
+
+    resolver({ data: { permisos: ["P_1"], rolEnCondominio: "RESIDENTE" } });
+    await expect(promesa).resolves.toBe(true);
+    expect(auth.permisos).toEqual(["P_1"]);
+  });
+
+  it("seleccionarCondominio devuelve false si el id no existe", async () => {
+    const auth = useAuthStore();
+    auth.condominios = [condominio()];
+
+    await expect(auth.seleccionarCondominio("inexistente")).resolves.toBe(false);
+    expect(auth.condominioActual).toBeNull();
+  });
+
+  it("seleccionarCondominio devuelve false sin rechazar si fetchPermisos falla", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    permisosService.getPermisos.mockRejectedValueOnce(new Error("falla"));
+    const auth = useAuthStore();
+    auth.condominios = [condominio()];
+
+    const promesa = auth.seleccionarCondominio("cid-1");
+
+    expect(auth.condominioActualId).toBe("cid-1");
+    await expect(promesa).resolves.toBe(false);
+    expect(auth.permisos).toEqual([]);
+    expect(auth.permisosRol).toBeNull();
+    spy.mockRestore();
   });
 
   it("corrige el contexto activo si el condominio cambia a otro con contextos distintos", async () => {

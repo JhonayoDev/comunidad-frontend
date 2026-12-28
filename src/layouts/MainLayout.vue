@@ -64,7 +64,7 @@ import {
   ref,
   nextTick,
 } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { useRoute } from "vue-router";
 import fondoweb from "@/assets/fondoweb.webp";
 import AppHeader from "@/components/layout/AppHeader.vue";
 import AppFooter from "@/components/layout/AppFooter.vue";
@@ -80,10 +80,12 @@ import {
   detenerStreamNotificaciones,
 } from "@/services/notificacionesStreamService";
 import { useNotificacionesTiempoReal } from "@/composables/useNotificacionesTiempoReal";
+import { useNavegacionNotificacion } from "@/composables/useNavegacionNotificacion";
+import { consumirNavegacionPendiente } from "@/utils/navegacionNotificaciones";
 
-const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
+const { navegarNotificacion } = useNavegacionNotificacion();
 const { mostrar: mostrarBottomNav } = usePwaStandalone();
 const {
   avisoPrincipal,
@@ -155,16 +157,27 @@ watchEffect(() => {
 // Cuando el usuario toca una notificación push nativa, el SW envía un mensaje
 // con tipo 'NAVEGAR' y la URL de destino. Este listener la recibe y navega.
 function onNavegacionDesdeSW(event) {
-  const { url, notificacionId } = event.detail;
-  console.info("[MainLayout] Navegando por notificación push:", url);
+  const { ruta, condominioId } = event.detail || {};
+  navegarNotificacion({ ruta, condominioId });
+}
 
-  if (url) {
-    router.push(url);
-  }
+let navegacionPendienteProcesada = false;
+
+async function procesarNavegacionPendiente() {
+  if (navegacionPendienteProcesada) return;
+  navegacionPendienteProcesada = true;
+  // La captura en main.js sobrevive a la redirección inicial y al login hasta 5 min.
+  const pendiente = consumirNavegacionPendiente();
+  if (!pendiente) return;
+  await navegarNotificacion({
+    ruta: pendiente.ruta,
+    condominioId: pendiente.condominioId,
+  });
 }
 
 onMounted(() => {
   window.addEventListener("Briku:navegar", onNavegacionDesdeSW);
+  procesarNavegacionPendiente();
 });
 
 onUnmounted(() => {
