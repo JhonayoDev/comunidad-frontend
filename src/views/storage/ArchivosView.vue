@@ -116,13 +116,13 @@ async function handleSubir() {
   errorSubida.value = "";
   exitoSubida.value = "";
   try {
-    const ok = await subirArchivo({
+    const fileId = await subirArchivo({
       archivo: archivoSeleccionado.value,
       categoria: categoriaSubida.value,
       recursoTipo: recursoTipo.value || null,
       recursoId: recursoId.value || null,
     });
-    if (ok) {
+    if (fileId) {
       exitoSubida.value = "Archivo subido correctamente";
       archivoSeleccionado.value = null;
       setTimeout(() => { mostrarSubida.value = false; }, 1500);
@@ -235,6 +235,7 @@ onMounted(() => { listar("DOCUMENTO"); });
           <label class="text-sm font-semibold">Archivo *</label>
           <input
             type="file"
+            :accept="categoriaSubida === 'FINANZAS' ? 'application/pdf,image/jpeg,image/png,image/webp' : undefined"
             class="block w-full text-sm text-text-muted file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-600"
             @change="(e) => { archivoSeleccionado = e.target.files[0]; errorSubida = ''; }"
           />

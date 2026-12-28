@@ -2,6 +2,9 @@ import { ref } from "vue";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useAuthStore } from "@/stores/authStore";
 import { archivosService } from "../services/archivosService";
+import { mensajeErrorDetallado } from "@/utils/errores";
+
+const MIMES_FINANZAS = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 const CATEGORIAS = ["FINANZAS", "ENCOMIENDA", "BITACORA", "DOCUMENTO", "AVATAR", "OTRO"];
 
@@ -106,39 +109,46 @@ export function useArchivos() {
     },
   });
 
-  async function subirArchivo({ archivo, categoria, recursoTipo, recursoId, idempotencyKey }) {
+  async function subirArchivo({ archivo, categoria, recursoTipo, recursoId }) {
+    error.value = null;
+    const contentType = archivo.type || "application/octet-stream";
+    if (categoria === "FINANZAS" && !MIMES_FINANZAS.includes(contentType)) {
+      error.value = "Tipo de archivo no permitido. Usa PDF, JPG, PNG o WEBP.";
+      return null;
+    }
+    const tamanoBytes = archivo.size > 0 ? archivo.size : undefined;
     try {
-      const nombreArchivo = archivo.name;
-      const contentType = archivo.type || "application/octet-stream";
-      const config = idempotencyKey
-        ? { headers: { "Idempotency-Key": idempotencyKey } }
-        : {};
-
       const solicitud = await archivosService.solicitarUrl(auth.condominioActualId, {
         categoria,
-        nombreArchivo,
+        nombreArchivo: archivo.name,
         contentType,
         recursoTipo: recursoTipo || null,
         recursoId: recursoId || null,
-      }, config);
+        ...(tamanoBytes !== undefined ? { tamanoBytes } : {}),
+      });
       const { fileId, uploadUrl, method, proveedor } = solicitud.data;
 
       if (proveedor === "GOOGLE_DRIVE") {
         await driveUploadMutation.mutateAsync({ fileId, file: archivo });
       } else {
-        await fetch(uploadUrl, { method, body: archivo, headers: { "Content-Type": contentType } });
-
+        const response = await fetch(uploadUrl, {
+          method,
+          body: archivo,
+          headers: { "Content-Type": contentType },
+        });
+        if (!response.ok) {
+          throw new Error(`No se pudo subir el archivo (HTTP ${response.status})`);
+        }
         await confirmarMutation.mutateAsync({
           fileId,
-          tamanoBytes: archivo.size,
+          ...(tamanoBytes !== undefined ? { tamanoBytes } : {}),
         });
       }
 
-      return true;
+      return fileId;
     } catch (e) {
-      error.value = e.response?.data?.message || "Error al subir archivo";
-      console.error("Error en subirArchivo:", e);
-      return false;
+      error.value = mensajeErrorDetallado(e, "Error al subir archivo");
+      return null;
     }
   }
 

@@ -1,5 +1,5 @@
 # Estado del módulo Finanzas
-Última actualización: 2026-12-28 · Último issue cerrado: F0-16c (PR #79) · En revisión: F0-16d (PR #81), F0-16b (PR #82)
+Última actualización: 2026-12-28 · Último issue: F0-17 (PR pendiente) · En revisión: F0-16d (PR #81), F0-16b (PR #82)
 ## Hecho
 | Issue | Repo | PR | Resumen (1 línea) |
 |-------|------|----|-------------------|
@@ -11,6 +11,7 @@
 | F0-16c | frontend | #79 | `auth.asegurarPermisos` single-flight/caché por `cid` y descarte de respuestas obsoletas; guard espera solo con `meta.permiso(s)`; tests store y guard. |
 | F0-16d | frontend | #81 | 9 rutas de finanzas con `meta` roles/cargos/permiso (AND permiso); menú financiero en ADMINISTRADOR rol/cargo; TESORERO gana `Cuentas`; tests de guard/menú. |
 | F0-16b | frontend | #82 | Lista blanca de 5 rutas + `useNavegacionNotificacion` (permiso, cambio de condominio, fallback `/notificaciones`), `seleccionarCondominio` `Promise<boolean>`, bandeja/popover/push/SW con `ruta`; tests. |
+| F0-17 | frontend | — | `useArchivos.subirArchivo` devuelve `fileId`/`null`, sin `Idempotency-Key` en `/archivos/**`, valida MIME y PUT presignado, `tamanoBytes` opcional; `accept` en `ArchivosView` para `FINANZAS`; tests. |
 ## En curso
 - F0-16d (PR #81) y F0-16b (PR #82) en revisión.
 ## Siguiente
@@ -33,6 +34,7 @@
 - `pnpm exec vitest run <rutas>` · `pnpm test --run` · `pnpm build` · `pnpm lint` · `pnpm verificar:estandar`
 - `scripts/verificar-finanzas.sh --issue F0-16b --tests src/utils/__tests__/navegacionNotificaciones.test.js,src/composables/__tests__/useNavegacionNotificacion.test.js,src/composables/__tests__/useNavigation.test.js,src/stores/__tests__/authStore.contextos.test.js,src/views/notificaciones/__tests__,src/components/layout/__tests__/NotificacionPopover.test.js,src/layouts/__tests__/MainLayout.test.js`
 ## Notas de handoff (máx. 10 líneas)
+- F0-17: allowlist respetada; `verificar-finanzas.sh` PASS (9 tests dirigidos), `pnpm build` OK; `archivosService.js` sin modificar.
 - F0-16b: allowlist respetada (incluye `src/main.js` autorizado); `verificar-finanzas.sh` PASS (83 tests dirigidos), `pnpm build` OK; sin tocar router/guard/`useNavigation`/vistas financieras.
 - SW sin `RUTAS_POR_RECURSO`/`construirUrl` ni `/condominios/`; `seleccionarCondominio` usa `asegurarPermisos` y nunca rechaza.
 - Issues F0-16: #63 (F0-16b, PR #82) y #77 (F0-16d, PR #81) en revisión; #78 (F0-16c) cerrado.
