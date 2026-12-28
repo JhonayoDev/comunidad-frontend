@@ -270,60 +270,60 @@ const routes = [
           },
         ],
       },
-      // ── Finanzas (cargos) ─────────────────────────
+      // ── Finanzas (rol/cargo + permiso) ─────────────
       {
         path: "finanzas",
         name: "FinanzasDashboard",
         component: () => import("../views/finanzas/FinanzasDashboardView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "DASHBOARD_TESORERO" },
       },
       {
         path: "finanzas/gastos",
         name: "Gastos",
         component: () => import("../views/finanzas/GastosView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "GASTO_VER" },
       },
       {
         path: "finanzas/cuentas",
         name: "Cuentas",
         component: () => import("../views/finanzas/CuentasView.vue"),
-        meta: { cargos: ["PRESIDENTE"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "CUENTA_VER" },
       },
       {
         path: "gastos-comunes",
         name: "GastosComunes",
         component: () => import("../views/finanzas/GastosComunesView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "FINANZA_VER" },
       },
       {
         path: "finanzas/cargos",
         name: "CargosAdicionales",
         component: () => import("../views/finanzas/CargosAdicionalesView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO", "SECRETARIO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "CARGO_ADICIONAL_VER" },
       },
       {
         path: "finanzas/ledger",
         name: "Ledger",
         component: () => import("../views/finanzas/LedgerView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "LEDGER_VER" },
       },
       {
         path: "finanzas/pagos",
         name: "Pagos",
         component: () => import("../views/finanzas/PagosView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "PAGO_RESIDENTE_VER" },
       },
       {
         path: "finanzas/plantillas",
         name: "PlantillasGasto",
         component: () => import("../views/finanzas/PlantillasGastoView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "PLANTILLA_GASTO_VER" },
       },
       {
         path: "finanzas/categorias",
         name: "Categorias",
         component: () => import("../views/finanzas/CategoriasView.vue"),
-        meta: { cargos: ["PRESIDENTE", "TESORERO"] },
+        meta: { roles: ["ADMINISTRADOR"], cargos: ["PRESIDENTE", "TESORERO", "ADMINISTRADOR"], permiso: "CATEGORIA_VER" },
       },
       // ── Gestión (cargos) ──────────────────────────
       {
