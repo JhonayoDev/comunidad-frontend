@@ -12,3 +12,4 @@ src/layouts/MainLayout.vue
 src/layouts/__tests__/MainLayout.test.js
 src/services/pushManager.js
 public/service-worker.js
+src/main.js

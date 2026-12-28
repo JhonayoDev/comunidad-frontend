@@ -82,7 +82,9 @@ function alCambiarPagina(event) {
 
 function handleMarcarLeida(n) {
   if (!n.leido) {
-    Promise.resolve(marcarLeida(n)).catch(() => {});
+    Promise.resolve(marcarLeida(n)).catch((error) => {
+      console.error("No se pudo marcar la notificación como leída:", error);
+    });
   }
   if (resolverRutaNotificacion(n.ruta) === "/notificaciones") {
     toggleExpand(n.id);

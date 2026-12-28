@@ -3,6 +3,8 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useNotificationBadge } from "@/composables/useNotificationBadge";
 import { useNavegacionNotificacion } from "@/composables/useNavegacionNotificacion";
+import { useAuthStore } from "@/stores/authStore";
+import { notificacionesService } from "@/services/notificacionesService";
 import Button from "primevue/button";
 import Badge from "primevue/badge";
 import Popover from "primevue/popover";
@@ -12,6 +14,7 @@ const { notifCount, syncNotificaciones, syncLoading, refreshSync, moduloNoContra
   useNotificationBadge();
 
 const { navegarNotificacion } = useNavegacionNotificacion();
+const auth = useAuthStore();
 const op = ref(null);
 
 function toggle(event) {
@@ -26,6 +29,15 @@ function irAInbox() {
 
 function irANotificacion(n) {
   op.value.hide();
+  if (!n.leido && auth.condominioActualId) {
+    Promise.resolve(
+      notificacionesService.marcarLeida(auth.condominioActualId, n.id),
+    )
+      .then(() => refreshSync())
+      .catch((error) => {
+        console.error("No se pudo marcar la notificación como leída:", error);
+      });
+  }
   navegarNotificacion({ ruta: n.ruta });
 }
 
@@ -130,11 +142,14 @@ function timeAgo(fecha) {
         </template>
 
         <template v-else>
-          <div
+          <button
             v-for="n in syncNotificaciones.slice(0, 5)"
             :key="n.id"
-            class="flex items-start gap-2 px-1 py-2 border-b border-border-subtle last:border-b-0 cursor-pointer hover:bg-subtle-light transition-colors duration-150 rounded"
+            type="button"
+            class="flex w-full items-start gap-2 px-1 py-2 border-b border-border-subtle last:border-b-0 cursor-pointer hover:bg-subtle-light transition-colors duration-150 rounded text-left bg-transparent"
             @click="irANotificacion(n)"
+            @keydown.enter.prevent="irANotificacion(n)"
+            @keydown.space.prevent="irANotificacion(n)"
           >
             <i
               :class="iconoPorTipo(n.tipo)"
@@ -149,7 +164,7 @@ function timeAgo(fecha) {
                 {{ timeAgo(n.fechaCreacion) }}
               </p>
             </div>
-          </div>
+          </button>
         </template>
       </div>
     </Popover>

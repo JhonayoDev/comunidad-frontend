@@ -64,7 +64,7 @@ import {
   ref,
   nextTick,
 } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { useRoute } from "vue-router";
 import fondoweb from "@/assets/fondoweb.webp";
 import AppHeader from "@/components/layout/AppHeader.vue";
 import AppFooter from "@/components/layout/AppFooter.vue";
@@ -81,8 +81,8 @@ import {
 } from "@/services/notificacionesStreamService";
 import { useNotificacionesTiempoReal } from "@/composables/useNotificacionesTiempoReal";
 import { useNavegacionNotificacion } from "@/composables/useNavegacionNotificacion";
+import { consumirNavegacionPendiente } from "@/utils/navegacionNotificaciones";
 
-const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 const { navegarNotificacion } = useNavegacionNotificacion();
@@ -161,20 +161,23 @@ function onNavegacionDesdeSW(event) {
   navegarNotificacion({ ruta, condominioId });
 }
 
-async function procesarNotificacionDesdeUrl() {
-  const { notifRuta, notifCondominioId, ...resto } = route.query || {};
-  if (notifRuta === undefined && notifCondominioId === undefined) return;
-  // Si la sesión expiró, estos params se pierden tras el login (decisión e).
+let navegacionPendienteProcesada = false;
+
+async function procesarNavegacionPendiente() {
+  if (navegacionPendienteProcesada) return;
+  navegacionPendienteProcesada = true;
+  // La captura en main.js sobrevive a la redirección inicial y al login hasta 5 min.
+  const pendiente = consumirNavegacionPendiente();
+  if (!pendiente) return;
   await navegarNotificacion({
-    ruta: notifRuta,
-    condominioId: notifCondominioId,
+    ruta: pendiente.ruta,
+    condominioId: pendiente.condominioId,
   });
-  await router.replace({ path: route.path, query: resto });
 }
 
 onMounted(() => {
   window.addEventListener("Briku:navegar", onNavegacionDesdeSW);
-  procesarNotificacionDesdeUrl();
+  procesarNavegacionPendiente();
 });
 
 onUnmounted(() => {

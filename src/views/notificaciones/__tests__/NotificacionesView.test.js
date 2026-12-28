@@ -113,7 +113,8 @@ describe("NotificacionesView", () => {
     expect(wrapper.find(".border-t").exists()).toBe(false);
   });
 
-  it("navega igual si marcarLeida falla", async () => {
+  it("navega igual y registra el error si marcarLeida falla", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.estado.marcarLeida.mockRejectedValueOnce(new Error("falla"));
     await montar([
       { id: "n1", titulo: "Deuda", mensaje: "msg", leido: false, ruta: "/mis-deudas" },
@@ -122,7 +123,12 @@ describe("NotificacionesView", () => {
     await tarjetas()[0].trigger("click");
     await flushPromises();
 
+    expect(errorSpy).toHaveBeenCalledWith(
+      "No se pudo marcar la notificación como leída:",
+      expect.any(Error),
+    );
     expect(mocks.navegarNotificacion).toHaveBeenCalledWith({ ruta: "/mis-deudas" });
+    errorSpy.mockRestore();
   });
 
   it("el botón de corrección de RUT no dispara la navegación de la tarjeta", async () => {
