@@ -659,6 +659,7 @@ router.beforeEach(async (to) => {
   if (!necesitaRol && !necesitaCargo && !necesitaPermiso) return;
 
   if (necesitaPermiso) {
+    await auth.asegurarPermisos();
     const userPermisos = auth.permisos || [];
     const hasPermiso = routePermiso
       ? userPermisos.includes(routePermiso)
