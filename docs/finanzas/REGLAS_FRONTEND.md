@@ -19,7 +19,7 @@
 - **F6 PrimeVue:** importar explícitamente cada componente usado (el repo no registra componentes globales).
 - **F7 Botones:** `AppButton` o el estándar de `src/data/estandarBotones.js`; `pnpm verificar:estandar` debe pasar.
 - **F8 Listas:** `usePaginacion` + `PageResponse`; en móvil, tarjetas.
-- **F9 Archivos:** `useArchivos` (devuelve `fileId`, verifica el PUT presignado y usa `Idempotency-Key`). Los comprobantes usan los endpoints dedicados de finanzas.
+- **F9 Archivos:** `useArchivos` (devuelve `fileId`, verifica el PUT presignado y envía `tamanoBytes`). **Excepción:** los endpoints `/archivos/**` NO reciben `Idempotency-Key` (su interceptor no es reintentable: un intento fallido deja la clave inutilizable y el replay no devuelve `fileId`). Los comprobantes usan los endpoints dedicados de finanzas.
 - **F10 Configuración por condominio:** copiar el patrón de `ReglasNotificacionView` o `SaasAlmacenamientoView`; **no** `ConfiguracionAlmacenamientoView` (no importa componentes).
 - **F11 Contrato:** el contrato del issue manda. Si el backend responde distinto, es BLOQUEO.
 - **F12 Pruebas:** utilidades y composables con Vitest; cada pantalla nueva trae al menos un test de vista con el servicio simulado (`vi.mock` del servicio, no de axios).
