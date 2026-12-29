@@ -139,10 +139,15 @@ export function useArchivos() {
         if (!response.ok) {
           throw new Error(`No se pudo subir el archivo (HTTP ${response.status})`);
         }
-        await confirmarMutation.mutateAsync({
-          fileId,
-          ...(tamanoBytes !== undefined ? { tamanoBytes } : {}),
-        });
+        try {
+          await confirmarMutation.mutateAsync({
+            fileId,
+            ...(tamanoBytes !== undefined ? { tamanoBytes } : {}),
+          });
+        } catch (e) {
+          error.value = `El archivo se subió, pero quedó pendiente de confirmación; no se reintentó automáticamente. ${mensajeErrorDetallado(e, "Error al confirmar archivo")}`;
+          return null;
+        }
       }
 
       return fileId;

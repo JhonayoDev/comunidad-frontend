@@ -115,6 +115,21 @@ describe("useArchivos.subirArchivo", () => {
     expect(wrapper.vm.error).toContain("500");
   });
 
+  it("si el PUT es ok y falla confirmar, indica pendiente de confirmación y no reintenta", async () => {
+    archivosService.confirmar.mockRejectedValue({
+      response: { status: 500, data: { code: "ERROR_INTERNO", message: "Fallo al confirmar" } },
+    });
+    const fileId = await wrapper.vm.subirArchivo({ archivo: archivoPdf, categoria: "FINANZAS" });
+    await flushPromises();
+
+    expect(fileId).toBeNull();
+    expect(wrapper.vm.error).toContain("pendiente de confirmación");
+    expect(wrapper.vm.error).toContain("no se reintentó automáticamente");
+    expect(archivosService.confirmar).toHaveBeenCalledTimes(1);
+    expect(archivosService.solicitarUrl).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("GOOGLE_DRIVE sube por driveUpload, no confirma y devuelve fileId", async () => {
     archivosService.solicitarUrl.mockResolvedValue({
       data: { fileId: "drive-1", uploadUrl: null, method: "POST", proveedor: "GOOGLE_DRIVE" },

@@ -108,6 +108,7 @@ function abrirSubida() {
 }
 
 async function handleSubir() {
+  if (subiendo.value) return;
   if (!archivoSeleccionado.value) {
     errorSubida.value = "Selecciona un archivo";
     return;
@@ -229,7 +230,7 @@ onMounted(() => { listar("DOCUMENTO"); });
       </Card>
     </div>
 
-    <Dialog :draggable="false" v-model:visible="mostrarSubida" header="Subir archivo" modal :style="{ width: '95%', maxWidth: '450px' }">
+    <Dialog :draggable="false" v-model:visible="mostrarSubida" header="Subir archivo" modal :closable="!subiendo" :closeOnEscape="!subiendo" :dismissableMask="false" :style="{ width: '95%', maxWidth: '450px' }">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm font-semibold">Archivo *</label>
@@ -265,7 +266,7 @@ onMounted(() => { listar("DOCUMENTO"); });
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" :disabled="subiendo" @click="mostrarSubida = false" />
-        <Button label="Subir" icon="pi pi-upload" :loading="subiendo" :disabled="!archivoSeleccionado" @click="handleSubir" />
+        <Button label="Subir" icon="pi pi-upload" :loading="subiendo" :disabled="!archivoSeleccionado || subiendo" @click="handleSubir" />
       </template>
     </Dialog>
 

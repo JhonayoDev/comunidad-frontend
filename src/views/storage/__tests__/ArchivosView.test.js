@@ -6,6 +6,7 @@ import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import PrimeVue from "primevue/config";
 import ConfirmationService from "primevue/confirmationservice";
 import Select from "primevue/select";
+import Dialog from "primevue/dialog";
 
 vi.mock("@/services/archivosService", () => ({
   archivosService: {
@@ -88,6 +89,12 @@ function botonSubirDialogo() {
   return wrapper.findAll("button").filter((b) => b.text().trim() === "Subir").pop();
 }
 
+function diferido() {
+  let resolve, reject;
+  const promesa = new Promise((res, rej) => { resolve = res; reject = rej; });
+  return { promesa, resolve, reject };
+}
+
 describe("ArchivosView", () => {
   it("aplica accept exacto solo en FINANZAS", async () => {
     wrapper = montar();
@@ -103,6 +110,10 @@ describe("ArchivosView", () => {
     expect(wrapper.find('input[type="file"]').attributes("accept")).toBe(
       "application/pdf,image/jpeg,image/png,image/webp",
     );
+
+    select.vm.$emit("update:modelValue", "DOCUMENTO");
+    await nextTick();
+    expect(wrapper.find('input[type="file"]').attributes("accept")).toBeUndefined();
   });
 
   it("muestra éxito cuando subirArchivo devuelve fileId", async () => {
@@ -115,6 +126,51 @@ describe("ArchivosView", () => {
 
     expect(wrapper.text()).toContain("Archivo subido correctamente");
     expect(archivosService.confirmar).toHaveBeenCalled();
+  });
+
+  it("con la subida pendiente una segunda activación no llama al servicio otra vez", async () => {
+    const pendiente = diferido();
+    archivosService.confirmar.mockReturnValue(pendiente.promesa);
+    wrapper = montar();
+    await flushPromises();
+    await abrirDialogo();
+    await seleccionarArchivo();
+    await botonSubirDialogo().trigger("click");
+    await flushPromises();
+
+    expect(archivosService.solicitarUrl).toHaveBeenCalledTimes(1);
+    await wrapper.vm.$.setupState.handleSubir();
+    await botonSubirDialogo().trigger("click");
+    await flushPromises();
+    expect(archivosService.solicitarUrl).toHaveBeenCalledTimes(1);
+
+    pendiente.resolve({ data: {} });
+    await flushPromises();
+  });
+
+  it("con la subida pendiente el diálogo no se cierra", async () => {
+    const pendiente = diferido();
+    archivosService.confirmar.mockReturnValue(pendiente.promesa);
+    wrapper = montar();
+    await flushPromises();
+    await abrirDialogo();
+    await seleccionarArchivo();
+    await botonSubirDialogo().trigger("click");
+    await flushPromises();
+
+    const dialogo = wrapper.findComponent(Dialog);
+    expect(dialogo.props("visible")).toBe(true);
+    expect(dialogo.props("closable")).toBe(false);
+    expect(dialogo.props("closeOnEscape")).toBe(false);
+    expect(dialogo.props("dismissableMask")).toBe(false);
+    const cancelar = wrapper.findAll("button").find((b) => b.text().trim() === "Cancelar");
+    expect(cancelar.attributes("disabled")).toBeDefined();
+    await cancelar.trigger("click");
+    await nextTick();
+    expect(dialogo.props("visible")).toBe(true);
+
+    pendiente.resolve({ data: {} });
+    await flushPromises();
   });
 
   it("muestra en Message el error cuando falla la subida", async () => {
