@@ -1,5 +1,5 @@
 # Estado del módulo Finanzas
-Última actualización: 2026-12-29 · Último issue cerrado: F0-16c (PR #79) · En revisión: F0-17 (PR #83), F0-16d (PR #81), F0-16b (PR #82)
+Última actualización: 2026-12-29 · Último issue cerrado: F0-17 (PR #83) · En curso: ninguno
 ## Hecho
 | Issue | Repo | PR | Resumen (1 línea) |
 |-------|------|----|-------------------|
@@ -8,13 +8,15 @@
 | F0-15b | frontend | #70 | Gastos/Cuentas/Categorías/Plantillas con `MoneyText`/`MoneyInput`, `useErrorApi`, estados `REGISTRADO`/`ANULADO`, idempotencia solo en crear/anular gasto y tests de vista. |
 | F0-15c | frontend | #71 | Dashboard/Ledger/Gastos Comunes/Cargos Adicionales/Pagos con `MoneyText`/`MoneyInput`/`formatearPorcentaje`, `useErrorApi` e `Idempotency-Key` solo en las 4 acciones; tests de vista. |
 | F0-15d | frontend | #73 | 7 vistas bloquean cierre/Cancelar y reenvío en vuelo; `reiniciar()` no-op en vuelo; toasts de error `life: 8000`; tests (a)-(d). |
+| F0-16a | frontend | #76 | Permisos de ruta: función pura `cumplePermisoRuta` y uso en `puedeAcceder`; tests. |
 | F0-16c | frontend | #79 | `auth.asegurarPermisos` single-flight/caché por `cid` y descarte de respuestas obsoletas; guard espera solo con `meta.permiso(s)`; tests store y guard. |
 | F0-16d | frontend | #81 | 9 rutas de finanzas con `meta` roles/cargos/permiso (AND permiso); menú financiero en ADMINISTRADOR rol/cargo; TESORERO gana `Cuentas`; tests de guard/menú. |
 | F0-16b | frontend | #82 | Lista blanca de 5 rutas + `useNavegacionNotificacion` (permiso, cambio de condominio, fallback `/notificaciones`), `seleccionarCondominio` `Promise<boolean>`, bandeja/popover/push/SW con `ruta`; tests. |
+| F0-17 | frontend | #83 | Archivos: `fileId` en `useArchivos`, PUT presignado verificado, MIME FINANZAS y `accept`; `archivosService.js` sin modificar. |
 ## En curso
-- F0-17 (PR #83), F0-16d (PR #81) y F0-16b (PR #82) en revisión.
+(vacío — sin PR abierto)
 ## Siguiente
-- QA manual de F0-16b (push real PWA, cambio de condominio, sesión expirada).
+- Planificación de la Fase 1 (sin issue todavía).
 ## Decisiones menores tomadas (no son DA)
 - `mutations.retry = 0` global; `queries.retry` sigue en `2`.
 - `useIdempotencia`: `reiniciar()` no-op en `enCurso`; `ejecutar` conserva promesa en concurrencia, libera en `finally` y regenera clave tras éxito/cambio de huella/`CLAVE_IDEMPOTENCIA_REUTILIZADA`.
@@ -32,9 +34,7 @@
 - Despliegue: solo frontend; `develop` no debe desplegarse a entornos con cobros reales antes de las imputaciones de la Fase 1 (ver ESTADO.md del backend).
 ## Comandos útiles verificados
 - `pnpm exec vitest run <rutas>` · `pnpm test --run` · `pnpm build` · `pnpm lint` · `pnpm verificar:estandar`
-- `scripts/verificar-finanzas.sh --issue F0-16b --tests src/utils/__tests__/navegacionNotificaciones.test.js,src/composables/__tests__/useNavegacionNotificacion.test.js,src/composables/__tests__/useNavigation.test.js,src/stores/__tests__/authStore.contextos.test.js,src/views/notificaciones/__tests__,src/components/layout/__tests__/NotificacionPopover.test.js,src/layouts/__tests__/MainLayout.test.js`
-## Notas de handoff (máx. 10 líneas)
-- F0-17: ajustes de revisión (guardas en subida, `accept`, confirmar fallido); allowlist respetada; `verificar-finanzas.sh` PASS; `pnpm build` OK; `archivosService.js` sin modificar.
-- F0-16b: allowlist respetada (incluye `src/main.js` autorizado); `verificar-finanzas.sh` PASS (83 tests dirigidos), `pnpm build` OK; sin tocar router/guard/`useNavigation`/vistas financieras.
+## Notas de handoff
+- Fase 0 cerrada: F0-14..F0-17 fusionados en develop (PR #65–#83); allowlist respetada, `verificar-finanzas.sh` PASS y `pnpm build` OK en cada entrega.
+- F0-17: ajustes de revisión (guardas en subida, `accept`, confirmar fallido); `archivosService.js` sin modificar.
 - SW sin `RUTAS_POR_RECURSO`/`construirUrl` ni `/condominios/`; `seleccionarCondominio` usa `asegurarPermisos` y nunca rechaza.
-- Issues F0-16: #63 (F0-16b, PR #82) y #77 (F0-16d, PR #81) en revisión; #78 (F0-16c) cerrado.
