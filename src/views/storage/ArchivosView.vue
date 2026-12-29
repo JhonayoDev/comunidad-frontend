@@ -108,6 +108,7 @@ function abrirSubida() {
 }
 
 async function handleSubir() {
+  if (subiendo.value) return;
   if (!archivoSeleccionado.value) {
     errorSubida.value = "Selecciona un archivo";
     return;
@@ -116,13 +117,13 @@ async function handleSubir() {
   errorSubida.value = "";
   exitoSubida.value = "";
   try {
-    const ok = await subirArchivo({
+    const fileId = await subirArchivo({
       archivo: archivoSeleccionado.value,
       categoria: categoriaSubida.value,
       recursoTipo: recursoTipo.value || null,
       recursoId: recursoId.value || null,
     });
-    if (ok) {
+    if (fileId) {
       exitoSubida.value = "Archivo subido correctamente";
       archivoSeleccionado.value = null;
       setTimeout(() => { mostrarSubida.value = false; }, 1500);
@@ -229,12 +230,13 @@ onMounted(() => { listar("DOCUMENTO"); });
       </Card>
     </div>
 
-    <Dialog :draggable="false" v-model:visible="mostrarSubida" header="Subir archivo" modal :style="{ width: '95%', maxWidth: '450px' }">
+    <Dialog :draggable="false" v-model:visible="mostrarSubida" header="Subir archivo" modal :closable="!subiendo" :closeOnEscape="!subiendo" :dismissableMask="false" :style="{ width: '95%', maxWidth: '450px' }">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <label class="text-sm font-semibold">Archivo *</label>
           <input
             type="file"
+            :accept="categoriaSubida === 'FINANZAS' ? 'application/pdf,image/jpeg,image/png,image/webp' : undefined"
             class="block w-full text-sm text-text-muted file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-600"
             @change="(e) => { archivoSeleccionado = e.target.files[0]; errorSubida = ''; }"
           />
@@ -264,7 +266,7 @@ onMounted(() => { listar("DOCUMENTO"); });
       </div>
       <template #footer>
         <Button severity="secondary" label="Cancelar" :disabled="subiendo" @click="mostrarSubida = false" />
-        <Button label="Subir" icon="pi pi-upload" :loading="subiendo" :disabled="!archivoSeleccionado" @click="handleSubir" />
+        <Button label="Subir" icon="pi pi-upload" :loading="subiendo" :disabled="!archivoSeleccionado || subiendo" @click="handleSubir" />
       </template>
     </Dialog>
 
