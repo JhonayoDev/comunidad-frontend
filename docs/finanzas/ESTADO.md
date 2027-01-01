@@ -1,8 +1,9 @@
 # Estado del módulo Finanzas
-Última actualización: 2026-12-29 · Último issue cerrado: F0-17 (PR #83) · En curso: ninguno
+Última actualización: 2027-01-01 · Último issue cerrado: #66 (PR por crear) · En curso: ninguno
 ## Hecho
 | Issue | Repo | PR | Resumen (1 línea) |
 |-------|------|----|-------------------|
+| #66 | frontend | — | `verificar:estandar` audita en directorio temporal y no ensucia `audit/`. |
 | F0-14 | frontend | #65 | Toast global, `useErrorApi`, `useIdempotencia`, `retry: 0` en mutaciones; ESLint en #67. |
 | F0-15a | frontend | #69 | `utils/moneda.js`, `MoneyText`/`MoneyInput` y `config` opcional en escrituras de `finanzasService`. |
 | F0-15b | frontend | #70 | Gastos/Cuentas/Categorías/Plantillas con `MoneyText`/`MoneyInput`, `useErrorApi`, estados `REGISTRADO`/`ANULADO`, idempotencia solo en crear/anular gasto y tests de vista. |
@@ -36,5 +37,4 @@
 - `pnpm exec vitest run <rutas>` · `pnpm test --run` · `pnpm build` · `pnpm lint` · `pnpm verificar:estandar`
 ## Notas de handoff
 - Fase 0 cerrada: F0-14..F0-17 fusionados en develop (PR #65–#83); allowlist respetada, `verificar-finanzas.sh` PASS y `pnpm build` OK en cada entrega.
-- F0-17: ajustes de revisión (guardas en subida, `accept`, confirmar fallido); `archivosService.js` sin modificar.
-- SW sin `RUTAS_POR_RECURSO`/`construirUrl` ni `/condominios/`; `seleccionarCondominio` usa `asegurarPermisos` y nunca rechaza.
+- F0-17: ajustes de revisión (guardas en subida, `accept`, confirmar fallido); `archivosService.js` sin modificar. SW sin `RUTAS_POR_RECURSO`/`construirUrl` ni `/condominios/`; `seleccionarCondominio` usa `asegurarPermisos` y nunca rechaza.
