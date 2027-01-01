@@ -3,12 +3,13 @@
 //  - ignora title/:title (no cambian el estilo)
 //  - normaliza props heredadas: text/outlined/link -> variant="..."
 //  - separa las clases (class/:class) de la firma: agrupa por props y lista las clases aparte
-// Uso: node scripts/audit-primevue-v2.mjs [srcDir] [Componentes,separados,por,coma]
+// Uso: node scripts/audit-primevue-v2.mjs [srcDir] [Componentes,separados,por,coma] [outDir]
 import { readdirSync, readFileSync, writeFileSync, statSync, mkdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const ROOT = process.argv[2] ?? 'src'
 const COMPONENTS = (process.argv[3] ?? 'Button').split(',').map((s) => s.trim())
+const OUT = process.argv[4] ?? process.env.AUDIT_OUT_DIR ?? 'audit'
 
 const IGNORE = [
   /^label$/, /^:label$/, /^@/, /^v-model/, /^v-if$/, /^v-else/, /^v-show$/, /^v-for$/,
@@ -93,8 +94,8 @@ for (const file of walk(ROOT)) {
   }
 }
 
-mkdirSync('audit', { recursive: true })
-writeFileSync('audit/primevue-inventory-v2.json', JSON.stringify(found, null, 2))
+mkdirSync(OUT, { recursive: true })
+writeFileSync(join(OUT, 'primevue-inventory-v2.json'), JSON.stringify(found, null, 2))
 
 let md = '# Inventario PrimeVue (v2)\n\n'
 md += `Generado: ${new Date().toISOString()}\n\nTotal de usos: **${found.length}**\n\n`
@@ -121,5 +122,5 @@ for (const comp of COMPONENTS) {
     md += '\n\n'
   })
 }
-writeFileSync('audit/primevue-inventory-v2.md', md)
-console.log(`Listo: ${found.length} usos. Ver audit/primevue-inventory-v2.md`)
+writeFileSync(join(OUT, 'primevue-inventory-v2.md'), md)
+console.log(`Listo: ${found.length} usos. Ver ${join(OUT, 'primevue-inventory-v2.md')}`)

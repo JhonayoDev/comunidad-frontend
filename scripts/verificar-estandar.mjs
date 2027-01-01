@@ -1,13 +1,21 @@
 #!/usr/bin/env node
 // Verifica que cada firma de Button en src/ esté cubierta por el catálogo.
 // Uso: pnpm verificar:estandar  (sale 1 si hay desviaciones estáticas)
-// Regenera el inventario antes de comparar: node scripts/audit-primevue-v2.mjs
+// Regenera el inventario en un directorio temporal antes de comparar (no ensucia audit/).
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { ESTANDAR, CLAVES_ESTILO } from "../src/data/estandarBotones.js";
 
-execSync("node scripts/audit-primevue-v2.mjs", { stdio: "inherit" });
-const INV = JSON.parse(readFileSync("audit/primevue-inventory-v2.json", "utf8"));
+const inventarioTmp = mkdtempSync(join(tmpdir(), "estandar-"));
+let INV;
+try {
+  execSync(`node scripts/audit-primevue-v2.mjs src Button ${JSON.stringify(inventarioTmp)}`, { stdio: "inherit" });
+  INV = JSON.parse(readFileSync(join(inventarioTmp, "primevue-inventory-v2.json"), "utf8"));
+} finally {
+  rmSync(inventarioTmp, { recursive: true, force: true });
+}
 // Acta de revisión visual: lo votado (estandar/migrar/descartar) está aceptado;
 // solo es desviación lo sin decidir o lo que no aparece en el acta.
 const DECISIONES = new Map(
