@@ -1,9 +1,9 @@
 # Estado del módulo Finanzas
-Última actualización: 2027-01-01 · Último issue cerrado: #66 (PR por crear) · En curso: ninguno
+Última actualización: 2027-01-01 · Último issue cerrado: #66 (PR #86) · En curso: ninguno
 ## Hecho
 | Issue | Repo | PR | Resumen (1 línea) |
 |-------|------|----|-------------------|
-| #66 | frontend | — | `verificar:estandar` audita en directorio temporal y no ensucia `audit/`. |
+| #66 | frontend | #86 | `verificar:estandar` audita en directorio temporal y no ensucia `audit/`. |
 | F0-14 | frontend | #65 | Toast global, `useErrorApi`, `useIdempotencia`, `retry: 0` en mutaciones; ESLint en #67. |
 | F0-15a | frontend | #69 | `utils/moneda.js`, `MoneyText`/`MoneyInput` y `config` opcional en escrituras de `finanzasService`. |
 | F0-15b | frontend | #70 | Gastos/Cuentas/Categorías/Plantillas con `MoneyText`/`MoneyInput`, `useErrorApi`, estados `REGISTRADO`/`ANULADO`, idempotencia solo en crear/anular gasto y tests de vista. |
