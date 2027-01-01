@@ -118,3 +118,10 @@ Eres revisor del BLOQUE <bloque> (repo <backend|frontend>). No implementes nada.
 MODO LOTE, AJUSTES. Repo: <backend|frontend>. Bloque: bloque/F1-<N>-<slug>. Lee MODO_LOTE.md y la revisión que te pego abajo. Aplica SOLO los cambios que la revisión marca como «bloquea», cada uno en `fix/<bloque>-<n>` desde la rama de bloque, con su PR contra ella y el mismo bucle de la sección 3. Regenera INFORME_BLOQUE.md. DETENTE sin tocar develop.
 <pegar aquí la revisión>
 ~~~
+
+## 9. Adiciones tras el piloto (Bloque 0)
+
+- **Los tests nuevos no pueden ser vacíos.** Por cada test nuevo que verifique un comportamiento, el agente comprueba que FALLA sin el cambio de producción: `git stash push -u -- <archivos de producción del issue>`, corre esos tests, confirma que fallan y restaura con `git stash pop`. En el informe, una línea por test con la clasificación de «falla sin el cambio»: `conductual` (falla en ejecución porque el comportamiento no existe sin el cambio), `solo compilación` (no compila sin los símbolos/firmas nuevos, aunque no llegue a ejecutarse) o `no falla` (pasa sin el cambio). Un test `no falla` se corrige o se registra como riesgo/test de regresión; un `solo compilación` debe indicar qué símbolo falta.
+- **Sin `Thread.sleep` fijo como única sincronización en tests nuevos.** Para trabajo asíncrono se espera con reintentos acotados (máximo 5 s) sobre una condición específica, nunca sobre una búsqueda global. Un `Thread.sleep` corto DENTRO de ese bucle de reintentos, con condición específica y tope de tiempo, está permitido; el `Thread.sleep` fijo suelto (única sincronización, sin condición) está prohibido.
+- **Los arreglos de revisión (`fix/...`) usan el gate del issue original** (`--issue <ID original>`), un fix por issue.
+- **Consultas previas al despliegue:** el agente las deja escritas como SQL en el informe para que Juan las ejecute en staging antes de promover; no las ejecuta contra ninguna BD que no sea de pruebas.
